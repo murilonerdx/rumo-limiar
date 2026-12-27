@@ -172,6 +172,20 @@ class CelularTest {
     @Test fun `calibrar usa noites com Samsung Health`() {
         d.aceito = true; val r = java.util.Random(2)
         for (n in 1..5) { val id = System.currentTimeMillis() - n * 86_400_000L; val l = JSONArray(); val sam = JSONArray(); for (e in 0 until 960) { val rem = (e / 40) % 3 == 0; l.put(JSONArray().put(e).put(((if (rem) .6 else .42) + r.nextGaussian() * .1).coerceIn(0.0, 1.0)).put(0.0).put(58).put(0.0)); if (e % 40 == 0) sam.put(JSONArray().put(id + e * 30000L).put(id + (e + 40) * 30000L).put(if (rem) 3 else 1)) }; d.gravar(id, JSONObject().put("inicio", id).put("comRelogio", 960).put("linha", l).put("samsung", sam)) }
-        val (n, c) = d.calibrar(); assertEquals(5, n); println(c); assertTrue(c!!.acerto > c.acertoAtual + .1); val t = Robolectric.buildActivity(Tela::class.java).setup().get(); t.fino(); t.toca("Usar a exigência"); assertTrue(d.limiar in 45..70); assertNotNull(d.estilo.limiar)
+        val (n, c) = d.calibrar(); assertEquals(5, n); println(c); assertTrue(c!!.acerto > c.acertoAtual + .1); val t = Robolectric.buildActivity(Tela::class.java).setup().get(); t.fino(); t.toca("Usar a exigência"); assertTrue(d.limiar in 45..70); assertNotNull(d.estilo(true).limiar)
+    }
+
+    private fun noiteRem(dias: Int, escala: Double, samsung: Boolean = false) { val id = System.currentTimeMillis() - dias * 86_400_000L; val l = JSONArray(); val det = DetectorRem()
+        File("../nucleo/src/test/resources/noite_teste.csv").readLines().map { it.split(',') }.forEachIndexed { i, x -> val q = det.epoca(x[0].toDouble(), x[1].toDoubleOrNull()); l.put(JSONArray().put(i).put(q?.times(escala) ?: -1.0).put(x[0].toDouble()).put(x[1].toDoubleOrNull() ?: -1.0).put(0.0)) }
+        val j = JSONObject().put("inicio", id).put("foco", "Sonho lúcido").put("comRelogio", 940).put("linha", l); if (samsung) j.put("samsung", JSONArray().also { a -> for (k in 0..3) { val t = id + k * 90 * 60_000L; a.put(JSONArray().put(t).put(t + 70 * 60_000L).put(1)); a.put(JSONArray().put(t + 70 * 60_000L).put(t + 90 * 60_000L).put(3)) } }); d.gravar(id, j) }
+    @Test fun `aprende o padrão de cada pessoa e usa no detector`() {
+        d.aceito = true; val t = Robolectric.buildActivity(Tela::class.java).setup().get(); t.padrao(); foto(t, "20-padrao-vazio"); assertTrue(t.textos().any { it.startsWith("Ainda sem noites") }); assertNull(d.corte())
+        for (i in 1..6) noiteRem(i, .5, i % 2 == 0); val c = d.corte()!!; println("corte aprendido $c"); assertTrue(c < .40); assertEquals(6, d.remDasNoites().size); assertEquals(listOf(70.0, 160.0, 250.0, 340.0), d.remDasNoites().first { it.second.peso == 1.0 }.second.inicios)
+        t.padrao(); foto(t, "21-padrao"); assertTrue(t.textos().any { it == "Está melhorando?" }); assertTrue(t.textos().any { it.startsWith("Ajustado com as suas últimas 6") })
+        d.comecarTeste(Pergunta.HORA, 5); for (i in 7..12) noiteRem(i, .2); assertEquals(c, d.corte()!!, 1e-6, "parado durante o teste"); t.encerrar(); assertTrue(d.corte()!! < c); d.aprender = false; assertNull(d.corte()); d.limiar = 55; assertEquals(.55, d.corte())
+    }
+    @Test fun `corte aprendido muda quando o som toca`() {
+        for (i in 1..3) noiteRem(i, .5); val c = d.corte()!!; val (s, id) = comeca(Modo.SINAIS); corre(s.get(), 500, rem = (c + .40) / 2); assertTrue(Noite.toques > 0); s.destroy(); assertEquals(c, d.ler(id)!!.getDouble("corte"), 1e-6)
+        d.arquivo(id).delete(); android.os.SystemClock.sleep(60_000); d.aprender = false; val (s2, _) = comeca(Modo.SINAIS); corre(s2.get(), 500, rem = (c + .40) / 2); assertEquals(0, Noite.toques); s2.destroy()
     }
 }

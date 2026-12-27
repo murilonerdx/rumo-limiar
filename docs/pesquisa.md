@@ -51,6 +51,9 @@ Os números de 6 h e de 4 h 30 vêm de estudos separados, que mudaram mais de um
 - **Quanto o teste enxerga.** Simulação em `detector/poder.py`, com leitura a cada 2 noites. Se o efeito for o do estudo (0,74 contra 2,11 por semana), o resultado forte aparece em 15% dos testes com 14 noites por lado, 39% com 30 e 67% com 60. Com efeito maior (0,74 contra 4), em 54%, 89% e 100%. Se os lados forem iguais, um resultado forte errado aparece em 8% a 11% dos testes.
 - **Antes e depois.** A comparação com manhãs sem o app não é sorteada. Expectativa e hábito de anotar também podem aumentar a contagem.
 - **Exigência pessoal do detector.** Com 5 noites do Samsung Health, o app escolhe o corte que mais acerta o REM dele, com pelo menos 30 minutos de sinal por noite. A referência também é uma estimativa, e o ganho mostrado é otimista, porque usa as mesmas noites da escolha.
+- **Padrão de REM de cada pessoa.** Medido em 68 pessoas com duas noites seguidas em casa, com eletrodos [24]. A hora do primeiro REM se repete de forma moderada (correlação 0,48), com diferença mediana de 24 minutos entre as noites. Prever com a outra noite da pessoa quase não ganhou do padrão médio (erro mediano de 23 contra 22 minutos; erro médio de 39 contra 43). Por isso a previsão é só informação e não decide quando o som toca. O app mostra o próprio erro, noite a noite. Números em `detector/pessoal_resultado.txt`.
+- **Exigência aprendida.** O app mistura meio a meio o corte comum com o corte tirado das noites da pessoa. Em 26 pessoas, com quase o mesmo tempo de som, o quarto menos atendido passou de 26 para 36 minutos ou menos de sinal em REM, e o acerto foi de 65% para 66%. O corte veio de metade da mesma noite, não de noites anteriores: o ganho entre noites ainda precisa ser visto. Números em `detector/exigencia_resultado.txt`.
+- **O que não funcionou.** Dar ao detector o tempo desde o último REM não melhorou o acerto depois de 4 h (AUC de 0,836 para 0,823). Ficou de fora. Números em `detector/ciclo_resultado.txt`.
 - **Viagem astral.** Numa pesquisa pela internet com 329 pessoas, algumas relataram induzir a saída do corpo, muitas vezes perto da paralisia do sono, com emoções mais positivas [23]. É relato, não teste de um método.
 - **Sono profundo não é o alvo.** Os sonhos mais vívidos e a lucidez se concentram no REM. Por isso o app evita o sono profundo.
 - **Custo.** No estudo, os sons aumentaram a agitação do sono. O app para quando a pessoa se mexe, limita o volume, sugere descanso após 4 noites em 7 dias e pausa por 14 dias se houver irrealidade ou noites ruins seguidas.
@@ -120,6 +123,7 @@ Este trecho não conta os significados, para não estragar a experiência. Eles 
 21. Konkoly, 2024, texto completo. https://doi.org/10.1016/j.concog.2024.103759
 22. Walch, 2019, resumo e dados. https://doi.org/10.1093/sleep/zsz180
 23. Herrero, 2023, resumo. https://doi.org/10.1111/jsr.13703
+24. Sleep-EDF Expanded, dados. https://doi.org/10.13026/C2X676
 
 Tradição e história:
 

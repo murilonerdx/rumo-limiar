@@ -59,8 +59,22 @@ class Diario(private val c: Context) {
     /** Exigência pessoal do detector, em centésimos. 0 usa a do ajuste "Quando tocar". */
     var limiar: Int get() = num("limiar", 0); set(v) = num("limiar", v, Unit)
     val pessoal get() = Pessoal(frase, avisos, repete, pausas / 100.0)
-    val estilo get() = Estilo(cada, if (maximo == 0) Int.MAX_VALUE else maximo, subida / 100.0, if (limiar == 0) null else limiar / 100.0)
-    fun restaurar() = prefs.edit().apply { listOf("som", "repete", "pausas", "ritmo", "tom", "cada", "maximo", "subida", "cochiloMin", "limiar", "inicioH", "rigor", "vigilia", "janelaMin", "aviso", "treino").forEach(::remove) }.apply()
+    /** Aprende o corte do detector com as próprias noites, sem precisar do Samsung Health. */
+    var aprender: Boolean get() = prefs.getBoolean("aprender", true); set(v) = sim("aprender", v)
+    /** Corte em uso: o calibrado com o Samsung Health vem antes do aprendido. Durante um teste, fica parado. */
+    fun corte(): Double? = if (testeId != 0L) prefs.getFloat("corteTeste", 0f).toDouble().takeIf { it > 0 } else corteAtual()
+    private fun corteAtual() = if (limiar > 0) limiar / 100.0 else if (aprender) Perfil.corte(chances(), rigor) else null
+    /** Chances de REM depois de 4 h, nas últimas noites. */
+    fun chances(): List<List<Double>> = noites().asSequence().mapNotNull { id -> ler(id)?.takeIf { modoDe(it) != Modo.COCHILO && it.optInt("comRelogio") >= 120 } }.map { j -> val a = j.optJSONArray("linha") ?: JSONArray(); (0 until a.length()).mapNotNull { i -> a.getJSONArray(i).let { l -> l.getDouble(1).takeIf { x -> x >= 0 && l.getInt(0) >= 480 } } } }.filter { it.size >= 120 }.take(14).toList()
+    fun estilo(noite: Boolean) = Estilo(cada, if (maximo == 0) Int.MAX_VALUE else maximo, subida / 100.0, if (noite) corte() else if (limiar > 0) limiar / 100.0 else null)
+    /** REM de cada noite, da mais nova para a mais velha, com a hora em que a pessoa adormeceu. */
+    fun remDasNoites(): List<Pair<Long, NoiteRem>> = noites().take(60).mapNotNull { id ->
+        val j = ler(id)?.takeIf { modoDe(it) != Modo.COCHILO } ?: return@mapNotNull null; val v = NoiteVista(j, id)
+        if (v.samsung.isNotEmpty()) { val s = v.samsung.sortedBy { it.first }; val t0 = s.firstOrNull { it.third != Fase.ACORDADO }?.first ?: return@mapNotNull null; val n = ((s.maxOf { it.second } - t0) / 30_000).toInt().coerceIn(0, 2880)
+            val rem = BooleanArray(n); s.filter { it.third == Fase.REM }.forEach { x -> for (e in ((x.first - t0) / 30_000).toInt().coerceAtLeast(0) until ((x.second - t0) / 30_000).toInt().coerceAtMost(n)) rem[e] = true }; t0 to NoiteRem(Perfil.inicios(rem.toList()), 1.0) }
+        else { val r = v.resumo ?: return@mapNotNull null; val a = r.adormeceu ?: return@mapNotNull null; if (r.dormindo < 180) return@mapNotNull null; val rem = BooleanArray(v.epocas - a); r.trechos.filter { it.fase == Fase.REM }.forEach { for (e in it.ini - a until it.fim - a) if (e in rem.indices) rem[e] = true }; v.quando(a) to NoiteRem(Perfil.inicios(rem.toList()), .5) }
+    }
+    fun restaurar() = prefs.edit().apply { listOf("som", "repete", "pausas", "ritmo", "tom", "cada", "maximo", "subida", "cochiloMin", "limiar", "aprender", "inicioH", "rigor", "vigilia", "janelaMin", "aviso", "treino").forEach(::remove) }.apply()
     private val arquivoVoz = File(c.filesDir, "sinal_voz.pcm")
     fun voz(): ShortArray? = arquivoVoz.takeIf { it.exists() }?.readBytes()?.let { b -> ShortArray(b.size / 2).also { java.nio.ByteBuffer.wrap(b).asShortBuffer().get(it) } }
     fun guardarVoz(bruto: ShortArray): Boolean { val v = Sinal.preparaVoz(bruto) ?: return false; arquivoVoz.writeBytes(java.nio.ByteBuffer.allocate(v.size * 2).also { it.asShortBuffer().put(v) }.array()); return true }
@@ -70,7 +84,7 @@ class Diario(private val c: Context) {
     var testeId: Long get() = prefs.getLong("teste", 0); private set(v) = prefs.edit().putLong("teste", v).apply()
     val pergunta: Pergunta? get() = if (testeId == 0L) null else Pergunta.entries[num("pergunta", 0)]
     var noiteDeTeste: Boolean get() = prefs.getBoolean("noiteDeTeste", true); set(v) = sim("noiteDeTeste", v)
-    fun comecarTeste(p: Pergunta, semente: Long = java.security.SecureRandom().nextInt(Int.MAX_VALUE) + 1L) { num("pergunta", p.ordinal, Unit); noiteDeTeste = true; testeId = semente }
+    fun comecarTeste(p: Pergunta, semente: Long = java.security.SecureRandom().nextInt(Int.MAX_VALUE) + 1L) { prefs.edit().putFloat("corteTeste", (corteAtual() ?: 0.0).toFloat()).apply(); num("pergunta", p.ordinal, Unit); noiteDeTeste = true; testeId = semente }
     private fun doTeste() = noites().mapNotNull { ler(it) }.filter { it.optLong("teste") == testeId && testeId != 0L }
     fun ladoDeHoje() = Teste.lado(testeId, doTeste().size)
     /** Placar de cada lado. Só contam as noites com relato. */
@@ -108,7 +122,7 @@ class Diario(private val c: Context) {
         val p = ArrayList<Pair<Double, Boolean>>(); var n = 0
         for (id in noites().take(40)) { val j = ler(id) ?: continue; if (modoDe(j) == Modo.COCHILO || !j.has("samsung")) continue; val v = NoiteVista(j, id); if (v.rem.count { it != null } < 240) continue; n++
             for (e in inicioH * 120 until v.epocas) { val t = v.quando(e) + 15_000; val x = v.rem[e] ?: continue; val s = v.samsung.firstOrNull { t >= it.first && t < it.second } ?: continue; p += x to (s.third == Fase.REM) } }
-        return n to Calibragem.achar(p, n, if (limiar > 0) limiar / 100.0 else rigor.cedo)
+        return n to Calibragem.achar(p, n, corte() ?: rigor.cedo)
     }
     /** 0 decide sozinho, 1 sempre completo, 2 sempre curto. */
     var treino: Int get() = num("treino", 0); set(v) = num("treino", v, Unit)

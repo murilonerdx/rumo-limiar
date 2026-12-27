@@ -1,0 +1,19 @@
+26 pessoas com 1 h ou mais de sono depois de 4 h
+fixa .40                             72 min por noite; em REM 64% (pessoa mediana 68%); REM coberto 63%; pessoas com menos de 5 min em REM: 1; menor quarto 27 min
+fixa .25                            110 min por noite; em REM 54% (pessoa mediana 58%); REM coberto 82%; pessoas com menos de 5 min em REM: 1; menor quarto 45 min
+fixa, mesmos 25%                     59 min por noite; em REM 69% (pessoa mediana 77%); REM coberto 55%; pessoas com menos de 5 min em REM: 1; menor quarto 22 min
+pessoal, 25%                         61 min por noite; em REM 66% (pessoa mediana 68%); REM coberto 57%; pessoas com menos de 5 min em REM: 0; menor quarto 32 min
+meio a meio, 25%                     60 min por noite; em REM 70% (pessoa mediana 73%); REM coberto 58%; pessoas com menos de 5 min em REM: 1; menor quarto 32 min
+fixa, mesmos 30%                     71 min por noite; em REM 65% (pessoa mediana 68%); REM coberto 62%; pessoas com menos de 5 min em REM: 1; menor quarto 26 min
+pessoal, 30%                         72 min por noite; em REM 63% (pessoa mediana 62%); REM coberto 64%; pessoas com menos de 5 min em REM: 0; menor quarto 37 min
+meio a meio, 30%                     70 min por noite; em REM 66% (pessoa mediana 68%); REM coberto 64%; pessoas com menos de 5 min em REM: 1; menor quarto 36 min
+fixa, mesmos 35%                     82 min por noite; em REM 62% (pessoa mediana 66%); REM coberto 70%; pessoas com menos de 5 min em REM: 1; menor quarto 34 min
+pessoal, 35%                         82 min por noite; em REM 60% (pessoa mediana 61%); REM coberto 69%; pessoas com menos de 5 min em REM: 0; menor quarto 40 min
+meio a meio, 35%                     80 min por noite; em REM 63% (pessoa mediana 65%); REM coberto 69%; pessoas com menos de 5 min em REM: 0; menor quarto 40 min
+fixa, mesmos 40%                     94 min por noite; em REM 58% (pessoa mediana 61%); REM coberto 76%; pessoas com menos de 5 min em REM: 1; menor quarto 39 min
+pessoal, 40%                         93 min por noite; em REM 57% (pessoa mediana 59%); REM coberto 75%; pessoas com menos de 5 min em REM: 0; menor quarto 43 min
+meio a meio, 40%                     91 min por noite; em REM 60% (pessoa mediana 59%); REM coberto 75%; pessoas com menos de 5 min em REM: 0; menor quarto 42 min
+fixa, mesmos 50%                    118 min por noite; em REM 52% (pessoa mediana 57%); REM coberto 85%; pessoas com menos de 5 min em REM: 0; menor quarto 47 min
+pessoal, 50%                        116 min por noite; em REM 52% (pessoa mediana 52%); REM coberto 84%; pessoas com menos de 5 min em REM: 0; menor quarto 50 min
+meio a meio, 50%                    114 min por noite; em REM 54% (pessoa mediana 56%); REM coberto 85%; pessoas com menos de 5 min em REM: 0; menor quarto 51 min
+Fração de épocas depois de 4 h acima de cada corte: 0.28: 43%, 0.4: 31%, 0.55: 19%

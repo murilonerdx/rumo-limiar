@@ -2,7 +2,7 @@ plugins { id("com.android.application"); kotlin("android") }
 android {
     namespace = "app.limiar"
     compileSdk = 35
-    defaultConfig { applicationId = "app.limiar"; minSdk = 28; targetSdk = 35; versionCode = 4; versionName = "4.0" }
+    defaultConfig { applicationId = "app.limiar"; minSdk = 28; targetSdk = 35; versionCode = 5; versionName = "5.0" }
     // Chave só para instalação pessoal. Celular e relógio precisam da mesma para conversar.
     signingConfigs { create("pessoal") { storeFile = rootProject.file("limiar.keystore"); storePassword = "limiar"; keyAlias = "limiar"; keyPassword = "limiar" } }
     buildTypes { all { signingConfig = signingConfigs["pessoal"] } }

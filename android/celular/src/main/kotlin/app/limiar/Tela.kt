@@ -192,6 +192,7 @@ class Tela : Activity() {
     private fun noites() {
         titulo("Suas noites"); val n = d.noites()
         if (n.isEmpty()) { texto("Depois da primeira noite, aparecem aqui os horários, as fases do sono, os sinais e o que você viveu."); return }
+        botao("Seu padrão de REM", false) { padrao() }
         val c = d.contadas()
         texto("Percebeu que era sonho em ${c.count { it.lucido }} de ${c.size} noites contadas. Sentiu sair do corpo em ${c.count { it.saiu }}.")
         val p = Padroes.comparar(c)
@@ -204,6 +205,25 @@ class Tela : Activity() {
         for (id in n.take(60)) { val j = d.ler(id) ?: continue; val m = j.optJSONObject("relato")?.optJSONArray("marcas").lista()
             botao("${d.data(id)}, ${j.optString("foco").lowercase()}\n${if (d.escondida(j)) "Noite do teste" else "${j.optInt("toques")} sinais"}" + (if ("lucido" in m) ", lúcido" else "") + (if ("saida" in m) ", saída do corpo" else "") + (if (!j.has("relato")) ", falta contar" else ""), false, 8) { detalhe(id) } }
         botao("Copiar tudo para conversar", false, 20) { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Limiar", d.resumo())); avisa("Copiado.") }
+    }
+    /** O que o app aprendeu com esta pessoa e quanto isso melhora a previsão. */
+    fun padrao() {
+        nova(); titulo("Seu padrão de REM"); val l = d.remDasNoites(); val n = l.map { it.second }; val p = Perfil.padrao(n)
+        texto(if (p.noites == 0) "Ainda sem noites com fases do sono. Abaixo está o padrão médio de outras pessoas. Ele muda a cada noite sua." else "Aprendido com ${p.noites} ${if (p.noites == 1) "noite sua" else "noites suas"}. Cada nova noite corrige um pouco.")
+        secao("Quando seu REM começa"); par("Primeiro REM", "${Diario.tempo(p.primeiro)} após dormir"); par("Um novo a cada", Diario.tempo(p.ciclo))
+        if (p.noites > 0) {
+            // Mediana da hora de dormir, contada a partir do meio-dia para não quebrar à meia-noite.
+            val h = l.take(14).map { (t, _) -> java.util.Calendar.getInstance().run { timeInMillis = t; (get(java.util.Calendar.HOUR_OF_DAY) * 60 + get(java.util.Calendar.MINUTE) + 720) % 1440 } }.sorted().let { it[it.size / 2] }
+            fun hora(m: Double) = ((h + m).toInt() + 720).mod(1440).let { "%d:%02d".format(it / 60, it % 60) }
+            secao("Previsão para a próxima noite"); nota("Se você dormir por volta das ${hora(0.0)}, como costuma:"); p.previsao().forEachIndexed { i, m -> par("${i + 1}º REM", "perto das ${hora(m)}") }
+        }
+        nota("O horário varia de uma noite para outra, mesmo na mesma pessoa. Erros de 20 minutos ou mais são normais. Por isso o som segue o relógio, não esta previsão.")
+        Perfil.erro(n.reversed())?.let { (a, b) -> secao("Está melhorando?"); par("Erro com o padrão comum", Diario.tempo(a)); par("Erro com o seu padrão", Diario.tempo(b)); nota(if (b < a - 2) "O seu padrão já prevê melhor." else "Por enquanto, o seu padrão não prevê melhor que o comum.") }
+        secao("Detector ajustado a você"); val c = d.corte(); val k = d.chances().size
+        texto(when { d.limiar > 0 -> "Calibrado com o Samsung Health."; !d.aprender -> "O aprendizado está desligado."; c == null -> "Começa depois da primeira noite com relógio."; d.pergunta != null -> "Parado enquanto o teste acontece."; k < 3 -> "Aprendendo: $k de 3 noites com relógio."; else -> "Ajustado com as suas últimas $k noites com relógio." })
+        par("Exigência comum", "${(d.rigor.cedo * 100).toInt()}%"); par("Sua exigência", "${Math.round((c ?: d.rigor.cedo) * 100)}%")
+        nota("É a chance de REM que o relógio precisa apontar para o som tocar."); chave("Aprender com as minhas noites", d.aprender) { d.aprender = it; padrao() }
+        botao("Voltar", true, 24) { abrir(1) }
     }
     fun detalhe(id: Long) {
         nova(); val j = d.ler(id) ?: return inicio(); val cega = d.escondida(j); val v = NoiteVista(j, id).also { if (cega) it.sinais.clear() }; titulo(d.data(id)); val r = v.resumo
@@ -354,7 +374,7 @@ class Tela : Activity() {
         lista("Cochilo", listOf("60 minutos" to 60, "90 minutos" to 90, "120 minutos" to 120), d.cochiloMin) { d.cochiloMin = it }
         secao("Detector no seu corpo")
         val (n, c) = d.calibrar(); val falta = d.noites().filter { id -> d.ler(id)?.let { !it.has("samsung") && it.optInt("comRelogio") > 240 && Diario.modoDe(it) != Modo.COCHILO } == true }.take(20)
-        texto(if (d.limiar > 0) "Usando a sua exigência pessoal: ${d.limiar}%." else "Usando o ajuste \"${d.rigor.nome}\".")
+        texto(if (d.limiar > 0) "Usando a exigência calibrada: ${d.limiar}%." else if (d.corte() != null) "Usando a exigência aprendida com as suas noites: ${Math.round(d.corte()!! * 100)}%." else "Usando o ajuste \"${d.rigor.nome}\".")
         if (c == null) nota("Com ${Calibragem.NOITES} noites do Samsung Health, o app calcula a melhor exigência para você. Já tem $n.")
         else { par("Sinais em REM, hoje", "${(c.acertoAtual * 100).toInt()}%"); par("Com a exigência pessoal", "${(c.acerto * 100).toInt()}%"); nota("Medido em $n noites, contra o Samsung Health, que também erra."); if (c.acerto > c.acertoAtual + .03) botao("Usar a exigência pessoal", true, 10) { d.limiar = Math.round(c.limiar * 100).toInt(); fino() } }
         if (d.limiar > 0) botao("Voltar à exigência comum", false, 10) { d.limiar = 0; fino() }

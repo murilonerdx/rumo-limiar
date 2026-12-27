@@ -1,0 +1,2 @@
+depois de 0 h: AUC 0.863 -> 0.856; por pessoa 0.872 -> 0.861 (melhora em 12 de 30); sinais em REM, mesma quantidade: 63.9% -> 63.8%
+depois de 4 h: AUC 0.836 -> 0.821; por pessoa 0.842 -> 0.830 (melhora em 9 de 26); sinais em REM, mesma quantidade: 63.6% -> 64.9%

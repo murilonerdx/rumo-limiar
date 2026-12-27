@@ -154,4 +154,17 @@ class NucleoTest {
         assertNull(Maestro(estilo = Estilo(limiar = .6)).passo(5.0, Leitura(0.0, .5)))
         val meu = Pessoal("Hoje eu percebo.", listOf("água"), 6, 1.4); for (r in listOf(Roteiro.montar(Foco.LUCIDO, null, false, meu), Roteiro.madrugada(Foco.LUCIDO, null, 10, false, meu))) { assertTrue(r.any { it.texto == "Quando aparecer água, vou lembrar que estou sonhando." } && r.any { it.texto == "Hoje eu percebo." }); assertTrue(r.zipWithNext().all { (a, b) -> a.t < b.t && a.volume > b.volume }) }
     }
+
+    @Test fun `corte pessoal começa comum e chega a meio a meio em 3 noites`() {
+        val baixo = List(480) { it / 480.0 * .3 }; val alto = List(480) { .5 + it / 480.0 * .5 }; val R = Rigor.EQUILIBRIO; assertNull(Perfil.corte(listOf(), R)); assertNull(Perfil.corte(listOf(baixo.take(100)), R))
+        val b = (1..5).map { Perfil.corte(List(it) { baixo }, R)!! }; assertTrue(b[0] < .40 && b[1] < b[0] && b[2] < b[1]); assertEquals(b[2], b[4], 1e-3); assertEquals((.40 + .207) / 2, b[2], .005); assertTrue(Perfil.corte(List(3) { alto }, R)!! > .55)
+        assertTrue(Perfil.corte(List(3) { baixo }, Rigor.MAIS)!! < b[2] && b[2] < Perfil.corte(List(3) { baixo }, Rigor.MIRA)!!); assertEquals(.70, Perfil.corte(List(3) { List(200) { 1.0 } }, R)!!, 1e-9)
+    }
+    @Test fun `padrão de REM aprende, prevê e mede o próprio erro`() {
+        val e = BooleanArray(900); for (i in 100 until 130) e[i] = true; for (i in 150 until 170) e[i] = true; e[300] = true; for (i in 320 until 380) e[i] = true; assertEquals(listOf(50.0, 150.0), Perfil.inicios(e.toList())); assertTrue(Perfil.inicios(List(50) { it == 3 }).isEmpty())
+        val z = Perfil.padrao(listOf()); assertEquals(67.0, z.primeiro); assertEquals(102.0, z.ciclo); assertEquals(5, z.previsao().size)
+        val r = java.util.Random(1); val n = List(12) { val a = 110 + r.nextGaussian() * 8; NoiteRem(List(4) { k -> a + k * 85 + r.nextGaussian() * 5 }, 1.0) }; val p = Perfil.padrao(n); assertTrue(p.primeiro in 102.0..112.0 && p.ciclo in 83.0..90.0, "$p")
+        val (a, b) = Perfil.erro(n)!!; println("erro comum $a, pessoal $b"); assertTrue(b < a * .7); assertNull(Perfil.erro(n.take(4)))
+        val meio = Perfil.padrao(n.map { it.copy(peso = .5) }.take(1)); assertTrue(meio.primeiro < Perfil.padrao(n.take(1)).primeiro)
+    }
 }

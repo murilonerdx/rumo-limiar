@@ -1,0 +1,31 @@
+68 pessoas com duas noites de mais de 5 h e 10 min ou mais de REM
+Primeiro REM: mediana 67 min; faixa de 80% 34 a 156; repetição entre noites (Spearman) 0.48; diferença mediana 24 min
+Ciclo: mediana 102 min; repetição 0.41; diferença mediana 14 min
+Fração de REM: repetição 0.44
+
+Prever o REM da outra noite só pelo horário (perda menor é melhor; AUC maior é melhor)
+  noite toda: padrão médio: perda 0.4672, AUC 0.570
+    peso médio  3, suavização 1.5: perda 0.4677 (+0.0005), AUC 0.565 | com o erro do app: -0.0007, AUC 0.571
+    peso médio  3, suavização 3: perda 0.4636 (-0.0035), AUC 0.573 | com o erro do app: -0.0009, AUC 0.565
+    peso médio  8, suavização 1.5: perda 0.4654 (-0.0018), AUC 0.568 | com o erro do app: -0.0012, AUC 0.568
+    peso médio  8, suavização 3: perda 0.4646 (-0.0026), AUC 0.570 | com o erro do app: -0.0020, AUC 0.570
+    peso médio 20, suavização 1.5: perda 0.4659 (-0.0012), AUC 0.570 | com o erro do app: -0.0009, AUC 0.568
+    peso médio 20, suavização 3: perda 0.4658 (-0.0013), AUC 0.571 | com o erro do app: -0.0010, AUC 0.569
+    peso médio 50, suavização 1.5: perda 0.4666 (-0.0006), AUC 0.569 | com o erro do app: -0.0003, AUC 0.569
+    peso médio 50, suavização 3: perda 0.4666 (-0.0006), AUC 0.570 | com o erro do app: -0.0004, AUC 0.569
+  depois de 4 h: padrão médio: perda 0.5360, AUC 0.462
+    peso médio  3, suavização 1.5: perda 0.5391 (+0.0031), AUC 0.490 | com o erro do app: +0.0017, AUC 0.481
+    peso médio  3, suavização 3: perda 0.5341 (-0.0019), AUC 0.488 | com o erro do app: -0.0009, AUC 0.484
+    peso médio  8, suavização 1.5: perda 0.5354 (-0.0006), AUC 0.483 | com o erro do app: -0.0003, AUC 0.476
+    peso médio  8, suavização 3: perda 0.5343 (-0.0017), AUC 0.468 | com o erro do app: -0.0009, AUC 0.476
+    peso médio 20, suavização 1.5: perda 0.5353 (-0.0007), AUC 0.469 | com o erro do app: -0.0005, AUC 0.461
+    peso médio 20, suavização 3: perda 0.5351 (-0.0009), AUC 0.463 | com o erro do app: -0.0006, AUC 0.462
+    peso médio 50, suavização 1.5: perda 0.5356 (-0.0004), AUC 0.462 | com o erro do app: -0.0003, AUC 0.464
+    peso médio 50, suavização 3: perda 0.5356 (-0.0004), AUC 0.461 | com o erro do app: -0.0002, AUC 0.463
+
+Prever a hora do REM (erro mediano, em minutos, na outra noite)
+  peso 0: primeiro REM: médio 22, pessoal 24 (média 43 e 45) | próximo ciclo: médio 19, pessoal 20 (média 26.4 e 26.9)
+  peso 0.5: primeiro REM: médio 22, pessoal 23 (média 43 e 39) | próximo ciclo: médio 19, pessoal 19 (média 26.4 e 25.3)
+  peso 1: primeiro REM: médio 22, pessoal 23 (média 43 e 39) | próximo ciclo: médio 19, pessoal 19 (média 26.4 e 25.0)
+  peso 2: primeiro REM: médio 22, pessoal 23 (média 43 e 39) | próximo ciclo: médio 19, pessoal 18 (média 26.4 e 25.1)
+  peso 4: primeiro REM: médio 22, pessoal 21 (média 43 e 40) | próximo ciclo: médio 19, pessoal 19 (média 26.4 e 25.3)
