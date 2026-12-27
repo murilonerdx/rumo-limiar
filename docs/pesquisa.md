@@ -13,7 +13,7 @@ Revisão do conceito, item por item, feita em dezembro de 2026. Os artigos cient
 | Sinal ao adormecer | 12 toques sem instrução, em 15 min [1] | Boa | Adicionado ao sinal do sono |
 | Sinal após 6 h | O estudo toca a cada 20 a 40 s, com volume crescente. O app tocava a cada 8 min, e poucos toques cairiam em sono REM [1] | Boa | Novo ritmo "como no estudo", opcional |
 | Madrugada após 5 h | 6 h deu 36% a 54% [2]. Com 4 h 30, de 0% a 26% [3]. Em casa, com 5 h, cerca de 16,5% das noites [4] | Moderada, grupos pequenos | Padrão agora é 6 h; 5 h continua disponível |
-| Madrugada de 5 min | O laboratório usou 30 a 60 min [2]. Em casa, a média foi de 9 min [4] | Moderada | Opções de 5, 10 e 30 min; 5 continua o padrão |
+| Madrugada de 5 min | O laboratório usou 30 a 60 min [2]. Em casa, a média foi de 9 min [4] | Moderada | Opções de 5, 10 e 30 min; 10 é o padrão, perto da média feita em casa |
 | Conteúdo da madrugada | Escrever o sonho, achar o sinal de sonho, praticar a frase [2] | Moderada | Refeito nessa ordem, com campo de escrita |
 | Frase da intenção | A frase testada é "da próxima vez que eu estiver sonhando..." [2, 4] | Moderada | O app a trocava pela intenção livre. Corrigido |
 | Ciclos dos sentidos (SSILD) | Rende como a MILD, mas de madrugada. Juntar as duas não ajudou [4] | Moderada | Virou opção da madrugada. À noite, só ensina o método |

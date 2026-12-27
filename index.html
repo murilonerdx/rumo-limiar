@@ -338,7 +338,7 @@ function visualDe(seed){
 
 /* ===================== DADOS ===================== */
 const CHAVE='limiar.v1';
-const PADRAO=()=>({versao:1,cfg:{intencao:'',foco:'ambos',simbolo:'fogo',sinal:'',mad:false,sono:false,sonoVol:.02,sonoModo:'discreto',madHoras:6,madMin:5,madTec:'mild',bin:false,mov:matchMedia('(prefers-reduced-motion:reduce)').matches,voz:true,leg:true,volume:.5,vozNome:''},
+const PADRAO=()=>({versao:2,cfg:{intencao:'',foco:'ambos',simbolo:'fogo',sinal:'',mad:false,sono:false,sonoVol:.02,sonoModo:'discreto',madHoras:6,madMin:10,madTec:'mild',bin:false,mov:matchMedia('(prefers-reduced-motion:reduce)').matches,voz:true,leg:true,volume:.5,vozNome:''},
   triagem:null,pausaAte:0,pausaMotivo:'',sessoes:[],diario:{},madrugadas:[],cartas:[],rascunho:null});
 let db=PADRAO(), guardaOk=true;
 function validar(o){
@@ -350,6 +350,7 @@ function validar(o){
   for(const [k,n] of Object.entries(r.diario)) if(!/^\d{4}-\d\d-\d\d$/.test(k)||!n||typeof n.texto!=='string'||!n.itens) throw new Error('noite');
   for(const s of r.sessoes) if(!s||typeof s.noite!=='string'||!Array.isArray(s.termos)) throw new Error('sessao');
   for(const c of r.cartas) if(!c||typeof c.oculta!=='string') throw new Error('carta');
+  if(!(o.versao>=2)){ r.cfg.madMin=10; r.versao=2; } // o padrão da madrugada passou de 5 para 10 min
   if(r.rascunho&&(typeof r.rascunho.texto!=='string'||typeof r.rascunho.noite!=='string')) r.rascunho=null;
   return r;
 }
