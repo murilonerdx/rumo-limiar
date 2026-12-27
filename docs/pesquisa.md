@@ -34,6 +34,17 @@ O resultado principal foi favorável: o som treinado superou os dois controles j
 
 Os números de 6 h e de 4 h 30 vêm de estudos separados, que mudaram mais de uma coisa ao mesmo tempo. Eles sugerem que 6 h é melhor, mas não provam.
 
+## Cenários de projeção mental
+
+Este trecho não conta os significados, para não estragar a experiência. Eles aparecem no app depois de cada relato.
+
+- **Método.** Vem da imaginação guiada de Hanscarl Leuner, psiquiatra que partia de cenas fixas, como campo, montanha, riacho e casa [H, 19]. As perguntas são abertas para não sugerir a resposta. Lago, ponte e ilha não são dele: escolhi por serem símbolos comuns. A floresta também entra por minha conta.
+- **Significados.** Cada um traz o autor. Freud, Jung e Miller foram lidos no original, em domínio público. O texto de Leuner não abriu, e o que se atribui a ele vem de resumos; o app avisa isso. O livro de Miller é folclore.
+- **Resposta guardada.** Quatro de doze objetos são sorteados por visita, e um é o certo. O selo SHA-256 prova que ele foi escolhido antes do relato. Por acaso, acerta-se 25%. O formato de escolher entre quatro imagens vem dos testes ganzfeld, cujos resultados seguem em disputa [I].
+- **Levar para o sono.** Um aparelho que repete um tema ao adormecer conseguiu colocá-lo nos sonhos [20]. Aqui a repetição acontece só antes de dormir, o que é mais fraco e não foi testado.
+- **Mapa pessoal.** Conta palavras que voltam em dias diferentes e exclui o que o app disse ou mostrou. É contagem, não interpretação.
+- **Cautela.** Jung alertava que um método parecido, a imaginação ativa, pode afastar a pessoa da realidade [J]. Valem a mesma triagem e a mesma pausa dos treinos.
+
 ## Projeção astral e experiência fora do corpo
 
 **O que se sabe.** Em oito pesquisas com amostras aleatórias, de 6% a 14% das pessoas relataram ao menos uma [C]. Estímulo elétrico no giro angular direito provocou a experiência numa paciente [13]. Ela também aparece na paralisia do sono, ligada a sensações de movimento e equilíbrio [9]. Uma mulher que dizia produzi-la por vontade mostrou, em ressonância, atividade compatível com imaginação de movimento [14].
@@ -81,6 +92,8 @@ Os números de 6 h e de 4 h 30 vêm de estudos separados, que mudaram mais de um
 16. Aviram e Soffer-Dudek, 2018. https://doi.org/10.3389/fpsyg.2018.00384
 17. Benefícios e riscos relatados em fórum, texto completo. https://doi.org/10.1093/sleepadvances/zpac027
 18. Cheyne, 2002. https://doi.org/10.1046/j.1365-2869.2002.00297.x
+19. Leuner, 1969, só a referência. https://doi.org/10.1176/appi.psychotherapy.1969.23.1.4
+20. Haar Horowitz, 2020, resumo. https://doi.org/10.1016/j.concog.2020.102938
 
 Tradição e história:
 
@@ -91,3 +104,9 @@ Tradição e história:
 - E. Trivellato, 2020. https://autoricerca.netlify.app/pdf/AutoRicerca20_2020_Art2_Trivellato_51-87.pdf
 - F. Alegretti, 2011. https://autoricerca.netlify.app/pdf/autoricercan1anno2011-alegretti-59-98.pdf
 - G. Mother Earth News, 1983. https://www.motherearthnews.com/sustainable-living/nature-and-environment/altered-states-of-consciousness-zmaz83mazraw/
+- H. Crampton, *Guided Imagery*, com a lista de cenas de Leuner. https://psychosynthesisresources.com/NieuweBestanden/Guidedimagery.pdf
+- I. Wikipedia, experimento ganzfeld. https://en.wikipedia.org/wiki/Ganzfeld_experiment
+- J. Wikipedia, imaginação ativa. https://en.wikipedia.org/wiki/Active_imagination
+- Miller, *Ten Thousand Dreams Interpreted*. https://www.gutenberg.org/ebooks/926
+- Freud, *A General Introduction to Psychoanalysis*. https://www.gutenberg.org/ebooks/38219
+- Jung, *Psychology of the Unconscious*. https://www.gutenberg.org/ebooks/65903

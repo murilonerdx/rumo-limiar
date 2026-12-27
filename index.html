@@ -46,7 +46,7 @@ main{position:relative;max-width:560px;margin:0 auto;padding:calc(1.2rem + env(s
 .topo{height:min(76vw,360px);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;pointer-events:none}
 .topo p{margin:.2rem 0 0}
 nav{position:fixed;left:0;right:0;bottom:0;background:rgba(0,0,0,.99);border-top:1px solid var(--linha);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
-nav button{flex:1;max-width:140px;border:0;border-radius:0;min-height:58px;color:var(--fraco);padding:.4rem}
+nav button{flex:1;font-size:.95rem;max-width:140px;border:0;border-radius:0;min-height:58px;color:var(--fraco);padding:.4rem .1rem}
 nav button[aria-current=page]{color:var(--ambar);box-shadow:inset 0 2px var(--ambar)}
 fieldset{border:0;padding:0;margin:1.2rem 0 0;min-width:0}
 legend{padding:0;margin-bottom:.45rem}
@@ -86,6 +86,25 @@ th{color:var(--fraco)}
 code{font-size:.78rem;overflow-wrap:anywhere;color:var(--fraco)}
 ol,ul.lista{padding-left:1.2rem}
 li{margin:.25rem 0}
+/* cenários */
+.vista{display:block;width:100%;height:auto;border-radius:14px;margin:1rem 0 .8rem}
+.lugares{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding-bottom:1rem}
+.lugares button{padding:0;border-radius:10px;overflow:hidden;min-height:0;font-size:.82rem;line-height:1.2}
+.lugares button[aria-pressed=true]{border-color:var(--ambar);color:var(--ambar)}
+.lugares canvas{display:block;width:100%;height:auto}
+.lugares span{display:block;padding:.35rem .1rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{position:relative}
+.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer;margin:0}
+.chips span{display:flex;align-items:center;min-height:44px;padding:.3rem .8rem;border:1px solid var(--linha);border-radius:22px;background:var(--campo);font-size:.95rem}
+.chips input:checked+span{border-color:var(--ambar);color:var(--ambar);background:#1d1206}
+.chips input:focus-visible+span{outline:2px solid var(--ambar);outline-offset:2px}
+.figuras{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.figuras .carta{width:auto;height:auto;border:0;background:none;margin:0;padding:.6rem 0 .2rem}
+.figuras button{background:var(--campo)}
+.lado{display:flex;gap:1rem;align-items:center}
+.lado .carta{margin:.6rem 0;flex:none;width:104px;height:140px}
+.fonte{border-left:0;margin:.8rem 0}
 /* sessão */
 .palco{position:fixed;inset:0;z-index:10;touch-action:manipulation}
 #legenda{position:absolute;left:8%;right:8%;bottom:calc(7.4rem + env(safe-area-inset-bottom));text-align:center;font-size:1.12rem;color:#c99a5e;opacity:0;transition:opacity 1.8s ease;text-wrap:balance;pointer-events:none;overflow-wrap:anywhere}
@@ -158,6 +177,13 @@ dialog h2{margin-top:0}
     <details><summary>Acordei de madrugada agora</summary><p>Exercício em vermelho escuro, com a técnica e a duração escolhidas acima. Rende mais perto de 6 horas de sono.</p><div class="linha"><button id="madAgora">Abrir o modo madrugada</button></div></details>
   </section>
 
+  <!-- CENÁRIOS -->
+  <section id="aba-cenarios" hidden>
+    <h1>Cenários</h1>
+    <div id="cenAtual"></div>
+    <div id="cenMapa"></div>
+  </section>
+
   <!-- DIÁRIO -->
   <section id="aba-diario" hidden>
     <h1>Diário</h1>
@@ -215,6 +241,10 @@ dialog h2{margin-top:0}
     <p>Escolha uma: flutuar, rolar para o lado ou atravessar a porta. Sinta o movimento primeiro. A imagem vem depois.</p>
     <h3>Para sair</h3>
     <p>Pisque forte e decida acordar. Se demorar, solte o corpo: o sonho termina sozinho.</p>
+    <h2>Cenários</h2>
+    <p>O app descreve um lugar e faz perguntas abertas. Você completa. Depois conta o que viu, e só então vê o que estava guardado e o que autores escreveram sobre aquele símbolo.</p>
+    <ul class="lista"><li>Uma visita por noite basta. Volte aos mesmos lugares: o que muda e o que se repete é o que interessa.</li><li>“Levar para o sono” termina no escuro, com o lugar virando seu sinal de sonho. Conte de manhã.</li><li>O significado que vale mais é o seu. O app guarda, compara e não interpreta.</li><li>Se algo incomodar, abra os olhos. Você pode ir embora de qualquer cenário.</li></ul>
+    <p class="fraco">A técnica vem da imaginação guiada de Hanscarl Leuner, usada em terapia. Aqui é exercício, não tratamento. Repetir um tema ao adormecer pode levá-lo para os sonhos. <a href="https://doi.org/10.1016/j.concog.2020.102938" target="_blank" rel="noopener">Estudo de 2020</a></p>
     <h2>Se acordar sem conseguir se mexer</h2>
     <p>É a paralisia do sono. Assusta, mas passa sozinha em segundos ou poucos minutos. Podem surgir vibrações, sons, pressão no peito ou a sensação de alguém no quarto. São parte do sonho entrando na vigília.</p>
     <p>Respire devagar e tente mover um dedo. Se não quiser que aconteça, evite dormir de barriga para cima, posição em que ela é mais relatada.</p>
@@ -258,7 +288,7 @@ dialog h2{margin-top:0}
 </main>
 
 <nav id="nav" aria-label="Seções">
-  <button data-aba="noite">Noite</button><button data-aba="diario">Diário</button><button data-aba="teste">Teste</button><button data-aba="guia">Guia</button>
+  <button data-aba="noite">Noite</button><button data-aba="cenarios">Cenários</button><button data-aba="diario">Diário</button><button data-aba="teste">Teste</button><button data-aba="guia">Guia</button>
 </nav>
 <div id="recado" role="status" hidden></div>
 
@@ -290,7 +320,7 @@ dialog h2{margin-top:0}
 </dialog>
 
 <dialog id="antes" aria-labelledby="antT">
-  <h2 id="antT">Na cama, luz apagada</h2>
+  <h2 id="antT">Deite-se, com a luz apagada</h2>
   <ul class="lista"><li>Baixe o brilho da tela ao mínimo confortável.</li><li>Ative o Não Perturbe.</li><li>Volume baixo, só o bastante para entender a voz.</li><li id="antNoite" hidden>Deixe o celular na tomada, com esta página aberta e a tela ligada. Ela ficará preta.</li></ul>
   <p>O botão Parar fica sempre na tela.</p>
   <div style="display:grid;gap:.6rem;margin-top:1rem"><button class="forte" id="antOk">Começar</button><button id="antNao">Voltar</button></div>
@@ -339,7 +369,7 @@ function visualDe(seed){
 /* ===================== DADOS ===================== */
 const CHAVE='limiar.v1';
 const PADRAO=()=>({versao:2,cfg:{intencao:'',foco:'ambos',simbolo:'fogo',sinal:'',mad:false,sono:false,sonoVol:.02,sonoModo:'discreto',madHoras:6,madMin:10,madTec:'mild',bin:false,mov:matchMedia('(prefers-reduced-motion:reduce)').matches,voz:true,leg:true,volume:.5,vozNome:''},
-  triagem:null,pausaAte:0,pausaMotivo:'',sessoes:[],diario:{},madrugadas:[],cartas:[],rascunho:null});
+  triagem:null,pausaAte:0,pausaMotivo:'',sessoes:[],diario:{},madrugadas:[],cartas:[],rascunho:null,viagens:[],simbolos:{}});
 let db=PADRAO(), guardaOk=true;
 function validar(o){
   const p=PADRAO();
@@ -350,6 +380,8 @@ function validar(o){
   for(const [k,n] of Object.entries(r.diario)) if(!/^\d{4}-\d\d-\d\d$/.test(k)||!n||typeof n.texto!=='string'||!n.itens) throw new Error('noite');
   for(const s of r.sessoes) if(!s||typeof s.noite!=='string'||!Array.isArray(s.termos)) throw new Error('sessao');
   for(const c of r.cartas) if(!c||typeof c.oculta!=='string') throw new Error('carta');
+  if(!Array.isArray(r.viagens)||r.viagens.some(v=>!v||typeof v.oculta!=='string'||!CENARIOS[v.lugar]||!Array.isArray(v.opcoes)||typeof v.criada!=='number'||(v.relato&&typeof v.relato.texto!=='string'))) throw new Error('viagem');
+  if(!r.simbolos||typeof r.simbolos!=='object') throw new Error('simbolos');
   if(!(o.versao>=2)){ r.cfg.madMin=10; r.versao=2; } // o padrão da madrugada passou de 5 para 10 min
   if(r.rascunho&&(typeof r.rascunho.texto!=='string'||typeof r.rascunho.noite!=='string')) r.rascunho=null;
   return r;
@@ -382,6 +414,67 @@ const REFLEXAO={
 /* Palavras do que aparece em cada cena, para comparar com o relato. */
 const TERMOS={respiro:'círculo anel respiração',tattva:'símbolo porta',escada:'escada degrau bola luz',sois:'sol sóis céu mar horizonte pôr',agua:'água sala quarto lâmpada onda inundação',
   porta:'porta sala quarto quadro',texto:'texto letra palavra frase livro',ssild:'escuridão',pontos:'ponto luz estrela subir',elevador:'elevador andar subir',tunel:'túnel anel luz subir',externa:'cama corpo quarto',lotus:'lótus flor vermelho garganta pétala silhueta pessoa'};
+
+/* ===================== CENÁRIOS ===================== */
+/* ver: descrição enquanto a imagem está na tela. andar: perguntas abertas, já de olhos fechados. perguntas: campos do relato.
+   lido: o que autores escreveram sobre o símbolo. Só aparece depois do relato. Nada aqui é interpretação do app. */
+const F_MILLER='https://www.gutenberg.org/ebooks/926', F_FREUD='https://www.gutenberg.org/ebooks/38219', F_JUNG='https://www.gutenberg.org/ebooks/65903', F_LEUNER='https://doi.org/10.1176/appi.psychotherapy.1969.23.1.4';
+const CENARIOS={
+  campo:{nome:'O campo',o:'no campo',termos:'campo grama capim pedra caminho trilha lua céu estrela vagalume morro',
+    ver:['Um campo aberto, no fim da tarde. A lua já subiu.','Um caminho estreito segue até o horizonte.','Perto do caminho há uma pedra grande.'],
+    andar:['Que tempo faz aqui? Sinta na pele.','Olhe em volta, devagar. O que mais existe neste campo?','Há alguém ou algum animal? Se não houver, tudo bem.','Escute. O que se ouve?','Siga pelo caminho. Para onde ele leva você?'],
+    guardado:'Volte até a pedra. Embaixo dela há algo guardado.',perguntas:['Como estava o campo?','Quem ou o que mais estava lá?','Para onde levava o caminho?'],
+    lido:[['Hanscarl Leuner, psiquiatra','Usava o campo como primeira cena de sua terapia por imagens. Resumos o descrevem como ponto de partida neutro, um retrato de como a pessoa está agora.',F_LEUNER,1],['Gustavus Miller, livro popular de sonhos','Sonhar com campos anunciaria reencontros felizes e promessas de prosperidade.',F_MILLER],['Freud','Via paisagens como imagem do corpo da mulher, ligada à ideia de Mãe Terra.',F_FREUD]]},
+  riacho:{nome:'O riacho',o:'no riacho',termos:'riacho rio água pedra margem árvore pinheiro lua céu estrela morro nascente',
+    ver:['Um riacho desce entre as pedras.','A água vem de longe, de trás das árvores.','A lua brilha na superfície.'],
+    andar:['Aproxime-se da margem. Como é essa água?','Coloque a mão nela. O que você sente?','Agora siga o riacho, para cima ou para baixo. Você escolhe.','Algo atrapalha a passagem da água? O que é?','O que muda à sua volta enquanto você anda?'],
+    guardado:'Suba até a nascente. Ali, no fundo da água, há algo guardado.',perguntas:['Como era a água?','Para que lado você foi?','Algo bloqueava o caminho dela?'],
+    lido:[['Hanscarl Leuner, psiquiatra','Pedia para seguir o riacho. Resumos dizem que ele via ali o fluxo da energia psíquica e a capacidade de se desenvolver emocionalmente.',F_LEUNER,1],['Gustavus Miller, livro popular de sonhos','Um riacho indicaria novas experiências e viagens curtas. Seco, uma decepção.',F_MILLER],['Freud','Ligava entrar na água ou sair dela ao nascimento.',F_FREUD],['Jung','Na mitologia, chamava o sentido materno da água de um dos mais claros.',F_JUNG]]},
+  montanha:{nome:'A montanha',o:'na montanha',termos:'montanha trilha caminho árvore pinheiro neve luz lua céu estrela alto subir névoa',
+    ver:['Uma montanha se ergue acima da floresta.','Uma trilha sobe em curvas pela encosta.','No ponto mais alto há uma luz pequena.'],
+    andar:['Pare ao pé da montanha. Que altura ela tem para você?','Comece a subir, no seu ritmo. Como é o caminho?','O que aparece durante a subida?','Você quer continuar, descansar ou voltar?','Olhe para trás. O que se vê daí?'],
+    guardado:'Vá até a luz. Ao lado dela há algo guardado.',perguntas:['Que altura tinha a montanha?','Como foi a subida?','O que se via lá de cima?'],
+    lido:[['Hanscarl Leuner, psiquiatra','Resumos dizem que ele ligava a subida a como a pessoa enfrenta desafios. Citava um estudo em que a altura da montanha imaginada acompanhava o nível de ambição.',F_LEUNER,1],['Gustavus Miller, livro popular de sonhos','Subir por um caminho agradável anunciaria riqueza e destaque. Não chegar ao topo, contratempos.',F_MILLER]]},
+  casa:{nome:'A casa',o:'na casa',termos:'casa janela porta luz telhado chaminé fumaça caminho árvore pinheiro lua céu estrela',
+    ver:['Uma casa, com as luzes acesas.','O caminho termina na porta.','Ninguém tem pressa. Você pode entrar quando quiser.'],
+    andar:['Chegue perto. De quem é esta casa?','Abra a porta. O que você encontra primeiro?','Ande pelos cômodos. Em qual deles você quer ficar?','Que cheiro ou som há aqui dentro?','Existe um lugar em que você não entrou? Só repare nele.'],
+    guardado:'No fim do corredor há uma última porta. Atrás dela há algo guardado.',perguntas:['De quem era a casa?','Em que cômodo você ficou?','Onde você não entrou?'],
+    lido:[['Hanscarl Leuner, psiquiatra','Resumos dizem que, para ele, a casa representava a própria personalidade, cômodo por cômodo.',F_LEUNER,1],['Freud','Repetia a ideia de Scherner: a casa costuma representar o corpo humano, e portas e janelas, suas aberturas.',F_FREUD],['Gustavus Miller, livro popular de sonhos','Construir uma casa indicaria mudanças sábias. Uma casa em ruínas, fracasso ou saúde fraca.',F_MILLER]]},
+  floresta:{nome:'A floresta',o:'na floresta',termos:'floresta árvore tronco galho folha caminho trilha luz clareira',
+    ver:['Você está na entrada de uma floresta.','Entre os troncos passa uma luz morna.','Um caminho leva até uma clareira.'],
+    andar:['Antes de entrar, pare. O que você sente aqui?','Toque numa árvore. Como ela é?','Espere um pouco. Alguma coisa pode sair de entre as árvores. O que vem?','Se algo vier, como vocês se olham?','Ande até a luz, se quiser. O que muda?'],
+    guardado:'Na clareira há algo guardado, coberto de folhas.',perguntas:['Como você se sentiu ali?','O que saiu de entre as árvores?','Como foi o encontro?'],
+    lido:[['Jung','Citava como bem conhecido, nos sonhos, o sentido feminino e materno da floresta.',F_JUNG],['Gustavus Miller, livro popular de sonhos','Mata fechada anunciaria perdas e brigas em família. Árvores altas e folhosas, prosperidade.',F_MILLER]]},
+  lago:{nome:'O lago',o:'no lago',termos:'lago água barco píer madeira tábua reflexo montanha árvore pinheiro lua céu estrela',
+    ver:['Um lago parado, no começo da noite.','Um píer de madeira avança sobre a água.','Mais adiante, um barco pequeno, vazio.'],
+    andar:['Ande até a ponta do píer. O que você ouve?','Olhe para a água. O que aparece no reflexo?','Que profundidade tem este lago?','Repare no fundo, se der para ver. O que há nele?','Fique um pouco. O que muda na água?'],
+    guardado:'Entre no barco. No fundo dele há algo guardado.',perguntas:['O que aparecia no reflexo?','Que profundidade tinha?','O que havia no fundo?'],
+    lido:[['Gustavus Miller, livro popular de sonhos','Ver-se refletido num lago claro anunciaria alegrias e muitos amigos.',F_MILLER],['Jung','Lia a água como imagem materna, de onde a vida nasce e para onde volta.',F_JUNG],['Freud','Ligava entrar na água ou sair dela ao nascimento.',F_FREUD]]},
+  ponte:{nome:'A ponte',o:'na ponte',termos:'ponte tábua madeira corda névoa neblina árvore pinheiro montanha luz lua céu estrela lado',
+    ver:['Uma ponte de madeira atravessa um vale.','Lá embaixo só se vê névoa.','Do outro lado há uma luz.'],
+    andar:['Pise na primeira tábua. Ela é firme?','Segure a corda. O que você sente nas mãos?','Vá até o meio, se quiser. O que se vê daí?','O que ficou do lado de onde você veio?','Como é o outro lado, visto de perto?'],
+    guardado:'Do outro lado, perto da luz, há algo guardado.',perguntas:['A ponte era firme?','O que ficou para trás?','Como era o outro lado?'],
+    lido:[['Gustavus Miller, livro popular de sonhos','Atravessar uma ponte com segurança seria superar de vez uma dificuldade. Uma ponte em ruínas, perda e tristeza.',F_MILLER]]},
+  ilha:{nome:'A ilha',o:'na ilha',termos:'ilha farol luz mar água onda caminho árvore pinheiro lua céu estrela torre',
+    ver:['Uma ilha pequena, no mar calmo.','Um farol aceso, com luz parada.','Um caminho sobe da praia até ele.'],
+    andar:['Você já está na praia. Como chegou até aqui?','Pise na areia. O que você sente nos pés?','Dê a volta na ilha. O que existe do outro lado?','Alguém mora aqui?','Olhe para o mar. O que você espera ver chegar?'],
+    guardado:'Entre no farol. No alto da escada há algo guardado.',perguntas:['Como você chegou?','Quem morava lá?','O que vinha do mar?'],
+    lido:[['Gustavus Miller, livro popular de sonhos','Ver uma ilha anunciaria conforto depois de muito esforço. Um farol visto de um mar calmo, alegrias tranquilas e bons amigos.',F_MILLER]]}
+};
+for(const [k,c] of Object.entries(CENARIOS)) TERMOS['l_'+k]=c.termos;
+const FRASE_LUGAR=c=>`Quando eu voltar ${c.o.replace(/^n/,'a').replace(/^aa/,'à')}, vou lembrar que estou sonhando.`;
+/* Sete minutos: chegada, imagem, olhos fechados, o que está guardado e a volta (ou o sono). */
+function montarViagem(id,modo){
+  const c=CENARIOS[id], segs=[], falas=[], diz=(t,texto)=>falas.push({t,tipo:'voz',texto}), dorme=modo==='dormir', total=dorme?460:430;
+  segs.push({cena:'respiro',t0:0,t1:48,ent:2.5,sai:4,forca:.38},{cena:'l_'+id,t0:48,t1:168,ent:8,sai:16,forca:1},{cena:'vazio',t0:168,t1:total,som:'l_'+id});
+  diz(3,'Deixe o corpo pesar.'); diz(10,'Acompanhe a respiração. Ela pode ficar mais lenta.'); diz(27,'Não existe imagem certa. O que vier serve, mesmo que seja só uma sensação.');
+  c.ver.forEach((x,i)=>diz(54+i*17,x)); diz(110,'Agora entre na cena. Sinta o chão sob os pés.'); diz(128,'Olhe suas mãos neste lugar.'); diz(146,'Feche os olhos e continue vendo.');
+  c.andar.forEach((x,i)=>diz(172+i*27,x));
+  diz(307,c.guardado); diz(327,'Descubra o que é. Repare na forma, na cor e no peso.'); diz(352,'O que você sente ao segurar isso?');
+  if(dorme){ diz(376,'Deixe como está e fique por aqui. Não precisa guardar nada agora.'); falas.push({t:396,tipo:'sinal'}); for(const t of [398,415,432]) diz(t,FRASE_LUGAR(c)); }
+  else { diz(376,'Agora se despeça. Volte pelo mesmo caminho, sem pressa.'); diz(400,'Sinta o corpo de novo. Mova os dedos.'); diz(414,'Abra os olhos quando quiser e conte o que viu.'); }
+  return {segs,falas,total,lugar:id};
+}
 
 /* Tetos sempre decrescentes. Cada cena fica abaixo deles. */
 function tetoBrilho(t){ return t<1050 ? lerp(1,.45,t/1050) : .45*(1-suave(1050,1077,t)); }
@@ -504,7 +597,102 @@ vec3 sala(vec2 q){
   c+=uC1*.10*traco(m,.03)+uC1*.08*traco(mx-my,.02);
   return c;
 }`;
+/* Paisagens dos cenários: céu de fim de tarde, relevo, árvores e água. */
+const GLSL_LUGAR=`
+vec3 ceu(vec2 p,float hz){ float h=clamp((p.y-hz)/2.3,0.,1.); vec3 c=mix(vec3(.60,.24,.08),vec3(.22,.075,.12),smoothstep(0.,.30,h)); c=mix(c,vec3(.035,.03,.10),smoothstep(.16,.85,h));
+  vec2 g=p*8.,id=floor(g); vec2 o=vec2(h2(id+3.),h2(id+7.))-.5; vec2 d=fract(g)-.5-o*.7; return c+vec3(.9,.75,.55)*.8*step(.84,h2(id))*exp(-dot(d,d)*170.)*smoothstep(.22,.6,h); }
+vec3 lua(vec2 p,vec2 m,float r){ float d=length(p-m); return vec3(1.,.78,.5)*((.55+.45*fbm((p-m)*9.+4.))*smoothstep(r,r*.93,d)*.95+.20*exp(-d*2.2)); }
+float crista(float x,float s){ return ruido(vec2(x,s))*.6+ruido(vec2(x*2.3,s+5.))*.28+ruido(vec2(x*5.1,s+9.))*.12; }
+float pinho(vec2 p){ if(p.y<0.||p.y>1.) return 0.; float w=(1.-p.y)*.25*(.60+.40*(1.-fract(p.y*5.))); return smoothstep(w+.012,w-.012,abs(p.x)); }
+float mata(vec2 p,float esc,float s){ float r=step(p.y,0.), c=esc*.36; for(int j=-1;j<2;j++){ float id=floor(p.x/c)+float(j); float x=(id+.5+(h1(id+s)-.5)*.6)*c; r=max(r,pinho((p-vec2(x,0.))/(esc*(.6+.6*h1(id*1.7+s+3.))))); } return r; }
+float so(float d){ return smoothstep(.007,-.007,d); }
+vec2 perto(vec2 p,vec2 f){ return f+(p-f)/(1.+.5*uP); }
+`;
 const CENAS={
+l_campo:GLSL_LUGAR+`
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(0.,.05)); float hz=.05;
+  vec3 c=ceu(q,hz)+lua(q,vec2(-.42,1.02),.13);
+  for(int i=0;i<3;i++){ float k=float(i); float y=hz+.24-.11*k+.24*(crista(q.x*1.2+k*7.+3.,k)-.5); c=mix(c,mix(vec3(.24,.09,.11),vec3(.075,.05,.035),k*.5),so(q.y-y)); }
+  if(q.y<hz-.02){ float d=hz-.02-q.y, z=.3/(d+.07); float n=ruido(vec2(q.x*z*16.,z*22.)); vec3 g=mix(vec3(.25,.16,.05),vec3(.08,.065,.025),smoothstep(0.,1.5,d))*(.6+.7*n);
+    float px=.26*sin(d*2.7)*smoothstep(0.,.5,d), w=.012+.15*d; g=mix(g,vec3(.44,.26,.12)*(.75+.4*n)*exp(-d*.35),.8*smoothstep(w,w*.55,abs(q.x-px))); c=g; }
+  vec2 s=q-vec2(.40,-.52); float st=length(s/vec2(1.,.62))-.15+.03*(fbm(s*8.)-.5); c*=1.-.5*exp(-max(length((s+vec2(0.,.08))/vec2(1.5,.4))-.12,0.)*14.); c=mix(c,vec3(.30,.20,.15)*(.35+.9*smoothstep(-.12,.12,s.y-s.x*.5))*(.7+.5*fbm(s*14.)),so(st));
+  for(int i=0;i<3;i++){ float k=float(i),e=15.-k*3.5,x=q.x*e+k*.37,id=floor(x),h=.26+.30*h1(id+k*31.); float y=(q.y+1.22+.22*k)/h; if(y<1.){ float v=y<0.?1.:smoothstep(.40*(1.-y)+.03,.40*(1.-y)-.03,abs(x-id-.5-.3*y*y*sin(uT*.4+id*.35+k))); c=mix(c,mix(vec3(.10,.065,.025),vec3(.02,.014,.01),k*.5)*(1.+1.3*clamp(y,0.,1.)),v); } }
+  for(int i=0;i<7;i++){ float k=float(i); vec2 v=vec2(sin(k*2.4+uT*.07)*.8,-.55+.5*sin(k*1.7+uT*.05)); float d=length(q-v); c+=vec3(1.,.72,.25)*(.7*exp(-d*d*5000.)+.08*exp(-d*22.)); }
+  return c; }`,
+l_riacho:GLSL_LUGAR+`
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(.0,.1)); float hz=.10;
+  vec3 c=ceu(q,hz)+lua(q,vec2(.36,1.05),.11);
+  c=mix(c,vec3(.23,.09,.10),so(q.y-hz-.30-.35*(crista(q.x*1.1+2.,3.)-.5))); c=mix(c,vec3(.12,.055,.055),mata(q-vec2(0.,hz+.02),.20,2.)); 
+  if(q.y<hz+.02){ float d=hz+.02-q.y, z=.3/(d+.06), n=ruido(vec2(q.x*z*13.,z*18.)); vec3 g=mix(vec3(.17,.10,.05),vec3(.055,.04,.02),smoothstep(0.,1.4,d))*(.55+.8*n);
+    float px=(.34*sin(d*2.9+.5)-.16)*smoothstep(0.,.35,d), w=.02+.26*d, a=abs(q.x-px)+.03*d*(ruido(vec2(z*9.,sign(q.x-px)*4.))-.5)*3.;
+    float o=ruido(vec2((q.x-px)/w*3.5,z*13.+uT*.35)), f=ruido(vec2((q.x-px)/w*9.,z*20.+uT*.5)); vec3 ag=mix(vec3(.42,.19,.09),vec3(.09,.07,.17),smoothstep(0.,.9,d))*(.55+.7*o)+vec3(1.,.66,.32)*.55*smoothstep(.72,.95,f)*exp(-d*.7);
+    g=mix(g,vec3(.02,.015,.012),smoothstep(w*1.35,w*1.02,a)); c=mix(g,ag,smoothstep(w*1.03,w*.93,a)); }
+  for(int i=0;i<6;i++){ float k=float(i),d=.42+.24*k,lado=mod(k,2.)*2.-1.; float px=.34*sin(d*2.9+.5)-.16,w=.02+.26*d; vec2 s=q-vec2(px+lado*w*(1.05+.12*h1(k)),hz+.02-d); float t=.035+.05*d; float e=length(s/vec2(1.3,.75))-t*(1.+.5*(fbm(s*9.+k)-.5)); c=mix(c,vec3(.27,.18,.14)*(.3+.9*smoothstep(-t,t,s.y))*(.7+.6*fbm(s*16.)),so(e)); }
+  c=mix(c,vec3(.025,.016,.014),max(pinho((q-vec2(.98,-.62))/1.25),pinho((q-vec2(-.80,-.42))/1.30)));
+  return c; }`,
+l_montanha:GLSL_LUGAR+`
+float alto(float x){ return 1.02-1.02*pow(abs(x-.06)+.004,.86)+.20*(crista(x*3.+1.,2.)-.5)*smoothstep(0.,.3,abs(x-.06)+.1); }
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(.06,.55)); vec3 c=ceu(q,-.1)+lua(q,vec2(-.55,1.18),.10);
+  c=mix(c,vec3(.27,.10,.11),so(q.y-.25-.5*(crista(q.x*1.6+9.,1.)-.5)));
+  float y=alto(q.x); if(q.y<y){ float r=fbm(vec2(q.x*5.+q.y*2.,q.y*4.)); float l=smoothstep(-.12,.12,.06-q.x+.35*(r-.5)); vec3 m=mix(vec3(.07,.045,.075),vec3(.30,.15,.11),l)*(.6+.8*r); float nv=smoothstep(.50,.78,q.y+.35*(r-.5)); m=mix(m,mix(vec3(.19,.16,.27),vec3(.80,.55,.38),l)*(.65+.5*r),nv); c=m;
+    float u=clamp((q.y+.55)/1.45,0.,1.), tz=abs(fract(u*3.5)-.5)*4.-1.; float xx=.06+tz*mix(.40,.05,u); c+=vec3(1.,.62,.25)*.30*traco(q.x-xx,.011)*smoothstep(-.55,-.45,q.y)*smoothstep(.92,.84,q.y); }
+  c+=vec3(1.,.62,.28)*(exp(-length(q-vec2(.06,1.03))*30.)*1.2+.18*exp(-length(q-vec2(.06,1.03))*6.));
+  float nb=smoothstep(.16,.0,abs(q.y+.35+.10*(fbm(vec2(q.x*1.5+uT*.012,1.))-.5)*4.)); c=mix(c,vec3(.27,.14,.13),nb*.55*fbm(vec2(q.x*2.+uT*.015,q.y*5.)));
+  c=mix(c,vec3(.075,.045,.045),mata(q-vec2(0.,-.72),.34,3.)); c=mix(c,vec3(.025,.017,.017),mata(q-vec2(.1,-1.28+.12*sin(q.x*2.)),.62,8.));
+  float d=-1.02-q.y; if(d>0.){ float w=.03+.13*d; c=mix(c,vec3(.36,.21,.11)*exp(-d*.6),.75*smoothstep(w,w*.5,abs(q.x-.10*sin(d*3.)))); }
+  return c; }`,
+l_casa:GLSL_LUGAR+`
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(0.,-.42)); float hz=-.35;
+  vec3 c=ceu(q,hz)+lua(q,vec2(.50,1.10),.10); c=mix(c,vec3(.21,.085,.10),so(q.y-hz-.28-.35*(crista(q.x*1.3+5.,6.)-.5))); c=mix(c,vec3(.09,.045,.05),mata(q-vec2(0.,hz+.03),.42,5.)*step(.42,abs(q.x+.02)));
+  vec3 luz=vec3(1.,.62,.24);
+  if(q.y<hz+.03){ float d=hz+.03-q.y,z=.3/(d+.07),n=ruido(vec2(q.x*z*15.,z*20.)); vec3 g=mix(vec3(.15,.095,.045),vec3(.05,.037,.02),smoothstep(0.,1.3,d))*(.55+.8*n); g+=luz*.20*exp(-length(q-vec2(0.,hz-.05))*2.4)*n; float w=.085+.17*d; g=mix(g,vec3(.42,.26,.13)*(.7+.5*n)*exp(-d*.6),.85*smoothstep(w,w*.7,abs(q.x-.16*sin(d*2.2)))); c=g; }
+  c=mix(c,vec3(.11,.065,.05),so(caixa(q-vec2(.27,.50),vec2(.045,.16))));
+  float fu=fbm(vec2(q.x*4.-.0,q.y*3.-uT*.06)); c+=vec3(.20,.15,.14)*.8*fu*exp(-abs(q.x-.27-.14*(q.y-.66)-.05*sin(q.y*6.-uT*.12))*13.)*smoothstep(.64,.75,q.y)*smoothstep(1.5,.8,q.y);
+  vec2 h=q-vec2(0.,-.03); float cp=caixa(h,vec2(.44,.31)); float tab=.82+.18*smoothstep(.05,.16,abs(fract(h.y*13.)-.5)*2.); c=mix(c,vec3(.17,.095,.06)*tab*(.75+.5*exp(-length(h-vec2(0.,-.2))*3.)),so(cp));
+  float te=max(h.y-.72+abs(h.x)*.80,.29-h.y); c=mix(c,vec3(.10,.05,.045)*(.75+.5*smoothstep(.1,.3,abs(fract(h.y*17.)-.5))),so(te)); c+=vec3(.5,.24,.12)*.35*traco(h.y-.72+abs(h.x)*.80,.012)*step(.29,h.y);
+  float po=caixa(h-vec2(0.,-.14),vec2(.082,.165)); c=mix(c,vec3(.26,.11,.05),so(po)); c+=luz*.55*traco(po,.010)+luz*.9*exp(-length(h-vec2(.05,-.15))*120.);
+  for(int i=0;i<3;i++){ vec2 w=h-(i==0?vec2(-.26,-.02):i==1?vec2(.26,-.02):vec2(0.,.42)); float e=caixa(w,i==2?vec2(.055,.065):vec2(.08,.09)); float cr=step(.010,min(abs(w.x),abs(w.y))); c=mix(c,luz*(.45+.5*exp(-length(w+vec2(0.,.03))*9.))*mix(.25,1.,cr),so(e)); c+=luz*.13*exp(-max(e,0.)*9.); }
+  c=mix(c,vec3(.022,.015,.015),max(pinho((q-vec2(-.90,-1.0))/1.45),pinho((q-vec2(.92,-1.12))/1.75))); return c; }`,
+l_floresta:GLSL_LUGAR+`
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(.05,.0)); vec3 c=vec3(.72,.33,.12)*exp(-dot((q-vec2(.05,.12))*vec2(1.5,.75),(q-vec2(.05,.12))*vec2(1.5,.75))*1.7)+vec3(.10,.045,.055);
+  c*=.75+.45*fbm(vec2(q.x*1.6+uT*.012,q.y*1.1));
+  for(int i=0;i<5;i++){ float k=float(i),e=7.5-k*1.35,x=q.x*e+k*3.1,id=floor(x); vec3 cor=mix(vec3(.27,.12,.075),vec3(.016,.011,.012),pow(k/4.,.7)); float base=-.22-.20*k+.05*sin(q.x*3.+k*2.);
+    float ch=smoothstep(.02,-.02,q.y-base-.04*(ruido(vec2(q.x*14.,k))-.5)); c=mix(c,cor*(.9+.5*fbm(q*vec2(5.,14.))),ch);
+    float cx=(id+.5+(h1(id+k*13.)-.5)*.45), vx=cx-k*3.1; float abre=step(.24+.07*k,abs(vx/e-.05)); float w=(.10+.11*h1(id+k*7.))*(1.+.35*exp(-(q.y-base)*7.)); float t=smoothstep(w+.02,w-.02,abs(x-cx-.10*sin(q.y*1.7+id)))*step(base,q.y)*step(.2,h1(id*2.3+k))*abre;
+    c=mix(c,cor*(.75+.6*ruido(vec2(x*9.,q.y*5.))),t);
+    float cop=smoothstep(.10,-.10,(1.18-.07*k)-q.y+.55*(fbm(q*vec2(2.6,2.2)+k*9.)-.5)-.25*exp(-pow((q.x-.05)*2.,2.))); c=mix(c,cor*.8*(.6+.8*fbm(q*9.+k)),cop*.75); }
+  float d=-.24-q.y; if(d>0.){ float w=.05+.16*d; c=mix(c,vec3(.46,.24,.11)*(.6+.6*ruido(q*vec2(9.,22.)))*exp(-d*1.0),.7*smoothstep(w,w*.35,abs(q.x-.05-.13*sin(d*2.4)))); }
+  return c; }`,
+l_lago:GLSL_LUGAR+`
+vec3 margem(vec2 q){ vec3 c=ceu(q,-.05)+lua(q,vec2(-.18,.98),.15); c=mix(c,vec3(.25,.095,.11),so(q.y-.30-.75*(crista(q.x*1.5+4.,2.)-.5))); c=mix(c,vec3(.13,.06,.075),so(q.y-.12-.5*(crista(q.x*2.+1.,7.)-.5))); return mix(c,vec3(.055,.032,.035),mata(q-vec2(0.,-.04),.17,6.)); }
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(0.,-.05)); float hz=-.05; vec3 c;
+  if(q.y>hz) c=margem(q); else { float d=hz-q.y; float o=ruido(vec2(q.x*3./(d+.2),7./(d+.10)+uT*.16))-.5; c=margem(vec2(q.x+o*.05*(.3+d),hz+d*.95+o*.10*d))*vec3(.62,.60,.72)*(.9+.35*o); float lx=q.x+.18+o*.12; c+=vec3(1.,.72,.42)*.34*exp(-pow(lx/(.05+.10*d),2.))*(.35+.65*smoothstep(-.1,.35,o))*exp(-d*.6); }
+  vec2 b=q-vec2(.50,-.42); float cas=max(length(b/vec2(1.,.62)-vec2(0.,.10))-.20,b.y-.03+.10*b.x*b.x*-6.); c=mix(c,vec3(.035,.02,.018),so(cas)); c+=vec3(.8,.4,.18)*.25*traco(cas,.009)*step(0.,b.y+.05);
+  float d=-.72-q.y; if(d>0.){ float w=.13+.20*d; float pr=fract(1.9/(d+.42)*2.6); if(abs(q.x)<w){ c=vec3(.24,.135,.075)*(.55+.6*ruido(vec2(q.x*6.,floor(1.9/(d+.42)*2.6)*3.)))*smoothstep(0.,.12,pr)*smoothstep(1.,.9,pr)*exp(-d*.45); } }
+  for(int i=0;i<3;i++){ float dd=.02+.42*float(i), w=.13+.20*dd; vec2 e=vec2(abs(q.x)-w,q.y+.72+dd-.02-.05*float(i)); c=mix(c,vec3(.10,.055,.035),so(caixa(e,vec2(.017,.09)*(1.+.7*float(i))))); }
+  return c; }`,
+l_ponte:GLSL_LUGAR+`
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(0.,.12)); float hz=.06; vec3 c=ceu(q,hz)+lua(q,vec2(.46,1.20),.10);
+  c=mix(c,vec3(.26,.10,.11),so(q.y-.34-.6*(crista(q.x*1.4+8.,4.)-.5)));
+  c=mix(c,vec3(.10,.05,.05),mata(q-vec2(0.,.10),.26,3.)*step(-.02,q.y));
+  float pa=smoothstep(.02,-.02,q.y-.10); vec3 roc=mix(vec3(.15,.075,.065),vec3(.05,.03,.045),smoothstep(.1,-1.1,q.y))*(.45+1.*fbm(vec2(q.x*4.,q.y*2.)))*(1.); c=mix(c,roc,pa);
+  float nv=smoothstep(-.02,-.75,q.y); float f=fbm(vec2(q.x*1.6+uT*.014,q.y*2.6-uT*.006)); c=mix(c,mix(vec3(.30,.16,.14),vec3(.075,.05,.085),smoothstep(-.2,-1.7,q.y))*(.55+.9*f),nv*.92);
+  c+=vec3(1.,.62,.28)*(.5*exp(-length(q-vec2(0.,.17))*16.)+.16*exp(-length(q-vec2(0.,.17))*4.));
+  float d=.09-q.y; if(d>0.){ float w=.030+.33*d; float z=1.35/(d+.10); float t=fract(z*2.1), id=floor(z*2.1); if(abs(q.x)<w) c=vec3(.32,.185,.10)*(.5+.65*ruido(vec2(q.x/w*4.+id*3.,id)))*smoothstep(0.,.10+.10/z,t)*smoothstep(1.,.90,t)*(.30+.70*exp(-d*.55))+vec3(.015,.01,.012); }
+  for(int i=0;i<7;i++){ float dd=.05*pow(1.85,float(i)); float w=.030+.33*dd, y=.09-dd, h=.06+.34*dd; float e=caixa(vec2(abs(q.x)-w,q.y-y-h*.5),vec2(.004+.014*dd,h*.5)); c=mix(c,vec3(.15,.08,.05),so(e)); }
+  float ax=abs(q.x); float dx=(ax-.030)/.33; float yt=.15+(-1.+.34)*dx; if(ax>.030){ float g=.006+.010*dx; c+=vec3(.75,.42,.2)*.55*traco(q.y-yt,g); c+=vec3(.6,.32,.16)*.35*traco(q.y-yt+.03+.17*dx,g); }
+  return c; }`,
+l_ilha:GLSL_LUGAR+`
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(.0,.1)); float hz=-.12; vec3 luz=vec3(1.,.70,.34); vec2 fa=vec2(.10,.70);
+  vec3 c=ceu(q,hz)+lua(q,vec2(-.55,1.15),.09); c=mix(c,vec3(.26,.10,.11),so(q.y-hz-.05-.10*crista(q.x*1.2+3.,8.)));
+  c+=luz*.22*exp(-length(q-fa)*2.6);
+  if(q.y<hz){ float d=hz-q.y; float o=ruido(vec2(q.x*2.6/(d+.16),8./(d+.12)+uT*.24)), o2=ruido(vec2(q.x*6./(d+.16)+3.,15./(d+.12)+uT*.3)); c=mix(vec3(.34,.15,.09),vec3(.045,.04,.10),smoothstep(0.,.7,d))*(.55+.8*o); c+=luz*.55*exp(-pow((q.x-.10)/(.07+.24*d),2.))*smoothstep(.45,.85,o2)*exp(-d*.55); c+=vec3(.8,.6,.45)*.10*smoothstep(.78,.95,o)*smoothstep(.1,.6,d); }
+  float mo=q.y-hz+.13-.43*exp(-pow((q.x-.06)/.42,2.))-.07*(fbm(vec2(q.x*7.,2.))-.5)*smoothstep(.75,.5,abs(q.x)); float br=step(hz-.10-.03*sin(q.x*9.),q.y); c=mix(c,mix(vec3(.05,.032,.032),vec3(.19,.11,.07),smoothstep(hz-.1,hz+.35,q.y))*(.5+.9*fbm(q*vec2(9.,13.))),so(mo)*br);
+  float u=(q.y-hz)/.36; if(u>-.1&&u<1.) c+=vec3(1.,.6,.3)*.22*traco(q.x-.05-.16*(1.-u)*sin(u*7.),.012);
+  c=mix(c,vec3(.05,.03,.03),max(pinho((q-vec2(-.17,.07))/.26),max(pinho((q-vec2(-.25,.02))/.21),pinho((q-vec2(.27,.03))/.17))));
+  vec2 t=q-vec2(.10,.15); float w=.075-.045*clamp(t.y/.5,0.,1.); float to=max(abs(t.x)-w,max(-t.y,t.y-.48)); float fx=smoothstep(.45,.55,fract(t.y*5.)); c=mix(c,mix(vec3(.42,.27,.19),vec3(.27,.07,.045),fx)*(.45+.6*smoothstep(-w,w,-t.x)),so(to));
+  c=mix(c,vec3(.10,.05,.04),so(caixa(t-vec2(0.,.485),vec2(.05,.012)))); c=mix(c,luz*1.2,so(caixa(q-fa,vec2(.026,.036)))); c=mix(c,vec3(.12,.05,.04),so(max(abs(q.x-.10)-.04+(q.y-.74)*.9,.74-q.y))*step(q.y,.79)); c+=luz*.55*exp(-length(q-fa)*13.);
+  return c; }`,
 mandala:`vec3 cena(vec2 p){ float m=mandala(p*1.05); float r=length(p); vec3 c=mix(uC1,uC2,smoothstep(.2,1.,r)); return c*m*(.75+.12*sin(uT*.5))+uC3*.22*exp(-r*r*2.5); }`,
 respiro:`vec3 cena(vec2 p){ float r=length(p),a=atan(p.y,p.x); float R=mix(.24,.72,uA);
   float d=r-R*(1.+.018*cos(uSim*a)); return uC1*(traco(d,.02)*1.1+.35*exp(-abs(d)*11.))+uC2*.32*smoothstep(.02,-.4,d); }`,
@@ -651,13 +839,16 @@ const Tela={
     const u={}; for(const k of ['uRes','uOff','uPos','uT','uP','uA','uB','uBrilho','uViagem','uSim','uMix','uC1','uC2','uC3','uForma','uTex0','uTex1']) u[k]=g.getUniformLocation(p,k);
     return this.prog[n]={p,u};
   },
-  aquecer(){ if(this.ok) for(const n of Object.keys(CENAS)) this.programa(n); },
+  aquecer(nomes=Object.keys(CENAS)){ if(this.ok) for(const n of nomes) if(CENAS[n]) this.programa(n); },
+  /* Imagem parada de uma cena, para as telas do app. */
+  fotos:{},
+  foto(n,w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; if(!this.ok) return c; const k=n+w+'x'+h; if(!this.fotos[k]){ this.desenhar(n,visAtual,{brilho:1.15,t:3,p:.2,off:[0,-.2]},[w,h]); const f=this.fotos[k]=document.createElement('canvas'); f.width=w; f.height=h; f.getContext('2d').drawImage(this.gl.canvas,0,0); } c.getContext('2d').drawImage(this.fotos[k],0,0); return c; },
   textura(chave,canvas){
     const g=this.gl; let t=this.tex[chave]; if(t) return t; t=this.tex[chave]=g.createTexture(); g.bindTexture(g.TEXTURE_2D,t); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true); g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,canvas());
     g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR); g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR); return t;
   },
-  desenhar(n,v,o){
-    if(!this.ok) return; const g=this.gl, cv=g.canvas; const d=Math.min(devicePixelRatio||1,1.5)*this.escala; const w=Math.max(1,Math.round(cv.clientWidth*d)), h=Math.max(1,Math.round(cv.clientHeight*d));
+  desenhar(n,v,o,tam){
+    if(!this.ok) return; const g=this.gl, cv=g.canvas; const d=Math.min(devicePixelRatio||1,1.5)*this.escala; const [w,h]=tam||[Math.max(1,Math.round(cv.clientWidth*d)),Math.max(1,Math.round(cv.clientHeight*d))];
     if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; } g.viewport(0,0,w,h);
     if(n==='vazio'||!(o.brilho>0)){ g.clearColor(0,0,0,1); g.clear(g.COLOR_BUFFER_BIT); return; }
     const {p,u}=this.programa(n); g.useProgram(p);
@@ -695,10 +886,11 @@ function textosDe(cfg){ const s=cfg.sinal.trim(); return ['Esta frase\nnunca mud
 
 /* Parâmetros de cada cena no instante t */
 function quadro(rot,cfg,t){
-  const s=rot.segs.find(s=>t>=s.t0&&t<s.t1); if(!s||s.cena==='vazio') return {cena:'vazio',brilho:0};
+  const s=rot.segs.find(s=>t>=s.t0&&t<s.t1); if(!s||s.cena==='vazio') return {cena:'vazio',brilho:0,som:s?.som};
   const l=t-s.t0, d=s.t1-s.t0, len=cfg.mov?.35:1;
   const env=suave(0,s.ent,l)*(1-suave(d-s.sai,d,l));
   const o={cena:s.cena,t:l*len,p:l/d,brilho:tetoBrilho(t)*s.forca*env,seg:s};
+  if(s.cena.startsWith('l_')) o.p*=len;
   switch(s.cena){
     case 'respiro': o.a=respiro(l); break;
     case 'tattva': o.b=Object.keys(SIMBOLOS).indexOf(cfg.simbolo); o.a=s.porta?suave(12,34,l)*.999:0; o.mix=s.porta?suave(2.5,11,l):0; o.t=0; break;
@@ -742,7 +934,7 @@ class Mesa{
   vai(param,v,tau,t=this.ctx.currentTime){ param.setTargetAtTime(v,t,tau); }
   /* Ajusta a mistura à cena */
   ajustar(q,cfg,t,teto,em){
-    const c=q.cena, M={respiro:[.7,.10+.10*(q.a||0),500],tattva:[.8,.08,300],vazio:[.45,.06,220],escada:[1,.08,400],sois:[1,.16,350],agua:[.7,.2,420+180*(q.p||0)],porta:[1,.08,300],texto:[.8,.1,500],ssild:[.3,.05,260],pontos:[.7,.14,600],elevador:[.12,.03,160],tunel:[.7,.2,450],externa:[.4,.06,240],lotus:[.8,.06,260]}[c]||[.5,.05,300];
+    const c=q.som||q.cena, M={l_campo:[.8,.09,420],l_riacho:[.6,.24,900],l_montanha:[.8,.14,260],l_casa:[.8,.07,240],l_floresta:[.7,.13,520],l_lago:[.8,.11,300],l_ponte:[.7,.16,300],l_ilha:[.6,.22,420],respiro:[.7,.10+.10*(q.a||0),500],tattva:[.8,.08,300],vazio:[.45,.06,220],escada:[1,.08,400],sois:[1,.16,350],agua:[.7,.2,420+180*(q.p||0)],porta:[1,.08,300],texto:[.8,.1,500],ssild:[.3,.05,260],pontos:[.7,.14,600],elevador:[.12,.03,160],tunel:[.7,.2,450],externa:[.4,.06,240],lotus:[.8,.06,260]}[c]||[.5,.05,300];
     this.vai(this.fundo.gain,M[0],2,em); this.vai(this.ar.gain,M[1],1.2,em); this.vai(this.filtro.frequency,M[2],2,em);
     const sobe=c==='pontos'||c==='tunel'; this.vai(this.sobe.gain,sobe?1:0,2.5,em); this.vai(this.bin.gain,cfg.bin?.03:0,3,em);
     if(t>=658&&t<905){ const pos=percurso(t-660)/30; this.sh.forEach((s,i)=>{ const o=(i+pos)%5, f=110*2**o; if(o<s.oit-1) s.o.frequency.setValueAtTime(f,em??this.ctx.currentTime); else this.vai(s.o.frequency,f,.15,em); s.oit=o; this.vai(s.g.gain,.035*Math.sin(Math.PI*o/5)**2,.2,em); }); }
@@ -773,17 +965,18 @@ let S=null;
 function vocabulario(rot,cfg,de,ate){
   const v=new Set(), por=t=>palavras(t).forEach(p=>v.add(p));
   for(const s of rot.segs) if(s.t0<ate&&s.t1>de&&TERMOS[s.cena]) por(TERMOS[s.cena]);
+  if(rot.lugar) return [...v,...rot.falas.filter(f=>f.tipo==='voz'&&f.t>=de&&f.t<=ate).flatMap(f=>palavras(f.texto))].filter((x,i,a)=>a.indexOf(x)===i);
   if(de<160&&ate>60) por(FORMA_SIMBOLO[cfg.simbolo]+' '+SIMBOLOS[cfg.simbolo]);
   for(const f of rot.falas) if(f.tipo==='voz'&&f.t>=de&&f.t<=ate) por(f.texto);
   if(ate>420&&de<480) textosDe(cfg).forEach(por);
   return [...v];
 }
-function iniciarSessao(faseId){
-  const cfg={...db.cfg}, vis=visualDe(numeroDaIntencao(cfg.intencao)), rot=montarRoteiro(cfg), fase=FASES.find(f=>f.id===faseId);
+function iniciarSessao(faseId,viagem){
+  const cfg={...db.cfg}, vis=visualDe(numeroDaIntencao(cfg.intencao)), rot=viagem?montarViagem(viagem.lugar,viagem.modo):montarRoteiro(cfg), fase=FASES.find(f=>f.id===faseId);
   const ctx=somCtx(); let mesa=null; if(ctx) mesa=new Mesa(ctx,vis);
-  S={cfg,vis,rot,de:fase?fase.t0:0,ate:fase?fase.t1:TOTAL,t:fase?fase.t0:0,ult:performance.now(),vel:1,pausa:false,prox:0,mesa,inicio:Date.now(),fase:faseId||null,log:[]};
+  S={cfg,vis,rot,de:fase?fase.t0:0,ate:viagem?rot.total:fase?fase.t1:TOTAL,viagem,t:fase?fase.t0:0,ult:performance.now(),vel:1,pausa:false,prox:0,mesa,inicio:Date.now(),fase:faseId||null,log:[]};
   while(S.prox<rot.falas.length&&rot.falas[S.prox].t<S.de) S.prox++;
-  Tela.tex={}; try{ Tela.aquecer(); }catch(e){ console.error(e); Tela.ok=false; $('semgl').hidden=false; }
+  Tela.tex={}; try{ Tela.aquecer([...new Set(rot.segs.map(x=>x.cena))]); }catch(e){ console.error(e); Tela.ok=false; $('semgl').hidden=false; }
   $('app').hidden=true; $('nav').hidden=true; $('gl').hidden=false; $('sessao').hidden=false; $('pausado').hidden=true; $('pausar').textContent='Pausar'; $('legenda').style.opacity=0; $('controles').style.opacity=1;
   Vigia.pedir(); document.documentElement.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{});
   history.pushState({limiar:1},''); S.timer=setInterval(passo,200); passo();
@@ -795,11 +988,11 @@ function passo(){
   if(S.t>=S.ate){ encerrarSessao(true); return; }
   if(S.mesa&&S.mesa.ctx.state!=='running') S.mesa.ctx.resume().catch(()=>{});
   const q=quadro(S.rot,S.cfg,S.t);
-  const saiFase=S.fase&&S.fase!=='lotus' ? 1-suave(S.ate-3,S.ate-.6,S.t) : 1;
+  const saiFase=S.viagem||(S.fase&&S.fase!=='lotus') ? 1-suave(S.ate-3,S.ate-.6,S.t) : 1;
   if(S.mesa) S.mesa.ajustar(q,S.cfg,S.t,S.cfg.volume*tetoSom(S.t)*saiFase*suave(S.de-.5,S.de+3,S.t));
   while(S.prox<S.rot.falas.length&&S.rot.falas[S.prox].t<=S.t){ const f=S.rot.falas[S.prox++]; if(S.t-f.t<4*S.vel) emitir(f); }
   const leg=$('legenda'); if(S.legAte&&S.t>S.legAte){ leg.style.opacity=0; S.legAte=0; }
-  $('controles').style.opacity=S.fase?1:lerp(.95,.6,S.t/TOTAL)*(1-suave(1066,1077,S.t));
+  $('controles').style.opacity=S.fase?1:S.viagem?lerp(.95,.5,S.t/S.ate):lerp(.95,.6,S.t/TOTAL)*(1-suave(1066,1077,S.t));
 }
 function emitir(f){
   S.log.push({t:S.t,tipo:f.tipo,texto:f.texto});
@@ -810,12 +1003,13 @@ function emitir(f){
 }
 function pausarSessao(){ if(!S) return; S.pausa=!S.pausa; S.ult=performance.now(); $('pausado').hidden=!S.pausa; $('pausar').textContent=S.pausa?'Continuar':'Pausar'; if(S.pausa){ Voz.calar(); S.mesa?.calar(.25); } }
 function encerrarSessao(completa,aviso){
-  const s=S; if(!s) return; S=null; clearInterval(s.timer); Voz.calar(); const dur=(completa?s.ate:s.t)-s.de, inteira=completa&&!s.fase;
+  const s=S; if(!s) return; S=null; clearInterval(s.timer); Voz.calar(); const dur=(completa?s.ate:s.t)-s.de, v=s.viagem, inteira=completa&&!s.fase&&!(v&&v.modo!=='dormir'), chegou=v&&(completa||s.t>=168);
+  const termos=vocabulario(s.rot,s.cfg,s.de,s.de+dur); if(chegou){ v.termos=termos; db.viagens.push(v); }
   if(s.mesa){ s.mesa.calar(inteira?.02:.12); if(!inteira) setTimeout(()=>s.mesa.fechar(),900); }
-  db.sessoes.push({inicio:s.inicio,noite:manhaDe(s.inicio),duracao:Math.round(dur),completa:inteira,fase:s.fase,sono:inteira&&!!s.cfg.sono,seed:s.vis.seed,termos:vocabulario(s.rot,s.cfg,s.de,s.de+dur)}); salvar();
+  db.sessoes.push({inicio:s.inicio,noite:manhaDe(s.inicio),duracao:Math.round(dur),completa:inteira,fase:v?'cenario:'+v.lugar:s.fase,sono:inteira&&!!s.cfg.sono,seed:s.vis.seed,termos}); salvar();
   $('sessao').hidden=true; $('legenda').textContent='';
   if(inteira){ if(s.mesa) setTimeout(()=>{ s.mesa.fechar(); if(!Noite.precisaSom) ctxSom?.suspend(); },900); Tela.desenhar('vazio',s.vis,{brilho:0}); entrarNoite(s.cfg); return; }
-  Vigia.soltar(); sairTelaCheia(); voltarApp(); recado(aviso||(s.fase?'Fase encerrada.':`Sessão encerrada em ${mmss(dur)}.`));
+  Vigia.soltar(); sairTelaCheia(); if(v) abaAtual='cenarios'; voltarApp(); recado(aviso||(v?(chegou?'Conte o que viu, antes que se apague.':'Cenário encerrado antes de começar.'):s.fase?'Fase encerrada.':`Sessão encerrada em ${mmss(dur)}.`));
 }
 function sairTelaCheia(){ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }
 function voltarApp(){ $('app').hidden=false; $('nav').hidden=false; $('noiteEscura').hidden=true; $('madrugada').hidden=true; abrirAba(abaAtual); }
@@ -850,7 +1044,7 @@ const Noite={plantao:null,timer:0,precisaSom:false,saida:null,alarmeT:0,ocultar:
 function madrugadasNaSemana(ag=Date.now()){ return db.madrugadas.filter(m=>ag-m<7*DIA&&m<=ag).length; }
 function entrarNoite(cfg){
   const alarme=cfg.mad&&madrugadasNaSemana()<2; Noite.plantao=new Plantao({inicio:Date.now(),sinal:cfg.sono,alarme,horas:cfg.madHoras,modo:cfg.sonoModo,treino:cfg.sono}); Noite.vol=cfg.sonoVol; Noite.precisaSom=Noite.plantao.ativo;
-  $('noiteEscura').hidden=false; painelNoite(false);
+  $('noiteEscura').hidden=false; painelNoite(false); $('noiteDiario').textContent=viagemAberta()?'Contar o que vi':'Registrar um sonho';
   if(Noite.precisaSom){ const c=somCtx(); Noite.saida=c.createGain(); Noite.saida.connect(c.destination); Vigia.pedir(); addEventListener('devicemotion',lerMovimento); clearInterval(Noite.timer); Noite.timer=setInterval(rondaNoite,2000); }
   else Vigia.soltar();
 }
@@ -880,7 +1074,7 @@ function passosMad(c=db.cfg){
   const s=c.sinal.trim(), d=c.madMin>=30?[600,600,300,300]:Array(4).fill(c.madMin*15);
   return [[d[0],'Qual sonho você acabou de ter? Um lugar, uma cena, qualquer pedaço. Se nada vier, use outro sonho recente.',c.madMin>5],
     [d[1],'O que havia de estranho nele?'+(s?' Procure também: '+s+'.':'')+' Esse é o seu sinal de sonho.'],
-    [d[2],'Volte ao sonho. Quando o sinal aparecer, perceba: isto é um sonho.'],[d[3],FRASE+' Repita com vontade, até o sono vir.']];
+    [d[2],lugarDaNoite()?`Volte ao sonho, ou ao lugar desta noite: ${lugarDaNoite().nome.toLowerCase()}. Ao chegar, perceba: isto é um sonho.`:'Volte ao sonho. Quando o sinal aparecer, perceba: isto é um sonho.'],[d[3],FRASE+' Repita com vontade, até o sono vir.']];
 }
 function abrirMadrugada(porAlarme){
   if(madrugadasNaSemana()>=2){ recado('Limite de 2 noites em 7 dias atingido. Volte a dormir.'); return false; }
@@ -932,7 +1126,7 @@ function svg(d,cor,cheio=true){ const s=document.createElementNS('http://www.w3.
 const ICONE={eter:['M20 4C28 4 31 15 31 22a11 14 0 0 1-22 0C9 15 12 4 20 4Z','#4b3fae'],ar:['M20 6a14 14 0 1 0 .01 0Z','#3b54b8'],fogo:['M20 6 36 33H4Z','#c22d18'],agua:['M4 14a16 16 0 0 0 32 0 17 12 0 0 1-32 0Z','#a9a9c4'],terra:['M7 7H33V33H7Z','#e2a02c']};
 const CARTAS={circulo:['Círculo','M20 7a13 13 0 1 0 .01 0Z'],cruz:['Cruz','M20 6V34M6 20H34'],ondas:['Ondas','M5 12q7.5-8 15 0t15 0M5 21q7.5-8 15 0t15 0M5 30q7.5-8 15 0t15 0'],estrela:['Estrela','M20 5 24.500 15.500 35.500 16.500 27 24 29.700 35 20 29 10.300 35 13 24 4.500 16.500 15.500 15.500Z']};
 
-function abrirAba(a){ abaAtual=a; for(const x of ['noite','diario','teste','guia']) $('aba-'+x).hidden=x!==a; document.querySelectorAll('#nav button').forEach(b=>b.dataset.aba===a?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')); $('gl').hidden=a!=='noite'; if(a==='noite') pintarNoite(); if(a==='diario') pintarDiario(); if(a==='teste') pintarTeste(); scrollTo(0,0); }
+function abrirAba(a){ abaAtual=a; for(const x of ['noite','cenarios','diario','teste','guia']) $('aba-'+x).hidden=x!==a; document.querySelectorAll('#nav button').forEach(b=>b.dataset.aba===a?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')); $('gl').hidden=a!=='noite'; if(a==='noite') pintarNoite(); if(a==='diario') pintarDiario(); if(a==='cenarios') pintarCenarios(); if(a==='teste') pintarTeste(); scrollTo(0,0); }
 let visAtual=visualDe(0);
 function pintarNumero(){ const n=numeroDaIntencao(db.cfg.intencao); visAtual=visualDe(n); $('numero').textContent=db.cfg.intencao.trim()?`Seu número: ${n}`:''; }
 function pintarNoite(){
@@ -968,7 +1162,7 @@ function analisar(){
   const datas=Object.keys(db.diario).sort(), rep=new Map(); for(const d of datas) for(const i of itensDaNoite(db.diario[d])){ const r=rep.get(i.chave)||{nome:i.nome,n:0,no:0}; r.n++; if(separar(d,{texto:'',itens:{x:[i.nome]}}).no.length) r.no++; rep.set(i.chave,r); }
   const grupo=ds=>{ const m=f=>ds.length?ds.reduce((a,d)=>a+f(db.diario[d]),0)/ds.length:null; return {n:ds.length,lucidez:m(x=>x.lucidez),lucidas:m(x=>x.lucidez>0?1:0),flutuar:m(x=>x.flutuar==='sim'?1:0),corpo:m(x=>x.corpo==='sim'?1:0),ouviu:m(x=>x.ouviu==='sim'?1:0),sono:m(x=>x.sono)}; };
   return {noites:datas.length,repeticoes:[...rep.values()].filter(r=>r.n>1).sort((a,b)=>b.n-a.n||a.nome.localeCompare(b.nome)),com:grupo(datas.filter(comSessao)),sem:grupo(datas.filter(d=>!comSessao(d))),
-    pares:[['sessão',comSessao],['modo madrugada',d=>mads.has(d)],['sinal durante o sono',d=>db.sessoes.some(s=>s.noite===d&&s.sono)]].map(([nome,f])=>({nome,com:grupo(datas.filter(f)),sem:grupo(datas.filter(d=>!f(d)))}))};
+    pares:[['sessão',comSessao],['modo madrugada',d=>mads.has(d)],['cenário ao adormecer',d=>db.sessoes.some(s=>s.noite===d&&s.completa&&String(s.fase).startsWith('cenario:'))],['sinal durante o sono',d=>db.sessoes.some(s=>s.noite===d&&s.sono)]].map(([nome,f])=>({nome,com:grupo(datas.filter(f)),sem:grupo(datas.filter(d=>!f(d)))}))};
 }
 function pintarAnalise(){
   const a=analisar(), c=$('analise'); c.replaceChildren(el('h2',{},'Padrões')); if(a.noites<14){ c.append(el('p',{class:'fraco'},`Aparecem após 14 noites. Você tem ${a.noites}.`)); return; }
@@ -995,12 +1189,15 @@ function pintarDiario(data){
 const NOMES=Object.keys(CARTAS);
 const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 const abrirCarta=c=>atob(c.oculta).split('|')[0];
-async function sortearCarta(){
-  const b=crypto.getRandomValues(new Uint8Array(17)), carta=NOMES[b[0]&3], sal=hex(b.slice(1)); const claro=carta+'|'+sal; let selo='';
+async function selar(valor){
+  const claro=valor+'|'+hex(crypto.getRandomValues(new Uint8Array(16))); let selo='';
   try{ selo=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(claro))); }catch(e){}
-  return {criada:Date.now(),oculta:btoa(claro),selo,resposta:null,revelada:0};
+  return {oculta:btoa(claro),selo};
 }
-function placar(){ const f=db.cartas.filter(c=>c.revelada), v=f.filter(c=>c.resposta!=='nenhuma'), k=v.filter(c=>c.resposta===abrirCarta(c)).length, n=v.length; let p=0, t=Math.pow(.75,n); for(let i=0;i<=n;i++){ if(i>=k) p+=t; t*=(n-i)/(i+1)*(.25/.75); } return {n,k,erros:n-k,vazias:f.length-n,acaso:n?Math.min(1,p):1}; }
+async function sortearCarta(){ return {criada:Date.now(),...await selar(NOMES[crypto.getRandomValues(new Uint8Array(1))[0]&3]),resposta:null,revelada:0}; }
+/* Chance de k ou mais acertos em n tentativas de 1 em 4. */
+function acaso(n,k){ let p=0, t=Math.pow(.75,n); for(let i=0;i<=n;i++){ if(i>=k) p+=t; t*=(n-i)/(i+1)*(.25/.75); } return n?Math.min(1,p):1; }
+function placar(){ const f=db.cartas.filter(c=>c.revelada), v=f.filter(c=>c.resposta!=='nenhuma'), k=v.filter(c=>c.resposta===abrirCarta(c)).length, n=v.length; return {n,k,erros:n-k,vazias:f.length-n,acaso:acaso(n,k)}; }
 function pintarTeste(){
   const c=$('testeAtual'), a=db.cartas.find(x=>!x.revelada), carta=k=>el('div',{class:'carta',role:'img','aria-label':k?CARTAS[k][0]:'Carta virada'},k?svg(CARTAS[k][1],'#e2a04e',false):'');
   if(!a){ const u=db.cartas[db.cartas.length-1]; c.replaceChildren(...(u?[el('h2',{},'Última carta'),carta(abrirCarta(u)),el('p',{style:'text-align:center'},frase(u))]:[]),el('button',{class:'forte',onclick:async()=>{ db.cartas.push(await sortearCarta()); salvar(); pintarTeste(); }},'Sortear uma carta')); }
@@ -1014,6 +1211,94 @@ function pintarTeste(){
   const ult=f[0]; if(ult.selo) l.append(el('details',{},el('summary',{},'Conferir o selo da última carta'),el('p',{class:'fraco'},'O SHA-256 deste texto deve ser igual ao selo:'),el('code',{},atob(ult.oculta)),el('br'),el('br'),el('code',{},ult.selo)));
 }
 function frase(u){ const c=CARTAS[abrirCarta(u)][0]; return u.resposta==='nenhuma'?`Era ${c}. Esta não conta no placar.`:u.resposta===abrirCarta(u)?`Era ${c}. Acerto.`:`Era ${c}. Você respondeu ${CARTAS[u.resposta][0]}. Erro.`; }
+
+/* ===================== CENÁRIOS: RELATO, RESPOSTA E MAPA ===================== */
+/* Objetos guardados. Quatro são sorteados por visita e um deles é a resposta: acaso de 25%. */
+const ALVOS={chave:['Chave','M13 12a6 6 0 1 0 .01 0ZM17.500 22 32 34M27 30l3-4M31 33.500l2.500-3'],pena:['Pena','M8 34C12 18 20 8 33 6 33 19 24 27 13 28M13 28 26 14'],peixe:['Peixe','M5 20Q16 8 28 20 16 32 5 20ZM28 20 35 13V27ZM12 18v.5'],vela:['Vela','M15 18H25V35H15ZM20 18V14M20 14q-5-4 0-10 5 6 0 10Z'],
+  espiral:['Espiral','M20 20q3-3 5 1t-4 7-10-2-1-13 15-3 8 17-17 9'],concha:['Concha','M20 34 6 18Q8 7 20 6 32 7 34 18ZM20 34V7M20 34 12 9M20 34 28 9'],sino:['Sino','M9 29q4-3 4-11a7 7 0 0 1 14 0q0 8 4 11ZM17 33h6M20 11V7'],coroa:['Coroa','M7 30V13l7 7 6-11 6 11 7-7V30Z'],
+  taca:['Taça','M11 6H29Q29 21 20 21T11 6ZM20 21V34M13 34H27'],livro:['Livro','M20 11Q13 6 5 9V31q8-3 15 2 7-5 15-2V9q-8-3-15 2V33'],flor:['Flor','M20 16a4 4 0 1 0 .01 0ZM20 16q-6-10 0-12 6 2 0 12M24 20q10-6 12 0-2 6-12 0M20 24q6 10 0 12-6-2 0-12M16 20q-10 6-12 0 2-6 12 0'],anel:['Anel','M20 14a10.500 10.500 0 1 0 .01 0ZM20 14l-5-5 3-4h4l3 4Z']};
+const SENSACOES=['leveza','peso','flutuar','balançar ou girar','vibração','calor','frio','som','cheiro','presença','paz','alegria','saudade','medo'];
+const ONDE={meditacao:'Na meditação',adormecer:'Ao adormecer',sonho:'Num sonho'};
+const viagemAberta=()=>db.viagens.find(v=>!v.fim);
+const lugarDaNoite=(ag=Date.now())=>{ const v=db.viagens[db.viagens.length-1]; return v&&v.modo==='dormir'&&ag-v.criada<14*H?CENARIOS[v.lugar]:null; };
+async function novaViagem(lugar,modo){
+  const n=Object.keys(ALVOS), a=crypto.getRandomValues(new Uint32Array(n.length)); for(let i=n.length-1;i>0;i--){ const j=a[i]%(i+1); [n[i],n[j]]=[n[j],n[i]]; }
+  const opcoes=n.slice(0,4); return {lugar,modo,criada:Date.now(),opcoes,...await selar(opcoes[a[0]&3]),termos:[],relato:null,palpite:null,fim:0};
+}
+/* Sugestão do dia: o lugar menos visitado; empate decidido pela data. */
+function lugarDoDia(dia=diaLocal()){
+  const n={}, ult=db.viagens[db.viagens.length-1]?.lugar; for(const v of db.viagens) n[v.lugar]=(n[v.lugar]||0)+1; const r=sorteio(numeroDaIntencao(dia));
+  return Object.keys(CENARIOS).map(k=>({k,n:(n[k]||0)+(k===ult?.5:0),r:r()})).sort((a,b)=>a.n-b.n||a.r-b.r)[0].k;
+}
+function placarCenarios(){ const v=db.viagens.filter(x=>x.palpite&&x.palpite!=='nenhuma'), k=v.filter(x=>x.palpite===abrirCarta(x)).length; return {n:v.length,k,acaso:acaso(v.length,k)}; }
+const respostasDe=v=>v.relato?CENARIOS[v.lugar].perguntas.map((p,i)=>[p,v.relato.respostas[i]||'']).concat([['O que estava guardado?',v.relato.guardado],['O que este lugar lembra a você?',v.relato.lembra]]).filter(x=>x[1]):[];
+const itensDaViagem=v=>itensDaNoite({itens:{},texto:v.relato?[v.relato.texto,...respostasDe(v).map(x=>x[1])].join('. '):''}).map(i=>({...i,dito:i.chave.split(' ').some(p=>v.termos.includes(p))}));
+/* Mapa pessoal: o que volta em dias diferentes, nos cenários e nos sonhos, sem contar o que o próprio app falou ou mostrou. */
+function mapaPessoal(){
+  const m=new Map(), por=(chave,nome,dia,onde)=>{ const x=m.get(chave)||{chave,nome,dias:new Set(),onde:new Set()}; x.dias.add(dia); x.onde.add(onde); m.set(chave,x); };
+  for(const v of db.viagens) for(const i of itensDaViagem(v)) if(!i.dito) por(i.chave,i.nome,manhaDe(v.criada),CENARIOS[v.lugar].nome);
+  for(const [d,n] of Object.entries(db.diario)){ const f=new Set(separar(d,n).fora); for(const i of itensDaNoite(n)) if(f.has(i.nome)) por(i.chave,i.nome,d,'Sonho'); }
+  return [...m.values()].map(x=>({...x,n:x.dias.size,onde:[...x.onde]})).filter(x=>x.n>1||db.simbolos[x.chave]).sort((a,b)=>b.n-a.n||a.nome.localeCompare(b.nome));
+}
+function textoDaViagem(v){
+  const c=CENARIOS[v.lugar], x=v.relato, l=[`${c.nome}, ${new Date(v.criada).toLocaleDateString('pt-BR')} (${v.modo==='dormir'?'levado para o sono':'meditação'})`]; if(!x||x.onde==='nada') return l.concat('Não lembrei de nada.').join('\n');
+  l.push(`Onde vi: ${ONDE[x.onde]}. Nitidez: ${x.nitidez} de 5.`); if(x.texto) l.push('O que vi: '+x.texto); for(const [p,q] of respostasDe(v)) l.push(`${p} ${q}`); if(x.sens.length) l.push('Senti: '+x.sens.join(', '));
+  if(v.palpite) l.push(v.palpite==='nenhuma'?'Objeto: nenhum se parecia.':`Objeto que escolhi: ${ALVOS[v.palpite][0]}. Estava guardado: ${ALVOS[abrirCarta(v)][0]}.`); return l.join('\n');
+}
+async function copiar(t){ try{ await navigator.clipboard.writeText(t); recado('Copiado. Cole na conversa.'); }catch(e){ const a=el('textarea',{value:t,readOnly:true}); $('cenAtual').prepend(a); a.focus(); a.select(); recado('Selecione e copie o texto do alto da página.'); } }
+let lugarEscolhido=null, preparar=null;
+function vista(lugar,w=700,h=760){ const c=Tela.foto('l_'+lugar,w,h); c.className='vista'; c.setAttribute('role','img'); c.setAttribute('aria-label',CENARIOS[lugar].ver.join(' ')); return c; }
+function figura(k){ return el('div',{class:'carta',role:'img','aria-label':ALVOS[k][0]},svg(ALVOS[k][1],'#e2a04e',false)); }
+function pintarCenarios(){ $('recado').hidden=true; const v=viagemAberta(), c=$('cenAtual'); c.replaceChildren(...(!v?telaEscolha():!v.relato?telaRelato(v):!v.palpite?telaPalpite(v):telaResposta(v))); pintarMapa(); }
+function telaEscolha(){
+  const k=lugarEscolhido||lugarDoDia(), ok=!!liberado(), g=el('details',{},el('summary',{},'Escolher outro lugar'));
+  g.addEventListener('toggle',()=>{ if(!g.open||g.children.length>1) return; g.append(el('div',{class:'lugares'},...Object.keys(CENARIOS).map(x=>{ const f=Tela.foto('l_'+x,160,200); f.setAttribute('aria-hidden','true'); return el('button',{'aria-pressed':String(x===k),onclick:()=>{ lugarEscolhido=x; pintarCenarios(); scrollTo(0,0); }},f,el('span',{},CENARIOS[x].nome.replace(/^. /,''))); }))); });
+  const ir=modo=>async()=>{ if(!liberado()) return; const v=await novaViagem(k,modo); preparar=v; $('antNoite').hidden=!(modo==='dormir'&&(db.cfg.sono||(db.cfg.mad&&madrugadasNaSemana()<2))); $('antes').showModal(); };
+  return [el('p',{},'Um lugar para você completar. Sete minutos de imagem e voz, depois o seu relato.'),vista(k),el('h2',{style:'margin-top:0'},CENARIOS[k].nome),el('p',{},'Há algo guardado lá. O que é, e o que já se escreveu sobre este símbolo, você só descobre depois de contar o que viu.'),
+    el('div',{style:'display:grid;gap:.6rem;margin:1.2rem 0'},el('button',{class:'forte',disabled:!ok,onclick:ir('dormir')},'Levar para o sono'),el('button',{disabled:!ok,onclick:ir('meditar')},'Só meditar agora')),
+    ok?null:el('p',{class:'fraco'},'Os cenários estão bloqueados pelo mesmo motivo dos treinos. Veja a aba Noite.'),g].filter(Boolean);
+}
+function telaRelato(v){
+  const c=CENARIOS[v.lugar], campo=(r,id,area)=>[el('label',{class:'rotulo',htmlFor:id},r),el(area?'textarea':'input',area?{id}:{id,type:'text',autocomplete:'off'})], onde=el('div',{class:'seg',id:'vOnde'}), nit=el('div',{class:'seg',id:'vNit'});
+  setTimeout(()=>{ if(!$('vOnde')) return; seg('vOnde','vonde',Object.entries(ONDE),v.modo==='dormir'?'sonho':'meditacao'); seg('vNit','vnit',[0,1,2,3,4,5].map(x=>[x,String(x)]),2); const r=db.rascunho; if(v.modo==='dormir'&&r&&!$('vTexto').value) $('vTexto').value=r.texto; },0);
+  const guardar=e=>{ e.preventDefault(); const x={data:Date.now(),texto:$('vTexto').value.trim(),onde:valorSeg('vonde'),nitidez:+valorSeg('vnit'),respostas:c.perguntas.map((_,i)=>$('vP'+i).value.trim()),guardado:$('vGuardado').value.trim(),lembra:$('vLembra').value.trim(),sens:[...document.querySelectorAll('input[name=vsens]:checked')].map(i=>i.value)};
+    if(!x.texto&&!x.guardado&&!x.lembra&&!x.sens.length&&!x.respostas.some(Boolean)){ recado('Escreva ao menos uma palavra, ou marque que não lembra.'); return; }
+    v.relato=x; const d=diaLocal(); if(x.onde==='sonho'&&x.texto&&!db.diario[d]&&!(db.rascunho&&db.rascunho.noite===d&&db.rascunho.texto.includes(x.texto))) db.rascunho={noite:d,texto:(db.rascunho?.noite===d?db.rascunho.texto+'\n':'')+x.texto}; salvar(); pintarCenarios(); scrollTo(0,0); if(x.sens.includes('medo')) recado('Relato guardado. Se o medo voltar em outros dias, faça uma pausa nos treinos.'); };
+  return [el('div',{class:'lado'},Object.assign(vista(v.lugar,220,260),{style:'width:110px;margin:.8rem 0'}),el('div',{},el('h2',{style:'margin:0'},'O que você viu '+c.o+'?'),el('small',{},'Escreva como veio, sem explicar.'))),
+    el('form',{onsubmit:guardar},...campo('Relato','vTexto',true),el('fieldset',{},el('legend',{},'Onde aconteceu'),onde),...c.perguntas.flatMap((p,i)=>campo(p,'vP'+i)),...campo('O que estava guardado?','vGuardado'),
+      el('fieldset',{},el('legend',{},'O que você sentiu'),el('div',{class:'chips'},...SENSACOES.map(x=>el('label',{},el('input',{type:'checkbox',name:'vsens',value:x}),el('span',{},x))))),el('fieldset',{},el('legend',{},'Nitidez, de 0 (nada) a 5 (como real)'),nit),
+      ...campo('O que este lugar lembra a você?','vLembra'),el('p',{class:'fraco'},'Responda antes de ver a resposta. Depois de guardado, o relato não muda.'),
+      el('div',{style:'display:grid;gap:.6rem;margin:1.2rem 0'},el('button',{class:'forte'},'Guardar o relato'),el('button',{type:'button',onclick:()=>{ v.relato={data:Date.now(),texto:'',onde:'nada',nitidez:0,respostas:[],guardado:'',lembra:'',sens:[]}; v.palpite='nenhuma'; v.fim=Date.now(); lugarEscolhido=null; salvar(); pintarCenarios(); scrollTo(0,0); recado('Tudo bem. Este lugar continua fechado e volta outro dia.'); }},'Não lembro de nada')))];
+}
+function telaPalpite(v){
+  const g=k=>()=>{ v.palpite=k; salvar(); pintarCenarios(); scrollTo(0,0); }, x=v.relato;
+  return [el('h2',{},'Qual destes estava guardado?'),x.guardado||x.texto?el('p',{},'Você escreveu: ',el('em',{},x.guardado||x.texto)):null,el('p',{},'Escolha o que mais se parece com o que você viu, na forma, na cor ou na sensação. Vale a primeira escolha.'),
+    el('div',{class:'figuras'},...v.opcoes.map(k=>el('button',{onclick:g(k)},figura(k),ALVOS[k][0]))),el('div',{style:'margin:.8rem 0'},el('button',{style:'width:100%',onclick:g('nenhuma')},'Nenhum se parece')),
+    el('p',{class:'fraco'},'Só por sorte, acerta-se 1 em cada 4.'),v.selo?el('details',{},el('summary',{},'Selo do sorteio'),el('p',{class:'fraco'},'Prova que a resposta já estava escolhida antes do seu relato:'),el('code',{},v.selo)):null].filter(Boolean);
+}
+function lidoSobre(lugar){ return CENARIOS[lugar].lido.map(([quem,o,url,resumo])=>el('p',{class:'fonte'},el('a',{href:url,target:'_blank',rel:'noopener'},quem),': '+o+(resumo?' O texto original não foi lido.':''))); }
+function telaResposta(v){
+  const a=abrirCarta(v), c=CENARIOS[v.lugar], meus=itensDaViagem(v).filter(i=>db.simbolos[i.chave]?.sig);
+  const fim=x=>{ v.combina=x; v.fim=Date.now(); lugarEscolhido=null; salvar(); pintarCenarios(); scrollTo(0,0); recado('Guardado no seu mapa.'); };
+  return [el('h2',{},'A resposta'),el('div',{class:'lado'},figura(a),el('p',{},`Estava guardado: ${ALVOS[a][0].toLowerCase()}. `,v.palpite==='nenhuma'?'Você não escolheu nenhum. Esta visita não conta no placar.':v.palpite===a?'Você acertou.':`Você escolheu ${ALVOS[v.palpite][0].toLowerCase()}.`)),
+    el('h2',{},'O que é para você'),el('p',{},v.relato.lembra||'Você não escreveu o que este lugar lembra.'),...meus.map(i=>el('p',{},`${i.nome}: ${db.simbolos[i.chave].sig}`,' ',el('small',{},'(seu significado)'))),
+    el('h2',{},'O que já se escreveu sobre '+c.nome.toLowerCase()),...lidoSobre(v.lugar),el('p',{class:'fraco'},'São ideias desses autores, não um diagnóstico. Os livros populares de sonhos são folclore.'),
+    el('h3',{},'Alguma delas combina com o que você viveu?'),el('div',{class:'linha'},...[['sim','Sim'],['parte','Em parte'],['nao','Não']].map(([k,t])=>el('button',{onclick:()=>fim(k)},t))),
+    el('p',{class:'fraco'},'Ao escolher, a visita entra no seu mapa.'),el('button',{class:'texto',onclick:()=>copiar(textoDaViagem(v))},'Copiar para conversar sobre isso')];
+}
+function pintarMapa(){
+  const c=$('cenMapa'), V=db.viagens.filter(v=>v.fim); c.replaceChildren(); if(!V.length||viagemAberta()) return; const cheias=V.filter(v=>v.relato.onde!=='nada');
+  c.append(el('h2',{},'Seu mapa'),el('p',{class:'fraco'},`${V.length} ${V.length===1?'visita':'visitas'}, ${cheias.length} com lembrança.`));
+  const M=mapaPessoal(); c.append(el('h3',{},'O que volta')); 
+  if(!M.length) c.append(el('p',{class:'fraco'},'Aqui entram as coisas que aparecerem em dias diferentes, nos cenários e nos sonhos. O que o app falou ou mostrou não conta.'));
+  else c.append(el('p',{class:'fraco'},'Escreva o que cada coisa significa para você. O app não interpreta.'),...M.slice(0,24).map((x,i)=>el('div',{class:'nota'},el('label',{htmlFor:'sig'+i},x.nome),' ',el('small',{},`${x.n} ${x.n===1?'dia':'dias'}. ${x.onde.join(', ')}.`),el('input',{type:'text',id:'sig'+i,maxLength:140,style:'margin-top:.4rem',placeholder:'Para mim, significa…',value:db.simbolos[x.chave]?.sig||'',onchange:e=>{ const t=e.target.value.trim(); if(t) db.simbolos[x.chave]={nome:x.nome,sig:t}; else delete db.simbolos[x.chave]; salvar(); }}))));
+  const S1={}; for(const v of cheias) for(const x of v.relato.sens) S1[x]=(S1[x]||0)+1; const s=Object.entries(S1).sort((a,b)=>b[1]-a[1]);
+  if(s.length) c.append(el('h3',{},'O que você sente'),el('p',{},s.map(([k,n])=>`${k} (${n})`).join(', ')+'.'));
+  c.append(el('h3',{},'Lugares')); for(const k of Object.keys(CENARIOS)){ const l=V.filter(v=>v.lugar===k).reverse(); if(!l.length) continue; const aberto=l.some(v=>v.palpite&&v.relato.onde!=='nada');
+    c.append(el('details',{},el('summary',{},`${CENARIOS[k].nome}: ${l.length} ${l.length===1?'visita':'visitas'}`),...l.map(v=>el('p',{style:'white-space:pre-wrap;overflow-wrap:anywhere'},textoDaViagem(v))),...(aberto?[el('h4',{},'O que já se escreveu'),...lidoSobre(k)]:[]))); }
+  const r=placarCenarios(); if(r.n) c.append(el('h3',{},'O que estava guardado'),el('p',{},`${r.k} de ${r.n} certos. Por sorte, espera-se 1 em cada 4.`),el('p',{class:'fraco'},`Só por acaso, isso ou mais acontece ${(r.acaso*100).toFixed(1).replace('.',',')}% das vezes.${r.n<20?' Com menos de 20 visitas, o número diz pouco.':''}`));
+  c.append(el('div',{class:'linha'},el('button',{onclick:()=>copiar([...V.map(textoDaViagem),M.length?'O que volta:\n'+M.map(x=>`${x.nome}: ${x.n} dias (${x.onde.join(', ')})${db.simbolos[x.chave]?.sig?'. Para mim: '+db.simbolos[x.chave].sig:''}`).join('\n'):''].filter(Boolean).join('\n\n'))},'Copiar o mapa para conversar')));
+}
 
 /* ===================== QUADROS ===================== */
 let ultQuadro=0, ultMad=0;
@@ -1048,16 +1333,16 @@ function iniciarApp(){
   $('fases').replaceChildren(...FASES.map(f=>el('li',{},el('b',{},f.nome,el('br'),el('small',{},f.base)),el('small',{},f.dur/60+' min'),el('button',{onclick:()=>{ if(liberado()) iniciarSessao(f.id); },'aria-label':'Ver a fase '+f.nome},'Ver'))));
   $('tSinal').onclick=()=>pontual((c,g)=>tocarSinal(c,g,c.currentTime+.05,.2)); $('tAlarme').onclick=()=>pontual((c,g)=>tocarAlarme(c,g,c.currentTime+.05,.16)); $('tFundo').onclick=testarFundo; $('tVoz').onclick=()=>{ Voz.calar(); if(!Voz.dizer(PERGUNTAS[1],clamp(c.volume*1.7))) recado('Este aparelho não tem voz em português.'); };
   $('testeSono').onclick=()=>{ const x=somCtx(); tocarSinal(x,x.destination,x.currentTime+.05,c.sonoVol); };
-  $('comecar').onclick=()=>{ if(!liberado()) return; $('antNoite').hidden=!(c.sono||(c.mad&&madrugadasNaSemana()<2)); $('antes').showModal(); }; $('antNao').onclick=()=>$('antes').close();
-  $('antOk').onclick=()=>{ $('antes').close(); if(c.sono){ try{ window.DeviceMotionEvent?.requestPermission?.().catch(()=>{}); }catch(e){} } iniciarSessao(); };
+  $('comecar').onclick=()=>{ if(!liberado()) return; preparar=null; $('antNoite').hidden=!(c.sono||(c.mad&&madrugadasNaSemana()<2)); $('antes').showModal(); }; $('antNao').onclick=()=>$('antes').close();
+  $('antOk').onclick=()=>{ $('antes').close(); const v=preparar; preparar=null; if(c.sono&&v?.modo!=='meditar'){ try{ window.DeviceMotionEvent?.requestPermission?.().catch(()=>{}); }catch(e){} } iniciarSessao(null,v||undefined); };
   $('pausar').onclick=pausarSessao; $('parar').onclick=()=>encerrarSessao(false); addEventListener('keydown',e=>{ if(e.key==='Escape'&&S) encerrarSessao(false); }); addEventListener('popstate',()=>{ if(S) encerrarSessao(false); });
   $('noiteEscura').addEventListener('pointerup',toqueNoite);
-  const fimNoite=a=>{ desligarNoite(); Mad.desde=0; sairTelaCheia(); abaAtual=a; voltarApp(); }; $('noiteAcordei').onclick=()=>fimNoite('noite'); $('noiteDiario').onclick=()=>{ $('dData').value=diaLocal(); fimNoite('diario'); };
+  const fimNoite=a=>{ desligarNoite(); Mad.desde=0; sairTelaCheia(); abaAtual=a; voltarApp(); }; $('noiteAcordei').onclick=()=>fimNoite('noite'); $('noiteDiario').onclick=()=>{ $('dData').value=diaLocal(); fimNoite(viagemAberta()?'cenarios':'diario'); };
   $('madAgora').onclick=()=>{ if(liberado()){ Noite.plantao=null; abrirMadrugada(false); } }; $('madParar').onclick=fecharMadrugada; $('madProximo').onclick=proximoMad;
   $('nav').onclick=e=>{ const a=e.target.dataset?.aba; if(a) abrirAba(a); }; $('formDiario').onsubmit=salvarDiario; $('dData').onchange=e=>{ if(e.target.value) carregarNoite(e.target.value); }; $('dData').max=diaLocal();
   $('exportar').onclick=()=>{ const u=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'})); el('a',{href:u,download:`limiar-${diaLocal()}.json`}).click(); setTimeout(()=>URL.revokeObjectURL(u),5000); };
   $('importar').onclick=()=>$('arquivo').click(); $('arquivo').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; try{ const n=validar(JSON.parse(await f.text())); if(!confirm('Substituir os dados atuais pelos do arquivo?')) return; db=n; salvar(); location.reload(); }catch(x){ recado('Este arquivo não é uma cópia válida do Limiar.'); } };
-  $('apagar').onclick=()=>{ if(confirm('Apagar diário, sessões e cartas deste navegador? Não dá para desfazer.')){ try{ localStorage.removeItem(CHAVE); }catch(e){} location.reload(); } };
+  $('apagar').onclick=()=>{ if(confirm('Apagar diário, cenários, sessões e cartas deste navegador? Não dá para desfazer.')){ try{ localStorage.removeItem(CHAVE); }catch(e){} location.reload(); } };
   $('pausarJa').onclick=()=>{ if(confirm('Pausar os treinos por 2 semanas?')){ pausarTreino('pausa pedida por você'); recado('Treinos em pausa por 2 semanas.'); } }; $('reverTriagem').onclick=abrirTriagem;
   Voz.carregar(); if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=()=>Voz.carregar(); pintarVozes();
   abrirAba('noite'); requestAnimationFrame(animar); if(!db.triagem) abrirTriagem();
