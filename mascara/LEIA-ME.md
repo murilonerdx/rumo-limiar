@@ -49,15 +49,26 @@ A ordem dos pinos muda entre fabricantes. Siga os números impressos na **sua** 
 4. Escolha a porta e clique em **Carregar**. Se não carregar, segure BOOT, toque em RESET e solte BOOT.
 5. Abra o **Monitor Serial** em 115200 e toque em RESET. Deve aparecer "Limiar Luz pronta".
 
+## Imprimir
+
+Arquivos em `3d/`. O nome diz quantas cópias (`x2` = duas) e o material: PETG, ou TPU quando indicado. Cerca de 33 g de PETG e 7 g de TPU, sem suportes.
+
+**Meça antes.** O modelo supõe placa de 22,5 x 18 mm sem barras de pinos, botão de 12 x 12 x 7,3 mm e máscara de 3 mm de espessura. **Imprima primeiro um copinho, uma capa e um anel** para conferir o encaixe. No fatiador, confira as letras gravadas na tampa.
+
+Também precisa de: 2 parafusos M3 x 16, 4 pés de borracha de 10 x 2 mm, 1 abraçadeira de 2,5 mm e linha de costura.
+
 ## Montar
 
-O modelo 3D, com a caixa e os suportes, está no link enviado junto. Meça a sua placa antes de imprimir.
+Modelo e passos ilustrados: https://claude.ai/artifact/6FL2HTGXyn5RTVS5NLNuf5 (aba Build it)
 
 1. **Teste primeiro solto na mesa**, com os LEDs longe dos olhos.
 2. Solde os resistores, o botão e o cabo. Isole cada emenda.
-3. Monte a placa e o botão na caixa e prenda o cabo na saída.
-4. Coloque os suportes por fora da máscara, um no centro de cada olho. Nada duro pode encostar na pálpebra.
-5. Leve o cabo pela têmpora e **por cima da cabeça**, até a cabeceira. Nunca em volta do pescoço. O conector deve soltar com um puxão leve.
+3. Monte a placa e o botão na caixa, prenda o cabo com a abraçadeira e feche com os parafusos por baixo.
+4. Com a máscara no rosto, marque o centro de cada olho fechado. **Tire a máscara** e faça ali um corte em cruz de 8 mm.
+5. Passe o copinho de fora para dentro, coloque o LED por fora e feche com a capa macia. Costure o anel macio por dentro, com os nós para fora.
+6. Leve o cabo pela têmpora e **por cima da cabeça**, até a cabeceira. Nunca em volta do pescoço.
+7. Ponha o conector a uns 15 cm da máscara, sem trava, cola ou fita. Ele deve soltar com um puxão leve.
+8. Antes de dormir, pisque com a máscara: se algo encostar nos cílios ou na pálpebra, não use.
 
 ## Usar
 
