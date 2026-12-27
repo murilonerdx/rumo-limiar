@@ -20,8 +20,9 @@ INSTALAR
 
 PRIMEIRO TESTE (de dia, 5 minutos)
 1. Conecte os Buds2 Pro ao celular.
-2. No celular: Limiar > "Testar som, fone e relógio".
-3. No relógio: Limiar > Começar. Permita os sensores. O batimento aparece no celular em até um minuto.
+2. No celular: Limiar > "Conferir tudo antes de dormir".
+3. O Limiar abre sozinho no relógio. Permita os sensores. O batimento aparece no celular em até um minuto.
+   Se não abrir, abra você e toque em Começar.
 4. Dê 1, 2 e 3 toques no fone. Cada um deve aparecer na tela.
 5. Ajuste o volume do fone e o do alto-falante até quase não ouvir.
 6. Toque em "Permitir que rode a noite toda", se o botão aparecer.
@@ -35,7 +36,7 @@ BUDS2 PRO DURANTE A NOITE
 
 TODA NOITE
 1. Relógio com mais de 60% de bateria e pulseira justa. Celular na tomada, ao lado do travesseiro.
-2. Relógio: Começar. Celular: Começar a noite. Feche os olhos.
+2. No celular, toque em Começar a noite. O relógio começa junto. Feche os olhos.
    Para encerrar no relógio, toque em Parar duas vezes.
 3. Acordou de madrugada? 1 toque no fone ou "Acordei agora" no relógio.
 4. De manhã: "Levantei. Quero contar".
@@ -62,7 +63,7 @@ O app aprende com cada noite de relógio: quando seu REM começa, de quanto em q
 Com 3 noites, o detector já está ajustado. Cada celular aprende com uma pessoa só.
 
 MÁSCARA DE LUZ (Ajustes, opcional)
-Dois LEDs vermelhos lentos acompanham o som durante o REM. Você monta com uma placa ESP32: veja a pasta mascara.
+Dois LEDs vermelhos lentos acompanham o som durante o REM. Você monta com uma placa ESP32: veja a pasta mascara. Para gravar a placa, abra mascara\gravar.bat.
 Não use se você ou alguém da família próxima já teve epilepsia ou convulsão.
 
 CÓPIA NA NUVEM (Ajustes, opcional)

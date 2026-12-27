@@ -44,7 +44,7 @@ class Tela : Activity() {
     @Deprecated("Basta para esta tela") override fun onBackPressed() { if (dentro) { pararAudio(); inicio() } else @Suppress("DEPRECATION") super.onBackPressed() }
     private fun laco() {
         if (Noite.fase != fase || Noite.etapa != etapa) inicio()
-        estado?.text = situacao()
+        estado?.text = if (Noite.fase == Noite.Momento.TESTE) conferir().first else situacao()
         mao.postDelayed(::laco, 1500)
     }
 
@@ -135,7 +135,7 @@ class Tela : Activity() {
         else botao(if (modo == Modo.COCHILO) "Começar o cochilo" else "Começar a noite", j == null || j.has("relato")) { comecar() }
         if (modo == Modo.COCHILO) nota("Não use o cochilo como despertador: o aviso do fim é baixo.")
         nota(if (s.fone) "O som sai por: ${s.nome}." else "O som sai pelo celular. Conecte o fone antes, se quiser usá-lo.")
-        botao("Testar som, fone e relógio", false, 18) { pedir(); ligar(Noite.TESTE) }
+        botao("Conferir tudo antes de dormir", false, 18) { pedir(); ligar(Noite.TESTE) }
         if (!getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)) {
             texto("O Android pode fechar o app durante a noite.", 14f, FRACO, 18)
             botao("Permitir que rode a noite toda", false, 6) { runCatching { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) } }
@@ -160,7 +160,7 @@ class Tela : Activity() {
         if ((d.modo != Modo.COCHILO || d.pergunta != null && d.noiteDeTeste) && d.recentes() >= 4) caixa().setTitle("Descanse hoje?").setMessage("Você já fez ${d.recentes()} noites em 7 dias. Noites sem sinal protegem o seu sono.").setPositiveButton("Descansar", null).setNegativeButton("Começar mesmo assim") { _, _ -> ligar(null) }.show()
         else ligar(null)
     }
-    private fun ligar(acao: String?) { startForegroundService(Intent(this, Noite::class.java).setAction(acao ?: "noite")); mao.postDelayed(::inicio, 400) }
+    private fun ligar(acao: String?) { abreRelogio(applicationContext); startForegroundService(Intent(this, Noite::class.java).setAction(acao ?: "noite")); mao.postDelayed(::inicio, 400) }
     private fun parar(depois: () -> Unit) { stopService(Intent(this, Noite::class.java)); mao.postDelayed(depois, 900) }
 
     private fun volumes() {
@@ -180,9 +180,9 @@ class Tela : Activity() {
     private fun teste() {
         nova(); titulo("Teste")
         texto("O sinal toca a cada 9 segundos."); volumes(); if (d.mascara.isNotEmpty()) brilho()
-        texto("Relógio: abra o Limiar nele e toque em Começar. O batimento aparece aqui em até um minuto.", topo = 22)
-        texto("Fone: dê 1, 2 e 3 toques. Cada um deve aparecer aqui.")
-        estado = texto(situacao(), 19f, OURO, 20)
+        secao("Conferir tudo"); estado = texto(conferir().first, 17f, CLARO, 8)
+        nota("O relógio abre sozinho. Na primeira vez, permita os sensores nele. O batimento chega em até um minuto.")
+        botao("Abrir de novo no relógio", false) { abreRelogio(applicationContext); avisa("Olhe o relógio.") }
         botao("Terminar") { parar(::inicio) }
     }
     private fun andamento() {
@@ -193,12 +193,24 @@ class Tela : Activity() {
         if (!treino) botao(when (etapa) { Noite.Etapa.CHAMANDO -> "Estou acordado"; Noite.Etapa.DESPERTO -> "Quero dormir agora"; else -> "Acordei, vou voltar a dormir" }, false, 40) { startService(Intent(this, Noite::class.java).setAction(Noite.ACORDEI)); if (etapa == Noite.Etapa.DORMINDO) avisa("Marcado.") }
         botao(if (treino) "Parar" else "Levantei. Quero contar", false, if (treino) 40 else 14) { parar { val u = d.noites().firstOrNull(); if (!treino && u != null) relato(u) else inicio() } }
     }
+    /** Lista do que está pronto (✓) e do que falta (○), e se está tudo certo. */
+    internal fun conferir(): Pair<String, Boolean> {
+        val e = Noite.ultima; val s = Saida.atual(this); val b = getSystemService(BatteryManager::class.java); val l = ArrayList<Pair<Boolean, String>>()
+        l += if (!Noite.relogioOk() || e == null) false to "Relógio: esperando" else if (e.batimento == null) false to "Relógio: aperte um pouco a pulseira" else if (e.bateria in 0..59) false to "Relógio: ${e.batimento!!.toInt()} batimentos, mas carregue. Bateria ${e.bateria}%" else true to "Relógio: ${e.batimento!!.toInt()} batimentos, bateria ${e.bateria}%"
+        l += true to if (s.fone) "Som: ${s.nome}" else "Som: alto-falante do celular"
+        if (s.fone && d.toquesNoFone) l += if (Noite.toqueFone.isEmpty()) false to "Toque no fone: dê 1, 2 e 3 toques" else true to "Toque no fone: ${Noite.toqueFone}"
+        if (d.mascara.isNotEmpty() && d.canal != Canal.SOM) l += when { !Mascara.liberada(this) -> false to "Máscara: permita o Bluetooth em Ajustes"; !Mascara.radioLigado(this) -> false to "Máscara: ligue o Bluetooth do celular"; !Mascara.pronta -> false to "Máscara: procurando a caixinha"; Mascara.bloqueada -> false to "Máscara: toque no botão da caixa para liberar"; else -> true to "Máscara: conectada" }
+        l += if (b.isCharging) true to "Celular: na tomada" else false to "Celular: ponha na tomada para dormir"
+        l += if (getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)) true to "Celular: roda a noite toda" else false to "Celular: permita que rode a noite toda, na aba Noite"
+        val falta = l.count { !it.first }
+        return l.joinToString("\n") { (if (it.first) "✓ " else "○ ") + it.second } + "\n\n" + (if (falta == 0) "Tudo pronto para dormir." else if (falta == 1) "Falta 1 item." else "Faltam $falta itens.") to (falta == 0)
+    }
     private fun situacao(): String {
         val e = Noite.ultima; val t = Noite.fase == Noite.Momento.TESTE; val s = Saida.atual(this)
         val r = when {
             Noite.relogioOk() && e != null -> "Relógio conectado. " + (e.batimento?.let { "${it.toInt()} batimentos por minuto. " } ?: "Sem batimento: ajuste a pulseira. ") + "Bateria ${e.bateria}%."
             t -> "Relógio: esperando."
-            else -> "Relógio ainda não conectado. Abra o Limiar nele e toque em Começar. " + when (Noite.modo) { Modo.SINAIS -> "Sem ele, os sinais tocam a partir de 6 horas."; Modo.MADRUGADA -> "Sem ele, uma voz baixa acorda você em hora fixa."; Modo.COCHILO -> "Sem ele, os sinais tocam a partir de 40 minutos." }
+            else -> "Relógio ainda não conectado. Se ele não abriu sozinho, abra o Limiar nele e toque em Começar. " + when (Noite.modo) { Modo.SINAIS -> "Sem ele, os sinais tocam a partir de 6 horas."; Modo.MADRUGADA -> "Sem ele, uma voz baixa acorda você em hora fixa."; Modo.COCHILO -> "Sem ele, os sinais tocam a partir de 40 minutos." }
         }
         return r + "\n" + (if (s.fone) "Som: ${s.nome}." else "Som: alto-falante do celular.") + (if (d.mascara.isNotEmpty() && (t || Noite.canal != Canal.SOM)) "\n" + Mascara.situacao() else "") + if (t && s.fone) "\nToque no fone: ${Noite.toqueFone.ifEmpty { "nenhum ainda" }}." else ""
     }
@@ -580,7 +592,10 @@ class Tela : Activity() {
         val q = mutableListOf(Manifest.permission.RECORD_AUDIO); if (Build.VERSION.SDK_INT >= 33) q += Manifest.permission.POST_NOTIFICATIONS
         q.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }.takeIf { it.isNotEmpty() }?.let { requestPermissions(it.toTypedArray(), 1) }
     }
-    companion object { val OURO = Color.rgb(224, 160, 80); val CLARO = Color.rgb(242, 226, 205); val FRACO = Color.rgb(168, 145, 120); val ABAS = listOf(0 to "Noite", 1 to "Noites", 4 to "Teste", 2 to "Diário", 3 to "Ajustes"); val HORAS = listOf(3, 4, 5, 6); val JANELAS = listOf(5.0, 5.5, 6.0)
+    companion object {
+        /** Abre o Limiar no relógio, já começando. Trocável nos testes. */
+        internal var abreRelogio: (Context) -> Unit = { c -> runCatching { androidx.wear.remote.interactions.RemoteActivityHelper(c).startRemoteActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Recado.COMECAR)).addCategory(Intent.CATEGORY_BROWSABLE)) } }
+        val OURO = Color.rgb(224, 160, 80); val CLARO = Color.rgb(242, 226, 205); val FRACO = Color.rgb(168, 145, 120); val ABAS = listOf(0 to "Noite", 1 to "Noites", 4 to "Teste", 2 to "Diário", 3 to "Ajustes"); val HORAS = listOf(3, 4, 5, 6); val JANELAS = listOf(5.0, 5.5, 6.0)
         private fun h(x: Double) = "${x.toInt()} h" + ((x * 60).toInt() % 60).let { if (it > 0) " $it" else "" }
         fun janela(x: Double) = "${h(x)} e ${h(x + 1.25)} de sono" }
 }

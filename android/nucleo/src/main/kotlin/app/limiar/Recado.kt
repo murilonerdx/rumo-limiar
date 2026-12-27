@@ -7,6 +7,8 @@ object Recado {
     const val FIM = "/limiar/fim"
     /** Vibração para acordar de propósito. O conteúdo é a força, de 1 a 3. */
     const val ACORDA = "/limiar/acorda"
+    /** Endereço que abre o relógio já começando. */
+    const val COMECAR = "limiar://comecar"
     const val MARCA = "/limiar/marca"
 }
 data class Epoca(val n: Int, val atividade: Double, val batimento: Double?, val rem: Double?, val bateria: Int) {

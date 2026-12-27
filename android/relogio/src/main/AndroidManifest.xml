@@ -11,6 +11,8 @@
         <meta-data android:name="com.google.android.wearable.standalone" android:value="false"/>
         <activity android:name=".TelaRelogio" android:exported="true" android:launchMode="singleTask">
             <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+            <!-- O celular abre esta tela quando a noite ou o teste começa. -->
+            <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="limiar" android:host="comecar"/></intent-filter>
         </activity>
         <service android:name=".Vigia" android:exported="false" android:foregroundServiceType="health"/>
     </application>

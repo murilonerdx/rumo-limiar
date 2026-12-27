@@ -213,4 +213,21 @@ class CelularTest {
         d.mascara = "AA:BB:CC:DD:EE:FF"; d.comecarTeste(Pergunta.LUZ, (1L..99L).first { Teste.lado(it, 0) == 1 }); val m = Falsa(); val (treino, sono, j) = noiteDeLuz(m)
         assertTrue(treino > 0); assertEquals(0, sono); assertTrue(j.getInt("toques") > 20); assertTrue(d.escondida(j)); assertTrue(d.configDa(d.noites().first()).luzMuda)
     }
+
+    @Test fun `app e placa falam a mesma língua`() {
+        val ino = File("../../mascara/LimiarLuz/LimiarLuz.ino").readText(); val regra = File("../../mascara/LimiarLuz/luz.h").readText()
+        for (u in listOf(Mascara.SERVICO, Mascara.PEDIDO, Mascara.ESTADO)) assertTrue(u.toString() in ino, "$u")
+        fun n(k: String) = Regex("$k = (\\d+)").find(regra)!!.groupValues[1].toInt()
+        assertTrue(3 * n("PULSO_MS") + n("DESCANSO_MS") < 9000, "o teste a cada 9 s cabe no descanso da placa"); assertTrue(n("PULSOS_MAXIMO") >= 3)
+    }
+    @Test fun `o celular abre o relógio e confere tudo`() {
+        val antes = Tela.abreRelogio; var abriu = 0; Tela.abreRelogio = { abriu++ }
+        try {
+            d.aceito = true; val t = Robolectric.buildActivity(Tela::class.java).setup().get(); fun todos(v: android.view.View): List<android.view.View> = listOf(v) + if (v is android.view.ViewGroup) (0 until v.childCount).flatMap { todos(v.getChildAt(it)) } else emptyList()
+            todos(t.window.decorView).filterIsInstance<android.widget.Button>().first { it.text == "Conferir tudo antes de dormir" }.performClick(); assertEquals(1, abriu)
+            val c = Robolectric.buildService(Noite::class.java, Intent().setAction(Noite.TESTE)).create(); c.startCommand(0, 1)
+            assertTrue("○ Relógio: esperando" in t.conferir().first); Noite.recebe(Epoca(1, 0.0, 58.0, .1, 80)); assertTrue("✓ Relógio: 58 batimentos" in t.conferir().first, t.conferir().first); assertFalse("Máscara" in t.conferir().first)
+            d.mascara = "AA:BB:CC:DD:EE:FF"; assertTrue("○ Máscara" in t.conferir().first); assertFalse(t.conferir().second); c.destroy()
+        } finally { Tela.abreRelogio = antes }
+    }
 }

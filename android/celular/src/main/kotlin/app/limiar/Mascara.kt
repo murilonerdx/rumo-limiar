@@ -49,13 +49,24 @@ class Mascara(private val ctx: Context, private val endereco: String) : Bluetoot
     @Volatile private var gatt: BluetoothGatt? = null
     @Volatile private var fechada = false
 
-    init { pronta = false; bloqueada = false; conecta() }
+    private var primeira = true
+    private var esperas = 0
+
+    init { pronta = false; bloqueada = false; conecta(); mao.postDelayed(::ronda, 60_000) }
+    /** Desligar e ligar o Bluetooth pode perder a conexão sem aviso: depois de 2 min sem máscara, recomeça. */
+    private fun ronda() {
+        if (fechada) return
+        esperas = if (pronta) 0 else esperas + 1
+        if (esperas >= 2) { esperas = 0; val g = gatt; gatt = null; runCatching { g?.disconnect(); g?.close() }; mao.removeCallbacksAndMessages(null); conecta() }
+        mao.postDelayed(::ronda, 60_000)
+    }
     private fun conecta() {
         if (fechada) return
         val r = radio(ctx)
         // Bluetooth desligado: tenta de novo a cada 20 s.
         if (r == null || !r.isEnabled || !liberada(ctx)) { mao.postDelayed(::conecta, 20_000); return }
-        gatt = runCatching { r.getRemoteDevice(endereco).connectGatt(ctx, true, this, BluetoothDevice.TRANSPORT_LE) }.getOrNull()
+        gatt = runCatching { r.getRemoteDevice(endereco).connectGatt(ctx, !primeira, this, BluetoothDevice.TRANSPORT_LE) }.getOrNull()
+        primeira = false // a primeira tentativa é rápida; as outras esperam a máscara aparecer
         if (gatt == null) mao.postDelayed(::conecta, 20_000)
     }
     override fun onConnectionStateChange(g: BluetoothGatt, s: Int, novo: Int) {

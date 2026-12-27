@@ -56,4 +56,12 @@ class RelogioTest {
         }
         Vigia.ativo = false; Vigia.ultima = null; Vigia.entregue = false
     }
+
+    @Test fun `o celular começa o relógio`() {
+        val app = RuntimeEnvironment.getApplication() as Application; val i = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Recado.COMECAR)).addCategory(Intent.CATEGORY_BROWSABLE)
+        assertEquals(TelaRelogio::class.java.name, app.packageManager.resolveActivity(i, 0)?.activityInfo?.name)
+        val a = Robolectric.buildActivity(TelaRelogio::class.java, i).setup().get(); assertNull(Shadows.shadowOf(a).nextStartedService, "sem permissão, só pede")
+        Shadows.shadowOf(app).grantPermissions(Manifest.permission.BODY_SENSORS); val b = Robolectric.buildActivity(TelaRelogio::class.java).setup(); assertNull(Shadows.shadowOf(app).nextStartedService, "aberto pela pessoa, espera o toque")
+        b.newIntent(i); assertEquals(Vigia::class.java.name, Shadows.shadowOf(app).nextStartedService.component!!.className)
+    }
 }

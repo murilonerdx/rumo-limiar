@@ -43,6 +43,10 @@ A ordem dos pinos muda entre fabricantes. Siga os números impressos na **sua** 
 
 ## Gravar a placa
 
+**No Windows:** abra `gravar.bat`, conecte a placa e siga a tela.
+
+**Ou pela Arduino IDE**, se quiser mudar o programa:
+
 1. Instale a Arduino IDE. Em **Gerenciador de placas**, instale **esp32 by Espressif Systems**, versão **3.1.1**.
 2. Abra `LimiarLuz/LimiarLuz.ino`.
 3. Em **Ferramentas**, escolha a placa **ESP32C3 Dev Module** e **USB CDC On Boot: Enabled**.

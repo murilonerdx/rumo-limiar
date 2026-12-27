@@ -45,7 +45,11 @@ class TelaRelogio : Activity() {
             addView(acordei, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(8) }); addView(botao, LinearLayout.LayoutParams(-2, -2).apply { topMargin = px(6) }) }
         val rola = ScrollView(this).apply { isFillViewport = true; isVerticalScrollBarEnabled = false; isFocusableInTouchMode = true; addView(col) }
         setContentView(FrameLayout(this).apply { setBackgroundColor(Color.BLACK); addView(anel); addView(rola) }); rola.requestFocus(); pintar()
+        if (s == null) peloCelular(intent)
     }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); peloCelular(i) }
+    /** O celular pediu para começar. Se já está lendo, segue igual. */
+    private fun peloCelular(i: Intent?) { if (i?.data?.toString() == Recado.COMECAR && !Vigia.ativo) { comecar(); mao.postDelayed(::pintar, 300) } }
     override fun onResume() { super.onResume(); laco() }
     override fun onPause() { mao.removeCallbacksAndMessages(null); super.onPause() }
     private fun laco() { pintar(); mao.postDelayed(::laco, 2000) }

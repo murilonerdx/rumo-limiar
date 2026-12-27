@@ -288,7 +288,8 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         mascara?.let { m -> runCatching { m.apaga(); m.fecha() } }; mascara = null
         if (era == Momento.SONO) { j.put("fim", System.currentTimeMillis()); salvar() }
         if (era == Momento.TREINO) diario.arquivo(id).delete() // parou antes de dormir: não conta como noite
-        if (era == Momento.SONO || era == Momento.TREINO) { diario.ativa = 0; manda(Recado.FIM) }
+        if (era == Momento.SONO || era == Momento.TREINO) diario.ativa = 0
+        if (era != Momento.NADA) manda(Recado.FIM) // o relógio para junto, também depois do teste
         fase = Momento.NADA; etapa = Etapa.DORMINDO; ultima = null
         getSystemService(SensorManager::class.java).unregisterListener(this); Wearable.getMessageClient(this).removeListener(this)
         sessao?.release(); voz?.shutdown(); runCatching { trilha?.release(); fundo?.release() }
