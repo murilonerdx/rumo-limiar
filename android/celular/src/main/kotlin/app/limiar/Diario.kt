@@ -22,7 +22,7 @@ data class Saida(val fone: Boolean, val nome: String) {
 data class Config(val modo: Modo, val inicioH: Int, val som: Som, val mudo: Boolean = false, val teste: Pair<Long, Int>? = null, val canal: Canal = Canal.SOM, val luzMuda: Boolean = false)
 
 /** Por onde o sinal chega. A luz precisa da máscara. */
-enum class Canal(val nome: String) { SOM("Só som"), LUZ("Só luz"), AMBOS("Som e luz") }
+enum class Canal(private val n: Nome) { SOM(Nome("Só som", "Sound only")), LUZ(Nome("Só luz", "Light only")), AMBOS(Nome("Som e luz", "Sound and light")); val nome get() = n.v }
 data class Manha(val t: Long, val sonhos: Int, val lucidos: Int, val comApp: Boolean)
 
 /** Guarda ajustes, noites e relatos neste aparelho. A cópia opcional fica em [Nuvem]. */
@@ -140,6 +140,8 @@ class Diario(private val c: Context) {
     var fundo: Boolean get() = prefs.getBoolean("fundo", true); set(v) = sim("fundo", v)
     var aceito: Boolean get() = prefs.getBoolean("aceito", false); set(v) = sim("aceito", v)
     var pausaAte: Long get() = prefs.getLong("pausa", 0); set(v) = prefs.edit().putLong("pausa", v).apply()
+    /** 0 igual ao celular, 1 português, 2 inglês. */
+    var idioma: Int get() = num("idioma", 0); set(v) { num("idioma", v, Unit); Idioma.escolha = v }
     var binaural: Boolean get() = prefs.getBoolean("binaural", false); set(v) = sim("binaural", v)
     // ---- máscara de luz ----
     /** Endereço da máscara ligada a este celular, ou vazio. */
@@ -166,7 +168,7 @@ class Diario(private val c: Context) {
     fun recentes(so: Modo? = null) = noites().takeWhile { System.currentTimeMillis() - it < 7 * 86_400_000L }.count { id -> ler(id)?.let(::modoDe).let { it != null && if (so == null) it != Modo.COCHILO else it == so } }
     fun sessoes(ate: Long = Long.MAX_VALUE): List<Pair<Long, Sessao>> = noites().filter { it <= ate }.mapNotNull { id ->
         val j = ler(id) ?: return@mapNotNull null; val r = j.optJSONObject("relato") ?: return@mapNotNull null
-        id to Sessao(modoDe(j), Foco.entries.firstOrNull { it.nome == j.optString("foco") } ?: Foco.LUCIDO, r.optInt("certo", -1), r.optJSONArray("marcas").lista().toSet(), j.optInt("toques")) }
+        id to Sessao(modoDe(j), Foco.entries.firstOrNull { it.id == j.optString("foco") } ?: Foco.LUCIDO, r.optInt("certo", -1), r.optJSONArray("marcas").lista().toSet(), j.optInt("toques")) }
     fun sugestao() = Refino.sugerir(foco, sessoes().map { it.second }, recentes(), recentes(Modo.MADRUGADA))
     fun lugarDaNoite(): Lugar? = when (val l = lugar) { -2 -> null; -1 -> Lugar.todos.let { it[noites().size % it.size] }; else -> Lugar.todos.getOrNull(l) }
 
@@ -198,7 +200,7 @@ class Diario(private val c: Context) {
         return p
     }
     fun contadas(): List<NoiteContada> = noites().mapNotNull { id -> val j = ler(id)?.takeIf { !escondida(it) } ?: return@mapNotNull null; val m = j.optJSONObject("relato")?.optJSONArray("marcas")?.lista() ?: return@mapNotNull null
-        NoiteContada(j.optString("foco"), j.optString("lugar"), if (j.optBoolean("fone")) "Com fone" else "Alto-falante", j.optInt("comRelogio") > 60, j.optInt("toques"), "lucido" in m, "saida" in m, modoDe(j).nome) }
+        NoiteContada(j.optString("foco"), j.optString("lugar"), if (j.optBoolean("fone")) tr("Com fone", "With earbuds") else tr("Alto-falante", "Speaker"), j.optInt("comRelogio") > 60, j.optInt("toques"), "lucido" in m, "saida" in m, modoDe(j).nome) }
 
     // ---- relatos soltos ----
     fun relatos(): List<Long> = ids(soltos)
@@ -210,33 +212,33 @@ class Diario(private val c: Context) {
     /** Só o que foi escrito, para procurar o que se repete. */
     fun textos(): List<String> = noites().take(120).mapNotNull { ler(it)?.optJSONObject("relato")?.optString("texto") } + relatos().take(120).mapNotNull { relato(it)?.optString("texto") }
 
-    fun data(t: Long) = SimpleDateFormat("EEE, d MMM", Locale("pt", "BR")).format(Date(t)).replace(".", "")
-    fun hora(t: Long) = SimpleDateFormat("H:mm", Locale("pt", "BR")).format(Date(t))!!
+    fun data(t: Long) = SimpleDateFormat(tr("EEE, d MMM", "EEE, MMM d"), Idioma.local).format(Date(t)).replace(".", "")
+    fun hora(t: Long) = SimpleDateFormat("H:mm", Idioma.local).format(Date(t))!!
 
     fun resumo(): String = (noites().take(30).mapNotNull { id -> ler(id)?.let { j -> id to texto(id, j) } } +
-        relatos().take(30).mapNotNull { id -> relato(id)?.let { id to "${data(id)}, ${hora(id)}. ${it.optString("tipo")}${CERTO[it.optInt("certo", -1)]?.let { c -> ". Deu certo? $c" } ?: ""}\n${it.optString("texto")}" } }).sortedByDescending { it.first }.joinToString("\n\n") { it.second }
+        relatos().take(30).mapNotNull { id -> relato(id)?.let { id to "${data(id)}, ${hora(id)}. ${mostra(it.optString("tipo"))}${CERTO[it.optInt("certo", -1)]?.let { c -> tr(". Deu certo? $c", ". Did it work? $c") } ?: ""}\n${it.optString("texto")}" } }).sortedByDescending { it.first }.joinToString("\n\n") { it.second }
     private fun texto(id: Long, j: JSONObject): String {
         val v = NoiteVista(j, id); val r = j.optJSONObject("relato"); val m = r?.optJSONArray("marcas").lista()
-        return listOfNotNull("${data(id)}: ${modoDe(j).nome}, ${j.optString("foco")}, ${j.optString("lugar").ifEmpty { "sem lugar" }}, som por ${j.optString("saida").ifEmpty { "Celular" }}",
-            v.resumo?.let { s -> "Dormiu ${s.adormeceu?.let { hora(v.quando(it)) } ?: "?"}, acordou ${s.ultimaDormindo?.let { hora(v.quando(it)) } ?: "?"}. REM ${tempo(s.minutos(Fase.REM))}. Despertares: ${s.despertares.joinToString { hora(v.quando(it.ini)) }.ifEmpty { "nenhum" }}" },
-            if (escondida(j)) "Sinais: escondidos até o fim do teste" else "Sinais: ${v.sinais.size}" + (if (v.sinais.isNotEmpty()) ", das ${hora(v.quando(v.sinais.first()))} às ${hora(v.quando(v.sinais.last()))}" else ""),
+        return listOfNotNull(tr("${data(id)}: ${modoDe(j).nome}, ${j.optString("foco")}, ${j.optString("lugar").ifEmpty { "sem lugar" }}, som por ${j.optString("saida").ifEmpty { "Celular" }}", "${data(id)}: ${modoDe(j).nome}, ${mostra(j.optString("foco"))}, ${mostra(j.optString("lugar")).ifEmpty { "no place" }}, sound from ${mostra(j.optString("saida").ifEmpty { "Celular" })}"),
+            v.resumo?.let { s -> tr("Dormiu ${s.adormeceu?.let { hora(v.quando(it)) } ?: "?"}, acordou ${s.ultimaDormindo?.let { hora(v.quando(it)) } ?: "?"}. REM ${tempo(s.minutos(Fase.REM))}. Despertares: ${s.despertares.joinToString { hora(v.quando(it.ini)) }.ifEmpty { "nenhum" }}", "Fell asleep ${s.adormeceu?.let { hora(v.quando(it)) } ?: "?"}, woke up ${s.ultimaDormindo?.let { hora(v.quando(it)) } ?: "?"}. REM ${tempo(s.minutos(Fase.REM))}. Awakenings: ${s.despertares.joinToString { hora(v.quando(it.ini)) }.ifEmpty { "none" }}") },
+            if (escondida(j)) tr("Sinais: escondidos até o fim do teste", "Cues: hidden until the test ends") else tr("Sinais: ${v.sinais.size}", "Cues: ${v.sinais.size}") + (if (v.sinais.isNotEmpty()) tr(", das ${hora(v.quando(v.sinais.first()))} às ${hora(v.quando(v.sinais.last()))}", ", from ${hora(v.quando(v.sinais.first()))} to ${hora(v.quando(v.sinais.last()))}") else ""),
             v.marcas.joinToString { "${hora(it.t)} ${it.nome}" }.ifEmpty { null },
-            if (r != null) "Sonhos lúcidos: ${lucidos(r)}" else null,
-            if (r == null) "Sem relato" else "Deu certo? ${CERTO[r.optInt("certo", -1)] ?: "Não respondi"}. Marquei: ${m.joinToString { nomeDaMarca(it) }.ifEmpty { "nada" }}", j.optString("mudanca").ifEmpty { null }?.let { "Ajuste automático: $it" }, r?.optString("texto")?.ifEmpty { null }).joinToString("\n")
+            if (r != null) tr("Sonhos lúcidos: ${lucidos(r)}", "Lucid dreams: ${lucidos(r)}") else null,
+            if (r == null) tr("Sem relato", "No report") else tr("Deu certo? ${CERTO[r.optInt("certo", -1)] ?: "Não respondi"}. Marquei: ${m.joinToString { nomeDaMarca(it) }.ifEmpty { "nada" }}", "Did it work? ${CERTO[r.optInt("certo", -1)] ?: "No answer"}. I marked: ${m.joinToString { nomeDaMarca(it) }.ifEmpty { "nothing" }}"), j.optString("mudanca").ifEmpty { null }?.let { tr("Ajuste automático: $it", "Automatic adjustment: $it") }, r?.optString("texto")?.ifEmpty { null }).joinToString("\n")
     }
 
     companion object {
-        val MARCAS = linkedMapOf("sonhei" to "Lembro de um sonho", "ouvi" to "Ouvi o sinal no sonho", "lucido" to "Percebi que era sonho", "saida" to "Senti sair do corpo",
-            "acordou" to "O sinal me acordou", "mal" to "Dormi mal", "medo" to "Tive medo", "irreal" to "Senti irrealidade ou confusão, já acordado")
+        val MARCAS get() = linkedMapOf("sonhei" to tr("Lembro de um sonho", "I remember a dream"), "ouvi" to tr("Ouvi o sinal no sonho", "I heard the cue in the dream"), "lucido" to tr("Percebi que era sonho", "I realized it was a dream"), "saida" to tr("Senti sair do corpo", "I felt myself leave my body"),
+            "acordou" to tr("O sinal me acordou", "The cue woke me up"), "mal" to tr("Dormi mal", "I slept badly"), "medo" to tr("Tive medo", "I was afraid"), "irreal" to tr("Senti irrealidade ou confusão, já acordado", "Things felt unreal or confusing after I woke up"))
         const val MANHA = "Manhã sem o app"
         fun lucidos(r: JSONObject?) = if (r == null) 0 else r.optInt("lucidos", if ("lucido" in r.optJSONArray("marcas").lista()) 1 else 0)
         /** Perguntas que só fazem sentido em cada jeito de praticar. */
-        val EXTRAS = mapOf(Modo.MADRUGADA to linkedMapOf("naoAcordei" to "Não acordei com o aviso", "semSonho" to "Acordei sem lembrar de sonho", "semDormir" to "Demorei muito a dormir de novo"), Modo.COCHILO to linkedMapOf("semCochilo" to "Não consegui dormir"))
+        val EXTRAS get() = mapOf(Modo.MADRUGADA to linkedMapOf("naoAcordei" to tr("Não acordei com o aviso", "I did not wake up with the alert"), "semSonho" to tr("Acordei sem lembrar de sonho", "I woke up with no dream to recall"), "semDormir" to tr("Demorei muito a dormir de novo", "It took me too long to fall back asleep")), Modo.COCHILO to linkedMapOf("semCochilo" to tr("Não consegui dormir", "I could not fall asleep")))
         fun nomeDaMarca(k: String) = MARCAS[k] ?: EXTRAS.values.firstNotNullOfOrNull { it[k] } ?: k
-        val CERTO = linkedMapOf(2 to "Sim", 1 to "Em parte", 0 to "Não")
+        val CERTO get() = linkedMapOf(2 to tr("Sim", "Yes"), 1 to tr("Em parte", "Partly"), 0 to tr("Não", "No"))
         fun modoDe(j: JSONObject) = Modo.entries.firstOrNull { it.name == j.optString("modo") } ?: Modo.SINAIS
         val TIPOS = listOf("Sonho", "Sonho lúcido", "Viagem astral", "Meditação")
-        fun tempo(min: Double) = min.toInt().let { if (it >= 60) "${it / 60} h ${it % 60} min" else "$it min" }
+        fun tempo(min: Double) = min.toInt().let { if (it >= 60) tr("${it / 60} h ${it % 60} min", "${it / 60} h ${it % 60} min") else "$it min" }
     }
 }
 fun JSONArray?.lista(): List<String> = if (this == null) emptyList() else (0 until length()).map { getString(it) }
@@ -266,5 +268,5 @@ class NoiteVista(j: JSONObject, id: Long) {
     fun quando(e: Int) = zero + e * 30_000L
     fun samsungMin(f: Fase) = samsung.filter { it.third == f }.sumOf { (it.second - it.first) / 60000.0 }
     fun sinaisNoRemSamsung() = sinais.count { s -> val t = quando(s); samsung.any { it.third == Fase.REM && t >= it.first && t < it.second } }
-    companion object { val NOMES = mapOf("acordei" to "Você marcou que acordou", "lucido" to "Você marcou lucidez", "nota" to "Nota de voz", "foneSaiu" to "Fone desconectou", "foneEntrou" to "Fone conectou", "voz" to "Voz para voltar ao sonho", "chamou" to "Aviso para acordar", "desperto" to "Você respondeu ao aviso", "voltou" to "Hora de dormir de novo", "semResposta" to "Sem resposta ao aviso", "relogioSaiu" to "Relógio sem contato", "relogioVoltou" to "Relógio de volta") }
+    companion object { val NOMES get() = mapOf("acordei" to tr("Você marcou que acordou", "You marked that you woke up"), "lucido" to tr("Você marcou lucidez", "You marked lucidity"), "nota" to tr("Nota de voz", "Voice note"), "foneSaiu" to tr("Fone desconectou", "Earbuds disconnected"), "foneEntrou" to tr("Fone conectou", "Earbuds connected"), "voz" to tr("Voz para voltar ao sonho", "Voice to return to the dream"), "chamou" to tr("Aviso para acordar", "Wake-up alert"), "desperto" to tr("Você respondeu ao aviso", "You answered the alert"), "voltou" to tr("Hora de dormir de novo", "Time to go back to sleep"), "semResposta" to tr("Sem resposta ao aviso", "No answer to the alert"), "relogioSaiu" to tr("Relógio sem contato", "Watch out of reach"), "relogioVoltou" to tr("Relógio de volta", "Watch is back")) }
 }

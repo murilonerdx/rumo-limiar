@@ -5,8 +5,10 @@ import kotlin.math.min
 /** O que chegou na última época. [rem] é null quando o relógio não está informando. */
 data class Leitura(val atividade: Double, val rem: Double?)
 
-enum class Rigor(val nome: String, val cedo: Double, val tarde: Double) {
-    MAIS("Mais sinais", .28, .18), EQUILIBRIO("Equilíbrio", .40, .25), MIRA("Só quando o REM parece forte", .55, .45)
+enum class Rigor(private val n: Nome, val cedo: Double, val tarde: Double) {
+    MAIS(Nome("Mais sinais", "More cues"), .28, .18), EQUILIBRIO(Nome("Equilíbrio", "Balanced"), .40, .25), MIRA(Nome("Só quando o REM parece forte", "Only when REM looks strong"), .55, .45);
+    val nome get() = n.v
+    val id get() = n.pt
 }
 
 /** Escolhas finas: [cada] quantas épocas de 30 s, [maximo] de sinais, [subida] do volume e [limiar] pessoal de REM. */

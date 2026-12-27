@@ -1,71 +1,112 @@
 # Limiar
 
-O projeto tem duas partes:
+Lucid dream training for Android and Wear OS. The watch estimates when you are in REM sleep, and the phone plays a soft cue you learned before bed. An optional ESP32 mask adds a slow red light.
 
-- **`android/`**: app de celular e de relógio Wear OS. Treino de olhos fechados e sinais sonoros quando o relógio estima sono REM.
-- **`mascara/`**: máscara opcional com luz vermelha lenta (ESP32-C3), comandada pelo app. Ligação, peças e limites em `mascara/LEIA-ME.md`.
-- **`index.html`**: versão visual, com cenários, diário e teste de cartas.
+*Limiar* is Portuguese for "threshold". The app is available in **English and Portuguese**.
 
-## App Android
+> **Safety.** Sounds and light during sleep can make sleep more restless. Do not use without professional advice if you have epilepsy, psychosis, mania or dissociation. Do not use the light if you or a close relative has ever had epilepsy or a seizure. This is a personal project, not a medical device. Lucid dreams are not guaranteed.
+
+## How it works
+
+1. **Before sleep:** a calm voice links a sound to the idea "this may be a dream".
+2. **During the night:** the watch reads movement and heart rate and estimates REM every 30 seconds.
+3. **When REM is likely:** the phone, earbuds or mask play the cue softly. If you move, it stops.
+4. **In the morning:** you report the night, and the app changes at most one setting at a time.
+
+## Features
+
+- Three modes: cues in REM, wake back to bed, and nap
+- Guided training, 16 imagined places, your own voice, phrase and dream signs
+- Sleep stages, REM pattern and journal, with optional Samsung Health comparison
+- Randomized personal tests, some of them blinded, to find out what works for you
+- Optional encrypted cloud backup without an account
+- Optional light mask with fixed safety limits in the firmware
+
+## Repository
+
+| Folder | Content |
+|---|---|
+| `android/celular` | Phone app |
+| `android/relogio` | Wear OS app |
+| `android/nucleo` | Shared logic: detector, training, rules, encryption |
+| `android/install` | Windows installer and guide |
+| `mask` | ESP32-C3 firmware, 3D parts, wiring and safety limits |
+| `detector` | Python training and evaluation of the REM detector |
+| `supabase` | Database for the optional backup and anonymous sharing |
+| `docs/research.md` | What the research supports, and what it does not |
+| `index.html`, `tests` | First visual version, in one file, with its tests (Portuguese only) |
+
+Identifiers and comments in the code are mostly in Portuguese.
+
+## Install
+
+Follow [`android/install/README.txt`](android/install/README.txt). You need Windows, a USB cable and a watch with Wear OS on the same Wi-Fi.
+
+The app follows the phone language. To change it: **Settings > Language**.
+
+## Build
+
+Requires JDK 17, Gradle 8.14 and Android SDK 35.
 
 ```
-cd android && gradle :nucleo:test :celular:testReleaseUnitTest :relogio:testReleaseUnitTest
+cd android
+gradle :nucleo:test :celular:testReleaseUnitTest :relogio:testReleaseUnitTest
 gradle :celular:assembleRelease :relogio:assembleRelease
 ```
 
-Precisa do Android SDK 35. Os passos de instalação estão em `android/instalar/LEIA-ME.txt`.
-A chave `android/limiar.keystore` é só para uso pessoal. Troque-a antes de publicar o app ou abrir o repositório.
+`android/limiar.keystore` is for personal use only. Replace it before publishing the app or opening the repository.
 
-O detector foi treinado em 31 noites do conjunto [sleep-accel](https://physionet.org/content/sleep-accel/1.0.0/) (Walch e colegas, licença ODC-By). Para refazer:
+Every text is written as `tr("Portuguese", "English")`, side by side. Saved nights always keep the Portuguese names, so changing the language does not affect old data.
+
+## Detector
+
+Trained on 31 nights from [sleep-accel](https://physionet.org/content/sleep-accel/1.0.0/) (Walch et al., ODC-By license). On people left out of training, 60% of cues land in REM, against 37% by clock time alone. Accuracy on Galaxy and Pixel watches is unknown.
 
 ```
 pip install numpy scikit-learn
-python detector/baixar.py dados && python detector/treinar.py dados
-python detector/fases.py dados   # modelo das fases do resumo da manhã
-python detector/sessoes.py dados # mede a hora de acordar na madrugada e o detector no cochilo
-python detector/exigencia.py dados   # corte do detector aprendido com cada pessoa
-python detector/ciclo.py dados       # tentativa que não melhorou o detector
-python detector/pessoal.py hipnogramas  # o horário do REM se repete? Usa os SC4*Hypnogram.edf do Sleep-EDF
-python detector/poder.py         # quantas noites o teste pessoal precisa
-node detector/lugares.js   # leva os cenários do index.html para o app
+python detector/baixar.py data && python detector/treinar.py data
+python detector/fases.py data        # sleep stage model for the morning summary
+python detector/sessoes.py data      # wake-up time and nap evaluation
+python detector/exigencia.py data    # threshold learned for each person
+python detector/ciclo.py data        # an attempt that did not improve the detector
+python detector/pessoal.py hypnograms  # does REM timing repeat? Uses SC4*Hypnogram.edf from Sleep-EDF
+python detector/poder.py             # how many nights the personal test needs
+node detector/lugares.js             # copies the scenes from index.html to the app
 ```
 
-`treinar.py` grava `modelo_rem.txt` e `noite_teste.csv`. Copie os dois para `android/nucleo/src/main/resources` e `src/test/resources`.
+`treinar.py` writes `modelo_rem.txt` and `noite_teste.csv`. Copy them to `android/nucleo/src/main/resources` and `src/test/resources`.
 
-## Versão visual
+## Cloud backup
 
-Treino audiovisual de sonho lúcido e projeção, em um único arquivo: `index.html`.
-Sem dependências e sem servidor. Os dados ficam no navegador.
+Optional and off by default. The phone encrypts nights, journal and settings (AES-256-GCM) with a recovery code that only the user has. Audio is never sent.
 
-No celular, sirva por HTTPS. Sem isso, o navegador pode não manter a tela ligada nem liberar o sensor de movimento.
+- `supabase/limiar.sql`: tables and functions. Everything starts with `limiar_`, because the project is shared with other apps. Nobody accesses the tables directly.
+- `supabase/testar.sh`: checks the SQL on a temporary Postgres.
+- `LIMIAR_NUVEM=1 gradle :celular:testReleaseUnitTest --tests '*NuvemTest*'`: tests against the real cloud and deletes what it created.
+- Limits: 10 MB per person, 100 MB in total and 100 new backups per day.
 
-O conceito foi revisto contra a pesquisa em [docs/pesquisa.md](docs/pesquisa.md).
+## Anonymous sharing
 
-## Testes
+Optional, separate from the backup and off by default. It sends only numbers from nights with Samsung Health stages, without dates or text. The server rejects any text.
 
-Precisam de Node e Playwright.
+- `supabase/doacoes.sql`: table, functions and limits (400 nights per person, 500 per day, 50 MB).
+- `python detector/doacoes.py nights.csv data`: evaluates the detector on shared nights. Do not store the exported file in the repository.
+
+## Visual version tests
+
+Require Node and Playwright.
 
 ```
-node testes/regras.js        # roteiro, segurança, diário, cartas, plantão noturno
-node testes/audio.js         # frequências, duração, picos e silêncio final
-node testes/flash.js fogo    # flashes na sessão inteira (eter, ar, fogo, agua, terra, controle)
-node testes/flash.js lugar:ponte  # o mesmo para um cenário (os nomes estão em `CENARIOS`)
-node testes/cenarios.js pasta # cenários: roteiros, resposta lacrada, relato, mapa
-node testes/sessao.js 30     # sessão completa acelerada 30 vezes (1 = tempo real)
-node testes/fumaca.js pasta  # capturas de cada cena
+node tests/regras.js          # script, safety, journal, cards, night watch
+node tests/audio.js           # frequencies, duration, peaks and final silence
+node tests/flash.js fogo      # flashes in a full session (eter, ar, fogo, agua, terra, controle)
+node tests/flash.js lugar:ponte
+node tests/cenarios.js folder # scenes
+node tests/sessao.js 30       # full session at 30x speed
+node tests/fumaca.js folder   # screenshots of each scene
 ```
 
-## Cópia na nuvem
-Opcional e desligada por padrão. O celular cifra noites, diário e ajustes (AES-256-GCM) com um código de recuperação que só a pessoa tem. Os áudios não vão.
+## Status
 
-- `supabase/limiar.sql`: as duas tabelas e as cinco funções no Supabase. Tudo começa com `limiar_`, porque o projeto é dividido com outros apps. Ninguém acessa as tabelas direto.
-- `supabase/testar.sh`: confere o SQL num Postgres temporário.
-- `android/nucleo/.../Cofre.kt` cifra; `android/celular/.../Nuvem.kt` sincroniza.
-- `LIMIAR_NUVEM=1 gradle :celular:testReleaseUnitTest --tests '*NuvemTest*'`: testa na nuvem de verdade e apaga o que criou.
-- Limites: 10 MB por pessoa, 100 MB no total e 100 cópias novas por dia. Eles protegem o espaço dos outros apps.
-
-## Envio anônimo para melhorar o detector
-Opcional, separado da cópia e desligado por padrão. Manda só números de noites com fases do Samsung Health, sem data nem texto. O servidor recusa qualquer texto.
-
-- `supabase/doacoes.sql`: a tabela e as funções `limiar_doa` e `limiar_desfaz`. Limites: 400 noites por pessoa, 500 por dia e 50 MB.
-- `python detector/doacoes.py noites.csv dados`: mede o detector nas noites enviadas. Com 10 pessoas ou mais, treina outro e diz se vale trocar. O modo de exportar está no começo do arquivo. Não guarde o arquivo exportado no repositório.
+- Unit and simulated-night tests pass, and the firmware compiles.
+- **Not yet verified:** real phones and watches, a built mask, and whether the app increases lucid dreams.

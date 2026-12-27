@@ -123,13 +123,13 @@ class Nuvem(c: Context, private val rede: (String, JSONObject) -> Any? = ::chama
         /** Roda [f] fora da tela e devolve null se deu certo, ou o texto do erro. */
         fun fazer(f: () -> Unit, fim: (String?) -> Unit = {}) { fila.execute { val e = try { f(); null } catch (e: Falha) { texto(e.motivo) } catch (e: Exception) { texto("") }; mao.post { fim(e) } } }
         fun texto(m: String) = when (m) {
-            "rede" -> "Sem conexão com a nuvem agora. Seus dados continuam neste celular."
-            "codigo" -> "Esse código tem algum erro. Confira letra por letra."
-            "sem_cofre" -> "Não há cópia na nuvem com esse código. Ela pode ter sido apagada."
-            "cofre_cheio" -> "A sua cópia chegou ao limite de espaço."
-            "doacoes_cheias" -> "O limite de envios foi atingido. O app tenta de novo depois."
-            "nuvem_cheia", "muitos_cofres" -> "A nuvem está sem espaço para novas cópias agora."
-            else -> "Não consegui sincronizar. Seus dados continuam neste celular."
+            "rede" -> tr("Sem conexão com a nuvem agora. Seus dados continuam neste celular.", "Cannot reach the cloud right now. Your data is still on this phone.")
+            "codigo" -> tr("Esse código tem algum erro. Confira letra por letra.", "There is a mistake in that code. Check it letter by letter.")
+            "sem_cofre" -> tr("Não há cópia na nuvem com esse código. Ela pode ter sido apagada.", "There is no cloud backup with that code. It may have been deleted.")
+            "cofre_cheio" -> tr("A sua cópia chegou ao limite de espaço.", "Your backup has reached its storage limit.")
+            "doacoes_cheias" -> tr("O limite de envios foi atingido. O app tenta de novo depois.", "The upload limit was reached. The app will try again later.")
+            "nuvem_cheia", "muitos_cofres" -> tr("A nuvem está sem espaço para novas cópias agora.", "The cloud has no room for new backups right now.")
+            else -> tr("Não consegui sincronizar. Seus dados continuam neste celular.", "I could not sync. Your data is still on this phone.")
         }
         fun chamar(funcao: String, corpo: JSONObject): Any? {
             val (cod, s) = try { (URL(URL_BASE + funcao).openConnection() as HttpURLConnection).run { try { requestMethod = "POST"; connectTimeout = 15_000; readTimeout = 30_000; doOutput = true

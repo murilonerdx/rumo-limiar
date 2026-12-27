@@ -215,7 +215,7 @@ class CelularTest {
     }
 
     @Test fun `app e placa falam a mesma língua`() {
-        val ino = File("../../mascara/LimiarLuz/LimiarLuz.ino").readText(); val regra = File("../../mascara/LimiarLuz/luz.h").readText()
+        val ino = File("../../mask/LimiarLight/LimiarLight.ino").readText(); val regra = File("../../mask/LimiarLight/light.h").readText()
         for (u in listOf(Mascara.SERVICO, Mascara.PEDIDO, Mascara.ESTADO)) assertTrue(u.toString() in ino, "$u")
         fun n(k: String) = Regex("$k = (\\d+)").find(regra)!!.groupValues[1].toInt()
         assertTrue(3 * n("PULSO_MS") + n("DESCANSO_MS") < 9000, "o teste a cada 9 s cabe no descanso da placa"); assertTrue(n("PULSOS_MAXIMO") >= 3)
@@ -229,5 +229,14 @@ class CelularTest {
             assertTrue("○ Relógio: esperando" in t.conferir().first); Noite.recebe(Epoca(1, 0.0, 58.0, .1, 80)); assertTrue("✓ Relógio: 58 batimentos" in t.conferir().first, t.conferir().first); assertFalse("Máscara" in t.conferir().first)
             d.mascara = "AA:BB:CC:DD:EE:FF"; assertTrue("○ Máscara" in t.conferir().first); assertFalse(t.conferir().second); c.destroy()
         } finally { Tela.abreRelogio = antes }
+    }
+
+    @Test fun `trocar o idioma mantém as noites`() {
+        try {
+            val id = System.currentTimeMillis() - 3600_000; d.gravar(id, JSONObject().put("inicio", id).put("foco", "Sonho lúcido").put("lugar", "O riacho").put("saida", "Celular").put("relato", JSONObject().put("certo", 2).put("marcas", JSONArray(listOf("lucido")))))
+            assertTrue("Sonho lúcido, O riacho, som por Celular" in d.resumo()); d.idioma = 2
+            val r = d.resumo(); assertTrue("Lucid dream, The stream, sound from Phone" in r, r); assertTrue("Did it work? Yes" in r, r); assertEquals(Foco.LUCIDO, d.sessoes().first().second.foco)
+            assertEquals("limiar://comecar?idioma=2", Recado.comecar()); d.idioma = 0; assertEquals("Só som", Canal.SOM.nome)
+        } finally { Idioma.escolha = 0 }
     }
 }

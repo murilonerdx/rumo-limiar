@@ -1,3 +1,3 @@
 // Tira do index.html os lugares e gera o arquivo lido pelo app. Uso: node detector/lugares.js
-const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'); const {abrir}=require(R+'/testes/comum');
+const fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'); const {abrir}=require(R+'/tests/comum');
 (async()=>{ const {b,p}=await abrir(); const t=await p.evaluate(()=>Object.entries(CENARIOS).map(([k,c])=>[k,c.nome,FRASE_LUGAR(c),c.ver.join('|'),(c.entrada||['Agora entre na cena. Sinta o chão sob os pés.','Olhe suas mãos neste lugar.']).join('|'),c.andar.join('|')].join('\t')).join('\n')); await b.close(); fs.writeFileSync(R+'/android/nucleo/src/main/resources/lugares.tsv',t+'\n'); console.log(t.split('\n').length,'lugares'); })();

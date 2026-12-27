@@ -9,6 +9,8 @@ object Recado {
     const val ACORDA = "/limiar/acorda"
     /** Endereço que abre o relógio já começando. */
     const val COMECAR = "limiar://comecar"
+    /** O relógio usa o mesmo idioma do celular. */
+    fun comecar() = "$COMECAR?idioma=" + if (Idioma.en) "2" else "1"
     const val MARCA = "/limiar/marca"
 }
 data class Epoca(val n: Int, val atividade: Double, val batimento: Double?, val rem: Double?, val bateria: Int) {

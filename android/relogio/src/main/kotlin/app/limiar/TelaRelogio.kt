@@ -27,13 +27,13 @@ class TelaRelogio : Activity() {
     private val pede = arrayOf(Manifest.permission.BODY_SENSORS) + if (Build.VERSION.SDK_INT >= 33) arrayOf(Manifest.permission.POST_NOTIFICATIONS) else arrayOf()
 
     override fun onCreate(s: Bundle?) {
-        super.onCreate(s); val d = resources.displayMetrics.density; fun px(v: Int) = (v * d).toInt()
+        super.onCreate(s); Idioma.escolha = getSharedPreferences("limiar", 0).getInt("idioma", 0); val d = resources.displayMetrics.density; fun px(v: Int) = (v * d).toInt()
         fun rotulo(tam: Float, cor: Int) = TextView(this).apply { setTextColor(cor); textSize = tam; gravity = Gravity.CENTER }
         fun pilula(alt: Int) = Button(this).apply { isAllCaps = false; textSize = 15f; stateListAnimator = null; minHeight = px(alt); minimumHeight = px(alt); setPadding(px(10), px(4), px(10), px(4)); background = GradientDrawable().apply { cornerRadius = 100 * d } }
         numero = rotulo(30f, OURO); texto = rotulo(13f, CLARO); anel = Anel(this)
         acordei = pilula(42).apply {
-            text = "Acordei agora"; setTextColor(Color.BLACK); (background as GradientDrawable).setColor(OURO)
-            setOnClickListener { Wearable.getNodeClient(context).connectedNodes.addOnSuccessListener { n -> n.forEach { Wearable.getMessageClient(context).sendMessage(it.id, Recado.MARCA, ByteArray(0)) } }; text = "Marcado"; mao.postDelayed({ text = "Acordei agora" }, 3000) }
+            text = tr("Acordei agora", "I just woke up"); setTextColor(Color.BLACK); (background as GradientDrawable).setColor(OURO)
+            setOnClickListener { Wearable.getNodeClient(context).connectedNodes.addOnSuccessListener { n -> n.forEach { Wearable.getMessageClient(context).sendMessage(it.id, Recado.MARCA, ByteArray(0)) } }; text = tr("Marcado", "Marked"); mao.postDelayed({ text = tr("Acordei agora", "I just woke up") }, 3000) }
         }
         botao = pilula(38).apply { setOnClickListener {
             if (!Vigia.ativo) comecar() else if (SystemClock.elapsedRealtime() < confirma) { confirma = 0; stopService(Intent(this@TelaRelogio, Vigia::class.java)) } else confirma = SystemClock.elapsedRealtime() + 4000
@@ -49,7 +49,9 @@ class TelaRelogio : Activity() {
     }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); peloCelular(i) }
     /** O celular pediu para começar. Se já está lendo, segue igual. */
-    private fun peloCelular(i: Intent?) { if (i?.data?.toString() == Recado.COMECAR && !Vigia.ativo) { comecar(); mao.postDelayed(::pintar, 300) } }
+    private fun peloCelular(i: Intent?) { if (i?.data?.toString()?.startsWith(Recado.COMECAR) != true) return
+        i.data?.getQueryParameter("idioma")?.toIntOrNull()?.let { Idioma.escolha = it; getSharedPreferences("limiar", 0).edit().putInt("idioma", it).apply(); acordei.text = tr("Acordei agora", "I just woke up"); pintar() }
+        if (!Vigia.ativo) { comecar(); mao.postDelayed(::pintar, 300) } }
     override fun onResume() { super.onResume(); laco() }
     override fun onPause() { mao.removeCallbacksAndMessages(null); super.onPause() }
     private fun laco() { pintar(); mao.postDelayed(::laco, 2000) }
@@ -60,19 +62,19 @@ class TelaRelogio : Activity() {
     }
     override fun onRequestPermissionsResult(c: Int, p: Array<out String>, r: IntArray) {
         if (checkSelfPermission(Manifest.permission.BODY_SENSORS) == PackageManager.PERMISSION_GRANTED) startForegroundService(Intent(this, Vigia::class.java))
-        else texto.text = "Sem acesso aos sensores, o relógio não consegue ler o seu sono."
+        else texto.text = tr("Sem acesso aos sensores, o relógio não consegue ler o seu sono.", "Without access to the sensors, the watch cannot read your sleep.")
     }
     private fun pintar() {
         val e = Vigia.ultima; val a = Vigia.ativo
-        botao.text = if (!a) "Começar" else if (SystemClock.elapsedRealtime() < confirma) "Toque de novo" else "Parar"
+        botao.text = if (!a) tr("Começar", "Start") else if (SystemClock.elapsedRealtime() < confirma) tr("Toque de novo", "Tap again") else tr("Parar", "Stop")
         acordei.visibility = if (a) View.VISIBLE else View.GONE
         (botao.background as GradientDrawable).setColor(if (a) Color.rgb(40, 30, 24) else OURO); botao.setTextColor(if (a) CLARO else Color.BLACK)
         numero.text = if (!a) "Limiar" else e?.batimento?.let { "♥ ${it.toInt()}" } ?: if (e == null) "..." else "♥ --"
         texto.text = when {
-            !a -> "Ao se deitar, comece aqui e no celular."
-            e == null -> "Lendo os sensores. Leva 30 segundos."
-            e.batimento == null -> "Aperte um pouco a pulseira."
-            else -> "${e.n / 120} h ${e.n / 2 % 60} min\n" + if (Vigia.entregue) "Celular conectado" else "Celular longe"
+            !a -> tr("Ao se deitar, comece aqui e no celular.", "When you lie down, start here and on the phone.")
+            e == null -> tr("Lendo os sensores. Leva 30 segundos.", "Reading the sensors. It takes 30 seconds.")
+            e.batimento == null -> tr("Aperte um pouco a pulseira.", "Tighten the strap a little.")
+            else -> "${e.n / 120} h ${e.n / 2 % 60} min\n" + if (Vigia.entregue) tr("Celular conectado", "Phone connected") else tr("Celular longe", "Phone out of reach")
         }
         anel.mostra(if (a) (e?.n ?: 0) / 960f else -1f, Vigia.entregue)
     }

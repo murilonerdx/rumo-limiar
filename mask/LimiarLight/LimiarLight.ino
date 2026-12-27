@@ -1,17 +1,17 @@
-// Limiar Luz: acende dois LEDs vermelhos, devagar, quando o app Limiar pede por Bluetooth.
-// Placa: ESP32-C3 SuperMini. Pacote esp32 3.1.1. Ferramentas > USB CDC On Boot: Enabled.
+// Limiar Light: slowly lights two red LEDs when the Limiar app asks over Bluetooth.
+// Board: ESP32-C3 SuperMini. esp32 package 3.1.1. Tools > USB CDC On Boot: Enabled.
 #include <BLE2902.h>
 #include <BLEDevice.h>
 #include <BLEServer.h>
 #include "config.h"
-#include "luz.h"
+#include "light.h"
 
-// Os mesmos códigos estão no app, em Mascara.kt.
+// The same codes are in the app, in Mascara.kt.
 #define SERVICO "6c696d69-6172-4c75-7a00-000000000001"
-#define PEDIDO  "6c696d69-6172-4c75-7a00-000000000002"  // [1, brilho, pulsos] acende; [0] apaga
-#define ESTADO  "6c696d69-6172-4c75-7a00-000000000003"  // [versão, 0 pronta | 1 acesa | 2 bloqueada]
+#define PEDIDO  "6c696d69-6172-4c75-7a00-000000000002"  // [1, brightness, pulses] lights; [0] turns off
+#define ESTADO  "6c696d69-6172-4c75-7a00-000000000003"  // [version, 0 ready | 1 lit | 2 locked]
 
-const uint32_t PWM_HZ = 5000;  // rápido demais para o olho ver
+const uint32_t PWM_HZ = 5000;  // too fast for the eye to see
 const uint8_t PWM_BITS = 13;
 
 Luz luz(BRILHO_MAXIMO);
@@ -49,12 +49,12 @@ void setup() {
   bool a = ledcAttach(PINO_ESQUERDO, PWM_HZ, PWM_BITS);
   bool b = ledcAttach(PINO_DIREITO, PWM_HZ, PWM_BITS);
   escrever(0);
-  if (!a || !b) Serial.println("ERRO: não consegui controlar os LEDs. Confira os pinos em config.h.");
-  if (digitalRead(PINO_BOTAO) == LOW) Serial.println("AVISO: o botão já está apertado. Confira se os fios dele não estão em curto.");
+  if (!a || !b) Serial.println("ERROR: cannot control the LEDs. Check the pins in config.h.");
+  if (digitalRead(PINO_BOTAO) == LOW) Serial.println("WARNING: the button is already pressed. Check that its wires are not shorted.");
 
   BLEDevice::init(NOME);
   BLEServer* s = BLEDevice::createServer();
-  if (!s) { Serial.println("ERRO: o Bluetooth não iniciou. Confira se a placa escolhida é ESP32C3 Dev Module."); return; }
+  if (!s) { Serial.println("ERROR: Bluetooth did not start. Check that the selected board is ESP32C3 Dev Module."); return; }
   s->setCallbacks(new Conexao());
   BLEService* v = s->createService(SERVICO);
   v->createCharacteristic(PEDIDO, BLECharacteristic::PROPERTY_WRITE)->setCallbacks(new Pedido());
@@ -65,22 +65,22 @@ void setup() {
   v->start();
   BLEAdvertising* p = BLEDevice::getAdvertising();
   p->addServiceUUID(SERVICO);
-  p->setScanResponse(true);  // o nome vai na resposta, porque não cabe junto do código
+  p->setScanResponse(true);  // the name goes in the response, because it does not fit next to the code
   BLEDevice::startAdvertising();
-  Serial.println("Limiar Luz pronta. No app: Ajustes > Máscara de luz.");
+  Serial.println("Limiar Light ready. In the app: Settings > Light mask.");
 }
 
 void loop() {
   uint32_t agora = millis();
 
-  // Botão com filtro de 40 ms.
+  // Button with a 40 ms filter.
   static bool antes = HIGH, firme = HIGH;
   static uint32_t mudou = 0;
   bool le = digitalRead(PINO_BOTAO);
   if (le != antes) { antes = le; mudou = agora; }
   if (agora - mudou > 40 && le != firme) {
     firme = le;
-    if (firme == LOW) { luz.botao(agora); Serial.println(luz.bloqueada(agora) ? "Luz bloqueada pelo botão." : "Luz liberada."); }
+    if (firme == LOW) { luz.botao(agora); Serial.println(luz.bloqueada(agora) ? "Light locked by the button." : "Light unlocked."); }
   }
 
   uint8_t brilho = 0, pulsos = 0;
@@ -90,7 +90,7 @@ void loop() {
   tem = chegou; chegou = false; brilho = pedido[1]; pulsos = pedido[2];
   portEXIT_CRITICAL(&trava);
   if (para) luz.parar(agora);
-  if (tem && !luz.pedir(agora, brilho, pulsos)) Serial.println("Pedido recusado: bloqueada, acesa ou em descanso.");
+  if (tem && !luz.pedir(agora, brilho, pulsos)) Serial.println("Request refused: locked, lit or resting.");
   escrever(luz.nivel(agora));
 
   static uint8_t dito = 0;

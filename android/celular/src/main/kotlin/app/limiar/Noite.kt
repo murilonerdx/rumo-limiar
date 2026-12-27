@@ -75,6 +75,7 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
 
     override fun onBind(i: Intent?) = null
     override fun onStartCommand(i: Intent?, f: Int, n: Int): Int {
+        Idioma.escolha = diario.idioma
         if (fase != Momento.NADA) { if (i?.action == ACORDEI) mao.post { acordei() }; return START_STICKY }
         if (i?.action == ACORDEI) { stopSelf(); return START_NOT_STICKY }
         val teste = i?.action == TESTE
@@ -84,7 +85,7 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         toques = 0; toqueFone = ""; etapa = Etapa.DORMINDO; conf = if (retoma) diario.configDa(diario.ativa) else if (teste) diario.config(false) else diario.config(true); modo = conf.modo; canal = conf.canal; frente(!retoma)
         if (conf.som != Som.PADRAO) { mono = Sinal.mono(conf.som, diario.voz()); estereo = Sinal.estereo(mono, conf.som != Som.VOZ) }
         trava = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "limiar:noite").apply { acquire(12 * 3600_000L) }
-        voz = TextToSpeech(this) { r -> if (r == TextToSpeech.SUCCESS) { voz?.language = Locale("pt", "BR"); voz?.setSpeechRate(diario.vozRitmo); voz?.setPitch(diario.vozTom); voz?.setAudioAttributes(ATR); vozPronta = true } }
+        voz = TextToSpeech(this) { r -> if (r == TextToSpeech.SUCCESS) { voz?.language = Idioma.local; voz?.setSpeechRate(diario.vozRitmo); voz?.setPitch(diario.vozTom); voz?.setAudioAttributes(ATR); vozPronta = true } }
         Wearable.getMessageClient(this).addListener(this)
         if (diario.mascara.isNotEmpty() && (teste || conf.canal != Canal.SOM)) mascara = runCatching { abreMascara(this, diario.mascara) }.getOrNull()
         when {
@@ -98,9 +99,9 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     }
     private fun frente(daTela: Boolean) {
         val c = "noite"
-        getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(c, "Noite", NotificationManager.IMPORTANCE_LOW))
+        getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(c, tr("Noite", "Night"), NotificationManager.IMPORTANCE_LOW))
         val abre = PendingIntent.getActivity(this, 0, Intent(this, Tela::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val a = Notification.Builder(this, c).setSmallIcon(R.drawable.icone).setContentTitle("Limiar").setContentText("Noite em andamento. Toque para parar ou contar.").setContentIntent(abre).setOngoing(true).build()
+        val a = Notification.Builder(this, c).setSmallIcon(R.drawable.icone).setContentTitle("Limiar").setContentText(tr("Noite em andamento. Toque para parar ou contar.", "Night in progress. Tap to stop or report.")).setContentIntent(abre).setOngoing(true).build()
         // O microfone só pode ser usado de madrugada se a noite começou pela tela do app.
         micLiberado = daTela && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         if (Build.VERSION.SDK_INT >= 30) startForeground(1, a, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK or if (micLiberado) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0) else startForeground(1, a)
@@ -159,9 +160,9 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     /** 1 toque: acordei. 2 toques: tive lucidez. 3 toques: gravar uma nota. */
     internal fun toqueDoFone(tecla: Int) {
         val t = when (tecla) { KeyEvent.KEYCODE_MEDIA_NEXT -> 2; KeyEvent.KEYCODE_MEDIA_PREVIOUS -> 3; KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> 1; else -> return }
-        toqueFone = "$t ${if (t == 1) "toque" else "toques"}"
+        toqueFone = tr("$t ${if (t == 1) "toque" else "toques"}", "$t ${if (t == 1) "tap" else "taps"}")
         if (fase != Momento.SONO) return
-        when (t) { 1 -> acordei(); 2 -> { marcar("lucido"); maestro?.silenciar(15); falar("Marcado.", .12) }; 3 -> nota() }
+        when (t) { 1 -> acordei(); 2 -> { marcar("lucido"); maestro?.silenciar(15); falar(tr("Marcado.", "Marked."), .12) }; 3 -> nota() }
     }
     /** Um toque no fone, o botão do relógio ou o do celular. O efeito depende do momento. */
     private fun acordei() {
@@ -178,8 +179,8 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     private fun nota() {
         if (gravador != null) { fimDaNota(); return }
         maestro?.silenciar(20)
-        if (!micLiberado) { falar("Sem acesso ao microfone.", .15); return }
-        falar("Pode contar.", .15); gravar(1800, 120)
+        if (!micLiberado) { falar(tr("Sem acesso ao microfone.", "No access to the microphone."), .15); return }
+        falar(tr("Pode contar.", "Go ahead."), .15); gravar(1800, 120)
     }
     private fun gravar(esperaMs: Long, segundos: Int) {
         if (!micLiberado) return
@@ -188,11 +189,11 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
             @Suppress("DEPRECATION") val g = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(this) else MediaRecorder()
             val agora = System.currentTimeMillis()
             runCatching { g.setAudioSource(MediaRecorder.AudioSource.MIC); g.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4); g.setAudioEncoder(MediaRecorder.AudioEncoder.AAC); g.setAudioEncodingBitRate(64000); g.setAudioSamplingRate(44100); g.setOutputFile(diario.audio(id, "-$agora")); g.prepare(); g.start(); gravador = g; marcar("nota", agora); mao.postDelayed(fimNota, segundos * 1000L) }
-                .onFailure { g.release(); falar("Não consegui gravar.", .15) }
+                .onFailure { g.release(); falar(tr("Não consegui gravar.", "I could not record."), .15) }
         }, filaMadrugada, esperaMs)
     }
     private val fimNota = Runnable { fimDaNota() }
-    private fun fimDaNota() { mao.removeCallbacks(fimNota); gravador?.let { g -> runCatching { g.stop() }; g.release(); falar("Guardado.", .12) }; gravador = null }
+    private fun fimDaNota() { mao.removeCallbacks(fimNota); gravador?.let { g -> runCatching { g.stop() }; g.release(); falar(tr("Guardado.", "Saved."), .12) }; gravador = null }
     private fun marcar(tipo: String, t: Long = System.currentTimeMillis()) { val a = j.optJSONArray("marcas") ?: JSONArray().also { j.put("marcas", it) }; a.put(JSONObject().put("t", t).put("tipo", tipo)); salvar() }
 
     // ---- treino ----
@@ -200,7 +201,7 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         id = System.currentTimeMillis(); val lugar = diario.lugarDaNoite(); val completo = if (modo == Modo.COCHILO) false else when (diario.treino) { 1 -> true; 2 -> false; else -> diario.noites().size < 2 }
         val r = Roteiro.montar(diario.foco, lugar, completo, diario.pessoal); val total = Roteiro.duracao(r)
         diario.ativa = id; saida = Saida.atual(this)
-        j.put("inicio", id).put("modo", modo.name).put("foco", diario.foco.nome).put("lugar", lugar?.nome ?: "").put("treinoMs", total * 1000L).put("fone", saida.fone).put("saida", saida.nome).put("rigor", diario.rigor.nome).put("inicioH", conf.inicioH).put("som", conf.som.name).put("corte", diario.corte() ?: diario.rigor.cedo); if (conf.mudo) j.put("mudo", true); if (conf.canal != Canal.SOM) j.put("canal", conf.canal.name); if (conf.luzMuda) j.put("luzMuda", true); conf.teste?.let { j.put("teste", it.first).put("lado", it.second) }; olharSaida(); salvar()
+        j.put("inicio", id).put("modo", modo.name).put("foco", diario.foco.id).put("lugar", lugar?.chave ?: "").put("treinoMs", total * 1000L).put("fone", saida.fone).put("saida", saida.nome).put("rigor", diario.rigor.id).put("inicioH", conf.inicioH).put("som", conf.som.name).put("corte", diario.corte() ?: diario.rigor.cedo); if (conf.mudo) j.put("mudo", true); if (conf.canal != Canal.SOM) j.put("canal", conf.canal.name); if (conf.luzMuda) j.put("luzMuda", true); conf.teste?.let { j.put("teste", it.first).put("lado", it.second) }; olharSaida(); salvar()
         val t0 = SystemClock.elapsedRealtime()
         for (m in r) mao.postDelayed({ if (m.texto == null) tocar(1.0, (if (saida.fone) .05 else .12) * m.volume) else falar(m.texto!!, (if (saida.fone) .4 else .7) * m.volume) }, m.t * 1000L)
         if (saida.fone && diario.fundo) {
@@ -248,14 +249,14 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         if (etapa != Etapa.CHAMANDO) return
         if (++tentativa > 12) { marcar("semResposta"); if (modo == Modo.COCHILO) stopSelf() else voltar(); return }
         manda(Recado.ACORDA, minOf(3, diario.aviso + (tentativa - 1) / 4).toString().toByteArray())
-        if (tentativa > 2 || !relogioOk()) { surdoAte = SystemClock.elapsedRealtime() + 8000; falar("Desperte devagar, sem se mexer. Dê um toque no fone ou no relógio.", if (saida.fone) .2 else .35) }
+        if (tentativa > 2 || !relogioOk()) { surdoAte = SystemClock.elapsedRealtime() + 8000; falar(tr("Desperte devagar, sem se mexer. Dê um toque no fone ou no relógio.", "Wake up slowly, without moving. Tap your earbud or your watch once."), if (saida.fone) .2 else .35) }
         mao.postDelayed(::chamar, filaMadrugada, 20_000)
     }
     private fun reagiu() {
         mao.removeCallbacksAndMessages(filaMadrugada); despertador = null; etapa = Etapa.DESPERTO; marcar("desperto"); voz?.stop()
         val alto = if (saida.fone) .28 else .45
-        if (modo == Modo.COCHILO) { falar("O cochilo acabou. Fique parado e lembre do que sonhou. Depois, conte no Limiar.", alto); mao.postDelayed({ stopSelf() }, 15_000); return }
-        val r = Roteiro.madrugada(diario.foco, Lugar.todos.firstOrNull { it.nome == j.optString("lugar") }, diario.vigilia, micLiberado, diario.pessoal)
+        if (modo == Modo.COCHILO) { falar(tr("O cochilo acabou. Fique parado e lembre do que sonhou. Depois, conte no Limiar.", "The nap is over. Stay still and recall what you dreamed. Then tell Limiar."), alto); mao.postDelayed({ stopSelf() }, 15_000); return }
+        val r = Roteiro.madrugada(diario.foco, Lugar.todos.firstOrNull { it.chave == j.optString("lugar") }, diario.vigilia, micLiberado, diario.pessoal)
         for (m in r) mao.postDelayed({
             if (m.texto == null) tocar(1.0, (if (saida.fone) .03 else .08) * m.volume) else falar(m.texto!!, alto * m.volume)
             if (m.grava > 0) gravar(4500, m.grava)
@@ -268,11 +269,11 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     }
     /** Depois da madrugada, 15 min de silêncio para adormecer. Sem relógio, 30 min. */
     private fun maestroDepois(h: Double) { maestro = Maestro(h + .25, diario.rigor, semRelogioH = h + .5, estilo = diario.estilo(true)) }
-    private val VOLTAR = mapOf(Foco.LUCIDO to "Fique parado. Lembre do sonho e volte para ele. Agora você sabe que é um sonho.", Foco.PROJECAO to "Fique parado. Sem mexer o corpo, sinta que você rola para o lado e flutua.")
+    private val VOLTAR = mapOf(Foco.LUCIDO to tr("Fique parado. Lembre do sonho e volte para ele. Agora você sabe que é um sonho.", "Stay still. Recall the dream and go back into it. Now you know it is a dream."), Foco.PROJECAO to tr("Fique parado. Sem mexer o corpo, sinta que você rola para o lado e flutua.", "Stay still. Without moving your body, feel yourself roll to the side and float."))
     private fun salvar() { if (id > 0) diario.gravar(id, j.put("toques", toques).put("despertares", maestro?.despertares ?: 0).put("falhas", falhas)) }
 
     // ---- teste rápido ----
-    private fun testar() { mao.postDelayed({ falar("Teste. Ouça o sinal.", .5) }, 2500); mao.postDelayed(::repetir, 6500); mao.postDelayed({ stopSelf() }, 300_000) }
+    private fun testar() { mao.postDelayed({ falar(tr("Teste. Ouça o sinal.", "Test. Listen to the cue."), .5) }, 2500); mao.postDelayed(::repetir, 6500); mao.postDelayed({ stopSelf() }, 300_000) }
     private fun repetir() { tocar(1.0); manda(Recado.TOQUE); mao.postDelayed(::repetir, 9000) }
 
     override fun onMessageReceived(m: MessageEvent) { when (m.path) { Recado.EPOCA -> Epoca.ler(String(m.data))?.let(::recebe); Recado.MARCA -> mao.post { acordei() } } }

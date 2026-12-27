@@ -1,4 +1,4 @@
-// Fumaça visual: node testes/fumaca.js <pasta-de-saida>
+// Fumaça visual: node tests/fumaca.js <pasta-de-saida>
 const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
 (async()=>{
   const out=process.argv[2]||'/tmp/limiar'; fs.mkdirSync(out,{recursive:true});

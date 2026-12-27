@@ -5,7 +5,7 @@ import kotlin.math.floor
 import kotlin.math.min
 import kotlin.math.sqrt
 
-enum class Fase(val nome: String) { ACORDADO("Acordado"), LEVE("Leve"), PROFUNDO("Profundo"), REM("REM") }
+enum class Fase(private val n: Nome) { ACORDADO(Nome("Acordado", "Awake")), LEVE(Nome("Leve", "Light")), PROFUNDO(Nome("Profundo", "Deep")), REM(Nome("REM", "REM")); val nome get() = n.v }
 /** Trecho contínuo de uma fase, em épocas de 30 s. [fim] não entra. */
 data class Trecho(val ini: Int, val fim: Int, val fase: Fase) { val minutos get() = (fim - ini) / 2.0 }
 
@@ -65,7 +65,7 @@ object Padroes {
     data class Linha(val grupo: String, val noites: Int, val lucido: Int, val saiu: Int)
     /** Só compara grupos com 3 noites ou mais; abaixo disso o número engana. */
     fun comparar(n: List<NoiteContada>): Map<String, List<Linha>> = linkedMapOf(
-        "Jeito" to { x: NoiteContada -> x.modo }, "Treino" to { x -> x.foco }, "Som" to { x -> x.saida }, "Lugar" to { x -> x.lugar.ifEmpty { "Sem lugar" } },
-        "Relógio" to { x -> if (x.relogio) "Com relógio" else "Sem relógio" }, "Sinais" to { x -> if (x.sinais == 0) "Nenhum sinal" else if (x.sinais < 40) "Menos de 40" else "40 ou mais" }
+        tr("Jeito", "Mode") to { x: NoiteContada -> x.modo }, tr("Treino", "Training") to { x -> mostra(x.foco) }, tr("Som", "Sound") to { x -> x.saida }, tr("Lugar", "Place") to { x -> mostra(x.lugar).ifEmpty { tr("Sem lugar", "No place") } },
+        tr("Relógio", "Watch") to { x -> if (x.relogio) tr("Com relógio", "With watch") else tr("Sem relógio", "Without watch") }, tr("Sinais", "Cues") to { x -> if (x.sinais == 0) tr("Nenhum sinal", "No cues") else if (x.sinais < 40) tr("Menos de 40", "Fewer than 40") else tr("40 ou mais", "40 or more") }
     ).mapValues { (_, f) -> n.groupBy(f).filterValues { it.size >= 3 }.map { (g, l) -> Linha(g, l.size, l.count { it.lucido }, l.count { it.saiu }) }.sortedByDescending { it.noites } }.filterValues { it.size >= 2 }
 }

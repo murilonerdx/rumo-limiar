@@ -23,11 +23,12 @@ class Vigia : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
 
     override fun onBind(i: Intent?) = null
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
+        Idioma.escolha = getSharedPreferences("limiar", 0).getInt("idioma", 0)
         if (ativo) return START_NOT_STICKY
         val c = "vigia"
-        getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(c, "Noite", NotificationManager.IMPORTANCE_LOW))
+        getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(c, tr("Noite", "Night"), NotificationManager.IMPORTANCE_LOW))
         val abre = PendingIntent.getActivity(this, 0, Intent(this, TelaRelogio::class.java), PendingIntent.FLAG_IMMUTABLE)
-        val aviso = Notification.Builder(this, c).setSmallIcon(R.drawable.icone).setContentTitle("Limiar").setContentText("Acompanhando o sono").setContentIntent(abre).setOngoing(true).build()
+        val aviso = Notification.Builder(this, c).setSmallIcon(R.drawable.icone).setContentTitle("Limiar").setContentText(tr("Acompanhando o sono", "Tracking your sleep")).setContentIntent(abre).setOngoing(true).build()
         if (Build.VERSION.SDK_INT >= 34) startForeground(1, aviso, ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH) else startForeground(1, aviso)
         ativo = true
         trava = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "limiar:noite").apply { acquire(11 * 3600_000L) }

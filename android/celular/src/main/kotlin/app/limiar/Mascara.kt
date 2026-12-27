@@ -12,7 +12,7 @@ import java.util.UUID
 interface Luzes { fun acende(brilho: Int, pulsos: Int): Boolean; fun apaga(); fun fecha() }
 
 /**
- * Conversa com a caixinha da máscara de luz por Bluetooth. Os limites de segurança ficam na placa (mascara/LimiarLuz/luz.h):
+ * Conversa com a caixinha da máscara de luz por Bluetooth. Os limites de segurança ficam na placa (mask/LimiarLight/light.h):
  * o app só pede. Reconecta sozinho se ela sumir e voltar.
  */
 @SuppressLint("MissingPermission")
@@ -30,7 +30,7 @@ class Mascara(private val ctx: Context, private val endereco: String) : Bluetoot
         fun liberada(c: Context) = permissoes.all { c.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
         private fun radio(c: Context) = c.getSystemService(BluetoothManager::class.java)?.adapter
         fun radioLigado(c: Context) = radio(c)?.isEnabled == true
-        fun situacao() = if (!pronta) "Máscara: procurando." else if (bloqueada) "Máscara: apagada pelo botão da caixa. Toque nele de novo para liberar." else "Máscara conectada."
+        fun situacao() = if (!pronta) tr("Máscara: procurando.", "Mask: searching.") else if (bloqueada) tr("Máscara: apagada pelo botão da caixa. Toque nele de novo para liberar.", "Mask: turned off by the box button. Press it again to unlock.") else tr("Máscara conectada.", "Mask connected.")
 
         /** Procura por até 12 s. Devolve o endereço da máscara com sinal mais forte, ou null. */
         fun procura(c: Context, f: (String?) -> Unit) {

@@ -7,12 +7,16 @@ import kotlin.math.pow
 import kotlin.math.sin
 
 /** O que a pessoa pode comparar nela mesma. O lado de cada noite é sorteado. */
-enum class Pergunta(val nome: String, val a: String, val b: String, val explica: String, val cego: Boolean = false) {
-    SOM("O som funciona em mim?", "Com som", "Sem som", "Em metade das noites, o app fica mudo depois do treino e não avisa. Assim, a sua expectativa não influencia.", true),
-    VOZ("Minha voz ou o som pronto?", "Minha voz", "Som pronto", "Troca só o sinal. O resto da noite é igual."),
-    HORA("Sinais mais cedo ou mais tarde?", "Após 4 horas", "Após 6 horas", "Mais cedo toca mais vezes. Mais tarde protege o sono."),
-    JEITO("Madrugada ou noite inteira?", "Madrugada", "Sinais no REM", "A madrugada segue o limite de 2 por semana."),
-    LUZ("A luz funciona em mim?", "Com luz", "Só com som", "A luz aparece sempre no treino. Em metade das noites, a máscara fica apagada durante o sono e o app não avisa.", true)
+enum class Pergunta(private val n: Nome, private val l0: Nome, private val l1: Nome, private val x: Nome, val cego: Boolean = false) {
+    SOM(Nome("O som funciona em mim?", "Does the sound work for me?"), Nome("Com som", "With sound"), Nome("Sem som", "Without sound"), Nome("Em metade das noites, o app fica mudo depois do treino e não avisa. Assim, a sua expectativa não influencia.", "On half of the nights, the app goes silent after training and does not tell you. That way, your expectation has no influence."), true),
+    VOZ(Nome("Minha voz ou o som pronto?", "My voice or the built-in sound?"), Nome("Minha voz", "My voice"), Nome("Som pronto", "Built-in sound"), Nome("Troca só o sinal. O resto da noite é igual.", "Only the cue changes. The rest of the night is the same.")),
+    HORA(Nome("Sinais mais cedo ou mais tarde?", "Earlier or later cues?"), Nome("Após 4 horas", "After 4 hours"), Nome("Após 6 horas", "After 6 hours"), Nome("Mais cedo toca mais vezes. Mais tarde protege o sono.", "Earlier plays more often. Later protects your sleep.")),
+    JEITO(Nome("Madrugada ou noite inteira?", "Wake back to bed or a full night?"), Nome("Madrugada", "Wake back to bed"), Nome("Sinais no REM", "Cues in REM"), Nome("A madrugada segue o limite de 2 por semana.", "Wake back to bed keeps its limit of 2 per week.")),
+    LUZ(Nome("A luz funciona em mim?", "Does the light work for me?"), Nome("Com luz", "With light"), Nome("Só com som", "Sound only"), Nome("A luz aparece sempre no treino. Em metade das noites, a máscara fica apagada durante o sono e o app não avisa.", "The light is always on during training. On half of the nights, the mask stays dark during sleep and the app does not tell you."), true);
+    val nome get() = n.v
+    val a get() = l0.v
+    val b get() = l1.v
+    val explica get() = x.v
 }
 
 object Teste {
@@ -50,7 +54,9 @@ object Teste {
 object Avisos {
     private val COMUNS = ("para como mais muito muita muitos muitas quando onde estava estavam estou esta este esse essa isso isto aquele aquela aquilo depois antes então entao tinha tinham havia sobre entre dentro fora também tambem porque algo alguma alguém alguem coisa coisas tudo todo toda todos todas nada " +
         "minha minhas meus nosso nossa dele dela deles delas eles elas você voce vocês eram seria fosse foram fiquei ficou ficava indo pela pelo pelas pelos mesmo mesma ainda agora aqui assim cada desde fazer fazendo feito foi gente hora lado lembro lembrei parecia parece pessoa pessoas pouco qual quem quase sempre " +
-        "sonho sonhos sonhei sonhando sonhar acordei acordar acordado acordada dormir dormindo noite tive tinha comecei começou comecou outro outra outros outras apareceu aparecia seus suas tentei queria podia estar minutos momento vezes parte lugar umas algum disse falou fala falando olhei olhando cheguei chegou saindo entrei entrou andando").split(' ').toSet()
+        "sonho sonhos sonhei sonhando sonhar acordei acordar acordado acordada dormir dormindo noite tive tinha comecei começou comecou outro outra outros outras apareceu aparecia seus suas tentei queria podia estar minutos momento vezes parte lugar umas algum disse falou fala falando olhei olhando cheguei chegou saindo entrei entrou andando " +
+        "about after again also always another around away back because been before being behind came come could daughter does doing down during each even every felt from going gone have having here into just knew know last later left like little looked looking made make many might more most much near never next only other over people person place really remember right same said saying seemed seen some something somewhere started still such suddenly than that their them then there these they thing things think this those thought through told took toward tried trying under until very walked walking want wanted went were what when where which while with without would your " +
+        "dream dreams dreamed dreaming dreamt lucid woke wake awake sleep sleeping slept night morning time minutes").split(' ').toSet()
     /** Palavras em 2 relatos ou mais, das mais frequentes para as menos. */
     fun achar(textos: List<String>, quantas: Int = 8): List<Pair<String, Int>> {
         val conta = HashMap<String, Int>(); val forma = HashMap<String, HashMap<String, Int>>()

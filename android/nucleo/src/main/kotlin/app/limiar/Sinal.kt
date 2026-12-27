@@ -5,11 +5,12 @@ import kotlin.math.exp
 import kotlin.math.min
 import kotlin.math.sin
 
-enum class Som(val nome: String, val notas: List<Double>, val passo: Double, val queda: Double) {
-    PADRAO("Três notas", listOf(392.0, 523.25, 659.25), .62, 2.1),
-    SINO("Sino grave", listOf(220.0, 329.63), .05, 1.5),
-    GOTAS("Gotas", listOf(587.33, 493.88, 587.33, 440.0), .42, 4.5),
-    VOZ("Minha voz", listOf(), .0, .0)
+enum class Som(private val n: Nome, val notas: List<Double>, val passo: Double, val queda: Double) {
+    PADRAO(Nome("Três notas", "Three notes"), listOf(392.0, 523.25, 659.25), .62, 2.1),
+    SINO(Nome("Sino grave", "Deep bell"), listOf(220.0, 329.63), .05, 1.5),
+    GOTAS(Nome("Gotas", "Drops"), listOf(587.33, 493.88, 587.33, 440.0), .42, 4.5),
+    VOZ(Nome("Minha voz", "My voice"), listOf(), .0, .0);
+    val nome get() = n.v
 }
 
 /** Três notas suaves subindo. O mesmo som no treino e durante o sono. */

@@ -64,4 +64,11 @@ class RelogioTest {
         Shadows.shadowOf(app).grantPermissions(Manifest.permission.BODY_SENSORS); val b = Robolectric.buildActivity(TelaRelogio::class.java).setup(); assertNull(Shadows.shadowOf(app).nextStartedService, "aberto pela pessoa, espera o toque")
         b.newIntent(i); assertEquals(Vigia::class.java.name, Shadows.shadowOf(app).nextStartedService.component!!.className)
     }
+
+    @Test fun `o celular tambem escolhe o idioma do relogio`() {
+        try {
+            val i = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(Recado.COMECAR + "?idioma=2")).addCategory(Intent.CATEGORY_BROWSABLE); assertNotNull(RuntimeEnvironment.getApplication().packageManager.resolveActivity(i, 0))
+            val t = Robolectric.buildActivity(TelaRelogio::class.java, i).setup().get(); assertEquals("Start", todos(t.window.decorView).filterIsInstance<Button>().last().text)
+        } finally { Idioma.escolha = 0 }
+    }
 }

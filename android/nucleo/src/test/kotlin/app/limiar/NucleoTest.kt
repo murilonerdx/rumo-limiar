@@ -176,4 +176,13 @@ class NucleoTest {
         assertNull(Cofre.ler("")); assertNull(Cofre.ler("ZZZZ".repeat(7))); val erros = (0 until 27).count { i -> val s = a.codigo.replace("-", ""); Cofre.ler(s.substring(0, i) + (if (s[i] == '7') '8' else '7') + s.substring(i + 1)) == null }; assertTrue(erros >= 25, "$erros")
         assertEquals(3, setOf(a.acesso, a.nome("acesso"), h).size)
     }
+
+    @Test fun `treino em ingles sem sobra de portugues`() {
+        try {
+            Idioma.escolha = 2; val ruim = Regex("[ãõçáéíóúâêô]|\\b(não|que|para|você|com|uma|sonho)\\b", RegexOption.IGNORE_CASE); assertEquals(16, Lugar.todos.size); assertEquals("O campo", Lugar.todos[0].chave)
+            for (f in Foco.entries) for (l in Lugar.todos) for (m in Roteiro.montar(f, l, true) + Roteiro.madrugada(f, l, 30, true)) m.texto?.let { assertFalse(ruim.containsMatchIn(it), it) }
+            for (x in Modo.entries.flatMap { listOf(it.nome, it.explica) } + Pergunta.entries.flatMap { listOf(it.nome, it.a, it.b, it.explica) } + Som.entries.map { it.nome } + Rigor.entries.map { it.nome } + Fase.entries.map { it.nome }) assertFalse(ruim.containsMatchIn(x), x)
+        } finally { Idioma.escolha = 0 }
+        assertEquals("O campo", Lugar.todos[0].nome)
+    }
 }
