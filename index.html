@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Limiar</title>
+<style>
+:root{
+  --preto:#000; --texto:#dcc7a4; --fraco:#a08a6c; --ambar:#e2a04e; --vermelho:#8e2a1f;
+  --indigo:#34336e; --linha:#2b2117; --campo:#0d0a07;
+  --fonte:Optima,Candara,"Noto Sans","Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--preto);color:var(--texto);font:17px/1.5 var(--fonte);-webkit-text-size-adjust:100%}
+body{min-height:100vh;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;background:#000}
+h1,h2,h3{font-weight:400;line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:2.5rem;color:var(--ambar)}
+h2{font-size:1.45rem;color:var(--ambar);margin:2.4rem 0 .6rem}
+h3{font-size:1.08rem;margin:1.4rem 0 .35rem}
+p{margin:.5rem 0;max-width:62ch}
+small,.fraco{color:var(--fraco);font-size:.9rem}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:1px solid var(--linha);border-radius:10px;min-height:46px;padding:.55rem 1rem;color:var(--texto)}
+button:disabled{opacity:.45;cursor:default}
+button.forte{background:var(--ambar);border-color:var(--ambar);color:#170d02;width:100%;min-height:56px;font-size:1.12rem}
+button.texto{border:0;padding:.4rem 0;color:var(--ambar);text-align:left}
+:focus-visible{outline:2px solid var(--ambar);outline-offset:3px}
+input[type=text],input[type=date],textarea,select{width:100%;background:var(--campo);border:1px solid #4a3926;border-radius:10px;padding:.7rem .8rem;min-height:48px}
+textarea{min-height:9rem;resize:vertical}
+::placeholder{color:#87745b}
+label.rotulo,.rotulo{display:block;margin:1.2rem 0 .4rem}
+input[type=range]{width:100%;min-height:36px;accent-color:var(--ambar)}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--ambar);flex:none;margin:0}
+.opcao{display:flex;gap:.9rem;align-items:flex-start;padding:.85rem 0;border-top:1px solid var(--linha)}
+.opcao span{display:block}
+.opcao small{display:block}
+main{position:relative;max-width:560px;margin:0 auto;padding:calc(1.2rem + env(safe-area-inset-top)) 1.25rem calc(7rem + env(safe-area-inset-bottom))}
+.topo{height:min(76vw,360px);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;pointer-events:none}
+.topo p{margin:.2rem 0 0}
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(0,0,0,.99);border-top:1px solid var(--linha);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;max-width:140px;border:0;border-radius:0;min-height:58px;color:var(--fraco);padding:.4rem}
+nav button[aria-current=page]{color:var(--ambar);box-shadow:inset 0 2px var(--ambar)}
+fieldset{border:0;padding:0;margin:1.2rem 0 0;min-width:0}
+legend{padding:0;margin-bottom:.45rem}
+.seg{display:flex;gap:6px}
+.seg label{flex:1;position:relative;min-width:0}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:48px;border:1px solid var(--linha);border-radius:10px;background:var(--campo);text-align:center;font-size:.95rem;padding:.35rem .2rem;line-height:1.15}
+.seg input:checked+span{border-color:var(--ambar);color:var(--ambar);background:#1d1206}
+.seg input:focus-visible+span{outline:2px solid var(--ambar);outline-offset:2px}
+.seg svg{width:30px;height:30px}
+details{border-top:1px solid var(--linha)}
+details:last-of-type{border-bottom:1px solid var(--linha)}
+summary{padding:.9rem 0;cursor:pointer;min-height:48px}
+.fases{list-style:none;margin:0;padding:0 0 .8rem}
+.fases li{display:flex;align-items:center;gap:.8rem;padding:.3rem 0}
+.fases b{font-weight:400;flex:1}
+.fases small{font-variant-numeric:tabular-nums}
+.fases button{min-height:44px;padding:.3rem .8rem}
+.linha{display:flex;gap:.6rem;flex-wrap:wrap;margin:.8rem 0}
+.aviso{border:1px solid var(--vermelho);border-radius:10px;background:#160604;padding:.8rem 1rem;margin:1.2rem 0;color:#e8b9a6}
+.nota{border-top:1px solid var(--linha);padding:1rem 0}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--linha);border:1px solid var(--linha);border-radius:10px;overflow:hidden;margin:.7rem 0}
+.duas>div{background:#050403;padding:.7rem;min-width:0;overflow-wrap:anywhere}
+.duas .cheia{grid-column:1/-1;white-space:pre-wrap}
+.duas h4{margin:0 0 .4rem;font-weight:400;font-size:.82rem;color:var(--ambar)}
+.duas ul{list-style:none;margin:0;padding:0}
+.duas li{padding:.1rem 0}
+.rolagem{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.95rem}
+th,td{text-align:left;padding:.55rem .5rem .55rem 0;border-bottom:1px solid var(--linha);font-weight:400;vertical-align:top}
+th{color:var(--fraco)}
+.placar{display:flex;gap:1.6rem;margin:1rem 0;flex-wrap:wrap}
+.placar div{font-size:1.9rem;color:var(--ambar);line-height:1.1;font-variant-numeric:tabular-nums}
+.placar small{display:block;margin-top:.2rem}
+.carta{width:120px;height:172px;border:1px solid var(--ambar);border-radius:12px;margin:1.2rem auto;display:flex;align-items:center;justify-content:center;background:#0b0703}
+.carta svg{width:70px;height:70px}
+code{font-size:.78rem;overflow-wrap:anywhere;color:var(--fraco)}
+ol,ul.lista{padding-left:1.2rem}
+li{margin:.25rem 0}
+/* sessão */
+.palco{position:fixed;inset:0;z-index:10;touch-action:manipulation}
+#legenda{position:absolute;left:8%;right:8%;bottom:calc(7.4rem + env(safe-area-inset-bottom));text-align:center;font-size:1.12rem;color:#c99a5e;opacity:0;transition:opacity 1.8s ease;text-wrap:balance;pointer-events:none;overflow-wrap:anywhere}
+#controles{position:absolute;left:0;right:0;bottom:calc(1.6rem + env(safe-area-inset-bottom));display:flex;gap:.8rem;justify-content:center}
+#controles button{min-width:112px;min-height:52px;background:#000;color:#9a774b;border-color:#3a2a18}
+#pausado{position:absolute;left:0;right:0;top:44%;text-align:center;color:#b98d55}
+.escuro{background:#000;color:#7a2219;overflow:auto}
+.escuro button{color:#a5382b;border-color:#3d0f0a;background:#000}
+.centro{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:1.1rem;padding:2rem 1.6rem;max-width:520px;margin:0 auto;text-align:center}
+.centro p{margin:0 auto}
+#madTexto{font-size:1.25rem;color:#a5382b;transition:opacity 1.5s ease;overflow-wrap:anywhere}
+.some{opacity:0;transition:opacity 1.6s ease}
+.some.ver{opacity:1}
+dialog{background:#0a0705;color:var(--texto);border:1px solid #4a3926;border-radius:16px;max-width:min(520px,92vw);max-height:88vh;overflow:auto;padding:1.4rem}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog h2{margin-top:0}
+#recado{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(5rem + env(safe-area-inset-bottom));background:#1d1206;border:1px solid #4a3926;border-radius:10px;padding:.7rem 1rem;z-index:8;width:max-content;max-width:88vw}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01s!important}#legenda,#madTexto,.some{transition-duration:1.8s!important}}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<main id="app">
+  <!-- NOITE -->
+  <section id="aba-noite">
+    <header class="topo"></header>
+    <h1 style="text-align:center">Limiar</h1>
+    <p class="fraco" style="text-align:center;margin:.3rem auto 0">Treino de sonho lúcido e projeção. <span id="numero"></span></p>
+    <div id="bloqueio" class="aviso" hidden></div>
+    <div id="semgl" class="aviso" hidden>Este navegador não abriu o WebGL. A sessão funciona só com som, voz e texto.</div>
+    <div id="semdados" class="aviso" hidden>O navegador não permite guardar dados aqui. O diário some ao fechar a página: exporte antes de sair.</div>
+
+    <label class="rotulo" for="intencao">Intenção da noite</label>
+    <input type="text" id="intencao" maxlength="140" placeholder="Ex.: perceber que estou sonhando" autocomplete="off">
+    <fieldset><legend>Foco</legend><div class="seg" id="foco"></div></fieldset>
+    <fieldset><legend>Símbolo</legend><div class="seg" id="simbolo"></div></fieldset>
+    <label class="rotulo" for="sinal">Sinal de sonho frequente</label>
+    <input type="text" id="sinal" maxlength="60" placeholder="Ex.: casa antiga, voar, água" autocomplete="off">
+
+    <div style="margin:1.6rem 0"><button class="forte" id="comecar">Começar a sessão de 18 minutos</button></div>
+
+    <details><summary>Opções desta noite</summary>
+      <label class="opcao"><input type="checkbox" id="optMad"><span>Modo madrugada<small id="madInfo"></small></span></label>
+      <label class="opcao"><input type="checkbox" id="optSono"><span>Sinal durante o sono<small>Três notas quase inaudíveis, 6 horas após o treino. A página precisa ficar aberta, com o celular na tomada.</small></span></label>
+      <div id="sonoVolBox" hidden><label class="rotulo" for="sonoVol">Volume do sinal no sono</label><input type="range" id="sonoVol" min="0.004" max="0.06" step="0.002"><button id="testeSono">Ouvir o sinal do sono</button><p class="fraco">Ajuste até quase não ouvir, com a cabeça no travesseiro.</p></div>
+      <label class="opcao"><input type="checkbox" id="optBin"><span>Batidas binaurais<small>Efeito incerto. Só funcionam com fones.</small></span></label>
+      <label class="opcao"><input type="checkbox" id="optMov"><span>Pouco movimento<small>Subida bem mais lenta, sem túnel nem elevador.</small></span></label>
+      <label class="opcao"><input type="checkbox" id="optVoz"><span>Voz guiada<small id="vozInfo"></small></span></label>
+      <label class="opcao"><input type="checkbox" id="optLeg"><span>Mostrar a voz em texto</span></label>
+    </details>
+    <details><summary>Som e voz</summary>
+      <label class="rotulo" for="volume">Volume geral</label><input type="range" id="volume" min="0.05" max="1" step="0.01">
+      <div id="vozBox"><label class="rotulo" for="voz">Voz do aparelho</label><select id="voz"></select></div>
+      <div class="linha"><button id="tSinal">Ouvir o sinal</button><button id="tVoz">Ouvir a voz</button><button id="tFundo">Ouvir o fundo</button><button id="tAlarme">Ouvir o alarme</button></div>
+      <p class="fraco">No iPhone, a chave de silencioso pode cortar o som.</p>
+    </details>
+    <details><summary>Ver uma fase de cada vez</summary><ol class="fases" id="fases"></ol></details>
+    <details><summary>Acordei de madrugada agora</summary><p>Exercício de até 5 minutos, em vermelho escuro. Use só depois de umas 5 horas de sono.</p><div class="linha"><button id="madAgora">Abrir o modo madrugada</button></div></details>
+  </section>
+
+  <!-- DIÁRIO -->
+  <section id="aba-diario" hidden>
+    <h1>Diário</h1>
+    <p class="fraco">Escreva antes de levantar. Fragmentos servem.</p>
+    <form id="formDiario">
+      <label class="rotulo" for="dData">Manhã de</label><input type="date" id="dData" required>
+      <p class="fraco" id="dSessao"></p>
+      <label class="rotulo" for="dTexto">Relato</label><textarea id="dTexto" placeholder="O que você lembra, na ordem em que vier"></textarea>
+      <fieldset><legend>Lucidez, de 0 (nenhuma) a 5 (total)</legend><div class="seg" id="dLucidez"></div></fieldset>
+      <fieldset><legend>Sensação de flutuar</legend><div class="seg" id="dFlutuar"></div></fieldset>
+      <fieldset><legend>Visão do próprio corpo</legend><div class="seg" id="dCorpo"></div></fieldset>
+      <p class="fraco" style="margin-top:1.4rem">Separe os itens abaixo com vírgulas.</p>
+      <label class="rotulo" for="dLugares">Lugares</label><input type="text" id="dLugares">
+      <label class="rotulo" for="dSeres">Seres</label><input type="text" id="dSeres">
+      <label class="rotulo" for="dSimbolos">Símbolos</label><input type="text" id="dSimbolos">
+      <label class="rotulo" for="dPalavras">Palavras</label><input type="text" id="dPalavras">
+      <label class="rotulo" for="dEmocoes">Emoções</label><input type="text" id="dEmocoes">
+      <fieldset><legend>Qualidade do sono, de 1 (ruim) a 5 (ótima)</legend><div class="seg" id="dSono"></div></fieldset>
+      <fieldset><legend>Nos últimos dias, houve:</legend>
+        <label class="opcao"><input type="checkbox" name="alerta" value="sono pior"><span>Piora do sono</span></label>
+        <label class="opcao"><input type="checkbox" name="alerta" value="medo frequente"><span>Medo frequente</span></label>
+        <label class="opcao"><input type="checkbox" name="alerta" value="sensação de irrealidade"><span>Sensação de irrealidade</span></label>
+        <label class="opcao"><input type="checkbox" name="alerta" value="confusão entre sonho e vigília"><span>Confusão entre sonho e vigília</span></label>
+      </fieldset>
+      <p class="fraco">Marcar qualquer um deles pausa os treinos por 2 semanas.</p>
+      <div style="margin:1.2rem 0"><button class="forte">Salvar a noite</button></div>
+    </form>
+    <div id="analise"></div>
+    <h2>Noites registradas</h2>
+    <div id="noites"></div>
+    <h2>Seus dados</h2>
+    <p class="fraco">Tudo fica só neste navegador. Exporte de vez em quando.</p>
+    <div class="linha"><button id="exportar">Exportar</button><button id="importar">Importar</button><button id="apagar">Apagar tudo</button></div>
+    <input type="file" id="arquivo" accept="application/json,.json" hidden>
+  </section>
+
+  <!-- TESTE -->
+  <section id="aba-teste" hidden>
+    <h1>Teste de projeção</h1>
+    <p>O app sorteia uma de quatro cartas e a guarda virada. Tente vê-la no sonho, registre a resposta e só então revele.</p>
+    <div id="testeAtual"></div>
+    <h2>Resultados</h2>
+    <div id="testeLista"></div>
+  </section>
+
+  <!-- GUIA -->
+  <section id="aba-guia" hidden>
+    <h1>Guia</h1>
+    <h2>Dentro do sonho</h2>
+    <p>Quando perceber que está sonhando:</p>
+    <ol><li>Esfregue as mãos e sinta o atrito.</li><li>Toque uma superfície: parede, chão, tecido.</li><li>Respire com calma.</li><li>Lembre a intenção da noite.</li></ol>
+    <h3>Para a projeção</h3>
+    <p>Escolha uma: flutuar, rolar para o lado ou atravessar a porta.</p>
+    <h3>Para sair</h3>
+    <p>Pisque forte e decida acordar. Se demorar, solte o corpo: o sonho termina sozinho.</p>
+    <h2>Segurança</h2>
+    <ul class="lista">
+      <li>Não use com epilepsia, psicose, mania ou dissociação sem orientação profissional.</li>
+      <li>Nunca dirija durante a sessão nem logo depois.</li>
+      <li>Nunca faça algo perigoso no mundo real para saber se é sonho. Leia um texto duas vezes ou olhe as mãos.</li>
+      <li>Pause por 2 semanas se o sono piorar, houver medo frequente, sensação de irrealidade ou confusão entre sonho e vigília. Se continuar, procure um profissional de saúde.</li>
+    </ul>
+    <div class="linha"><button id="pausarJa">Pausar os treinos por 2 semanas</button><button id="reverTriagem">Rever as perguntas de saúde</button></div>
+    <h2>O que esperar</h2>
+    <p>Nada aqui garante um sonho lúcido. Alguns estudos sugerem que lembrar a intenção, acordar de madrugada e ouvir sinais durante o sono podem ajudar certas pessoas. Os resultados variam muito.</p>
+    <p>A sensação de sair do corpo é uma experiência relatada. O app treina a imaginação dela e não afirma que algo saia do corpo. O teste das cartas existe para você conferir isso com números.</p>
+    <p>Batidas binaurais têm efeito incerto. Acordar de madrugada custa sono, por isso o limite de 2 noites a cada 7 dias.</p>
+  </section>
+</main>
+
+<nav id="nav" aria-label="Seções">
+  <button data-aba="noite">Noite</button><button data-aba="diario">Diário</button><button data-aba="teste">Teste</button><button data-aba="guia">Guia</button>
+</nav>
+<div id="recado" role="status" hidden></div>
+
+<!-- SESSÃO -->
+<div class="palco" id="sessao" hidden>
+  <p id="legenda" aria-live="off"></p>
+  <p id="pausado" hidden>Em pausa</p>
+  <div id="controles"><button id="pausar">Pausar</button><button id="parar">Parar</button></div>
+</div>
+
+<!-- NOITE ESCURA -->
+<div class="palco escuro" id="noiteEscura" hidden>
+  <div class="centro some" id="painelNoite" inert><p id="noiteTxt"></p><button id="noiteAcordei">Acordei: parar tudo</button><button id="noiteDiario">Registrar um sonho</button></div>
+</div>
+
+<!-- MADRUGADA -->
+<div class="palco escuro" id="madrugada" hidden>
+  <div class="centro"><p id="madTexto"></p><button id="madParar">Parar e voltar a dormir</button></div>
+</div>
+
+<dialog id="triagem" aria-labelledby="triT">
+  <h2 id="triT">Antes de usar</h2>
+  <p>Você tem ou já teve epilepsia, psicose, mania ou dissociação?</p>
+  <div class="seg" id="triSaude" style="flex-direction:column"></div>
+  <label class="opcao" style="margin-top:1rem"><input type="checkbox" id="tri1"><span>Não vou dirigir durante a sessão nem logo depois.</span></label>
+  <label class="opcao"><input type="checkbox" id="tri2"><span>Não vou fazer nada perigoso no mundo real para testar se é sonho.</span></label>
+  <label class="opcao"><input type="checkbox" id="tri3"><span>Vou parar se o sono piorar ou se eu sentir medo, irrealidade ou confusão com frequência.</span></label>
+  <div style="margin-top:1rem"><button class="forte" id="triOk" disabled>Continuar</button></div>
+</dialog>
+
+<dialog id="antes" aria-labelledby="antT">
+  <h2 id="antT">Na cama, luz apagada</h2>
+  <ul class="lista"><li>Baixe o brilho da tela ao mínimo confortável.</li><li>Ative o Não Perturbe.</li><li>Volume baixo, só o bastante para entender a voz.</li><li id="antNoite" hidden>Deixe o celular na tomada, com esta página aberta e a tela ligada. Ela ficará preta.</li></ul>
+  <p>O botão Parar fica sempre na tela.</p>
+  <div style="display:grid;gap:.6rem;margin-top:1rem"><button class="forte" id="antOk">Começar</button><button id="antNao">Voltar</button></div>
+</dialog>
+
+<script>
+'use strict';
+/* ===================== UTILITÁRIOS ===================== */
+const $ = id => document.getElementById(id);
+const clamp = (x,a=0,b=1) => Math.min(b,Math.max(a,x));
+const lerp = (a,b,t) => a+(b-a)*t;
+const suave = (a,b,x) => { const t=clamp((x-a)/(b-a)); return t*t*(3-2*t); };
+const H = 3600e3, MIN = 60e3, DIA = 24*H;
+function el(tag, props={}, ...filhos){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(props)){
+    if(k==='class') e.className=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v);
+    else if(k in e && k!=='list') e[k]=v; else e.setAttribute(k,v);
+  }
+  e.append(...filhos.filter(f=>f!=null)); return e;
+}
+function diaLocal(d=new Date()){ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+/* A noite é identificada pela data da manhã seguinte. */
+function manhaDe(ms){ const d=new Date(ms); if(d.getHours()>=12) d.setDate(d.getDate()+1); return diaLocal(d); }
+const dataBR = s => s.split('-').reverse().join('/');
+const mmss = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+let recadoT;
+function recado(t){ const r=$('recado'); r.textContent=t; r.hidden=false; clearTimeout(recadoT); recadoT=setTimeout(()=>r.hidden=true,4500); }
+
+/* Intenção -> número fixo (FNV-1a de 32 bits) -> cores, simetria e formas */
+function numeroDaIntencao(txt){
+  const s=txt.normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ');
+  let h=0x811c9dc5;
+  for(const b of new TextEncoder().encode(s)){ h^=b; h=Math.imul(h,0x01000193); }
+  h^=h>>>16; h=Math.imul(h,0x7feb352d); h^=h>>>15; h=Math.imul(h,0x846ca68b); h^=h>>>16;
+  return h>>>0;
+}
+function sorteio(seed){ let a=seed>>>0; return ()=>{ a=(a+0x6D2B79F5)|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function visualDe(seed){
+  const r=sorteio(seed), mix=(a,b,t)=>a.map((x,i)=>lerp(x,b[i],t));
+  const AMBAR=[1,.58,.2], VERM=[.62,.09,.05], IND=[.2,.18,.58];
+  return { seed, c1:mix(AMBAR,VERM,r()*.45), c2:mix(VERM,IND,r()*.6), c3:mix(IND,VERM,r()*.25),
+    sim:3+Math.floor(r()*7), forma:[r(),r(),r(),r()], raiz:98+r()*30 };
+}
+
+/* ===================== DADOS ===================== */
+const CHAVE='limiar.v1';
+const PADRAO=()=>({versao:1,cfg:{intencao:'',foco:'ambos',simbolo:'fogo',sinal:'',mad:false,sono:false,sonoVol:.02,bin:false,mov:matchMedia('(prefers-reduced-motion:reduce)').matches,voz:true,leg:true,volume:.5,vozNome:''},
+  triagem:null,pausaAte:0,pausaMotivo:'',sessoes:[],diario:{},madrugadas:[],cartas:[]});
+let db=PADRAO(), guardaOk=true;
+function validar(o){
+  const p=PADRAO();
+  if(!o||typeof o!=='object'||Array.isArray(o)) throw new Error('formato');
+  const r={...p,...o,cfg:{...p.cfg,...(o.cfg||{})}};
+  for(const k of ['sessoes','madrugadas','cartas']) if(!Array.isArray(r[k])) throw new Error(k);
+  if(!r.diario||typeof r.diario!=='object') throw new Error('diario');
+  for(const [k,n] of Object.entries(r.diario)) if(!/^\d{4}-\d\d-\d\d$/.test(k)||!n||typeof n.texto!=='string'||!n.itens) throw new Error('noite');
+  for(const s of r.sessoes) if(!s||typeof s.noite!=='string'||!Array.isArray(s.termos)) throw new Error('sessao');
+  for(const c of r.cartas) if(!c||typeof c.oculta!=='string') throw new Error('carta');
+  return r;
+}
+function carregar(){
+  let s=null;
+  try{ s=localStorage.getItem(CHAVE); localStorage.setItem(CHAVE+'.t','1'); localStorage.removeItem(CHAVE+'.t'); }catch(e){ guardaOk=false; }
+  if(s) try{ db=validar(JSON.parse(s)); }catch(e){ try{ localStorage.setItem(CHAVE+'.danificado',s); }catch(_){} }
+}
+function salvar(){ try{ localStorage.setItem(CHAVE,JSON.stringify(db)); }catch(e){ guardaOk=false; $('semdados').hidden=false; } }
+
+/* ===================== ROTEIRO (18 MIN) ===================== */
+const FASES=[
+  {id:'prep',nome:'Preparação',dur:60},{id:'tattva',nome:'Chave tattva',dur:120},
+  {id:'lucidez',nome:'Treino de lucidez',dur:300},{id:'ssild',nome:'Ciclos dos sentidos',dur:180},
+  {id:'ascensao',nome:'Ascensão',dur:240},{id:'externa',nome:'Perspectiva externa',dur:120},
+  {id:'lotus',nome:'Lótus e sono',dur:60}];
+{ let t=0; for(const f of FASES){ f.t0=t; t+=f.dur; f.t1=t; } }
+const TOTAL=1080;
+const FRASE='Da próxima vez que eu estiver sonhando, vou lembrar que estou sonhando.';
+const PERGUNTAS=['Isto pode ser um sonho. O que está estranho?','Onde está sua atenção agora?','Olhe suas mãos. Você está consciente.'];
+const SIMBOLOS={eter:'Éter',ar:'Ar',fogo:'Fogo',agua:'Água',terra:'Terra'};
+const FORMA_SIMBOLO={eter:'oval ovo',ar:'círculo disco',fogo:'triângulo',agua:'lua crescente',terra:'quadrado'};
+const REFLEXAO={
+  escada:'A escada só sobe, e volta ao começo. Isso seria possível na vigília?',
+  sois:'Conte os sóis. Quantos deveria haver?',
+  agua:'A água sobe e você respira. O que isso diz sobre este lugar?',
+  porta:'Para onde a porta leva? Você já esteve nesta sala?',
+  texto:'Leia, desvie o olhar, leia de novo. O texto é o mesmo?'};
+/* Palavras do que aparece em cada cena, para comparar com o relato. */
+const TERMOS={respiro:'círculo anel respiração',tattva:'símbolo porta',escada:'escada degrau bola luz',sois:'sol sóis céu mar horizonte pôr',agua:'água sala quarto lâmpada onda inundação',
+  porta:'porta sala quarto quadro',texto:'texto letra palavra frase livro',ssild:'escuridão',pontos:'ponto luz estrela subir',elevador:'elevador andar subir',tunel:'túnel anel luz subir',externa:'cama corpo quarto',lotus:'lótus flor vermelho garganta pétala silhueta pessoa'};
+
+/* Tetos sempre decrescentes. Cada cena fica abaixo deles. */
+function tetoBrilho(t){ return t<1050 ? lerp(1,.45,t/1050) : .45*(1-suave(1050,1077,t)); }
+function tetoSom(t){ return t<1060 ? lerp(1,.4,t/1060) : .4*(1-clamp((t-1060)/17)); }
+function respiro(t){ const c=10.5, i=4.5, x=t%c; return x<i ? .5-.5*Math.cos(Math.PI*x/i) : .5+.5*Math.cos(Math.PI*(x-i)/(c-i)); }
+/* Velocidade da subida: começa devagar, estabiliza, desacelera. */
+function velSubida(t){ return lerp(.12,1,suave(0,50,t))*lerp(1,.06,suave(178,238,t)); }
+const PERCURSO=(()=>{ const a=[0]; for(let i=1;i<=960;i++) a.push(a[i-1]+velSubida((i-.5)/4)/4); return a; })();
+function percurso(t){ const x=clamp(t,0,239.99)*4, i=Math.floor(x); return lerp(PERCURSO[i],PERCURSO[i+1],x-i); }
+
+function montarRoteiro(cfg){
+  const r=sorteio(numeroDaIntencao(cfg.intencao)^0x5bd1e995), segs=[], falas=[];
+  const cena=(nome,t0,t1,o={})=>segs.push({cena:nome,t0,t1,ent:2.5,sai:2.5,forca:1,...o});
+  const diz=(t,texto)=>falas.push({t,tipo:'voz',texto});
+  const proj=cfg.foco!=='lucido', luc=cfg.foco!=='projecao';
+  // 1. Preparação
+  cena('respiro',0,60,{forca:.38});
+  diz(3,'Deixe o corpo pesar na cama.');
+  diz(12,'Se quiser, acompanhe o círculo. Ele cresce quando o ar entra e recolhe quando o ar sai. Não prenda a respiração.');
+  if(cfg.intencao.trim()) diz(38,'Sua intenção para esta noite: '+cfg.intencao.trim());
+  else diz(38,'Escolha, em silêncio, uma intenção para esta noite.');
+  // 2. Tattva: 40 s parado, 20 s escuro, duas vezes
+  cena('tattva',60,100,{sai:1.4,porta:false}); cena('vazio',100,120);
+  cena('tattva',120,160,{sai:1.4,porta:true}); cena('vazio',160,180);
+  diz(63,'Olhe para o símbolo, sem forçar. Pode piscar.');
+  diz(101,'Feche os olhos. Observe a imagem que ficou.');
+  diz(121.5,'Abra os olhos. O mesmo símbolo.');
+  diz(133,'Agora ele vira uma porta.');
+  diz(145,proj?'Imagine que você chega até ela e atravessa.':'Imagine que ela se abre para um sonho.');
+  diz(161,'Feche os olhos. Observe a porta na escuridão.');
+  // 3. Lucidez
+  const ordem=['escada','sois','agua','porta','texto'];
+  ordem.forEach((n,i)=>cena(n,180+i*60,240+i*60));
+  diz(182,'Ao ouvir as três notas, pare. Não repita a pergunta. Procure a resposta.');
+  let t=205, k=Math.floor(r()*3), n=0;
+  while(t<=455){
+    falas.push({t,tipo:'sinal'}); diz(t+1.1,PERGUNTAS[(k+n)%3]);
+    const c=ordem[Math.min(4,Math.floor((t+13-180)/60))];
+    if(t+13<470) diz(t+13,REFLEXAO[c]);
+    if((n===1||n===3)&&cfg.sinal.trim()&&t+29<470) diz(t+29,'Seu sinal de sonho: '+cfg.sinal.trim()+'. Quando ele aparecer, pergunte se está sonhando.');
+    t+=45+r()*15; n++;
+  }
+  // 4. SSILD
+  const s=[['Feche os olhos. Atenção na escuridão atrás deles.','Agora os sons. Os de perto, os de longe.','Agora o corpo. Peso, calor, contato com a cama.'],['De novo, a escuridão.','Os sons.','O corpo.'],['Escuridão.','Sons.','Corpo. Se a mente vagar, tudo bem.']];
+  for(let c=0;c<3;c++) for(let j=0;j<3;j++){ cena('ssild',480+c*60+j*20,500+c*60+j*20,{ent:3,sai:3,forca:.3,etapa:j}); diz(481+c*60+j*20,s[c][j]); }
+  // 5. Ascensão
+  if(cfg.mov){ cena('pontos',660,900,{ent:4,sai:6}); diz(664,'Os pontos descem bem devagar. Você sobe.'); diz(740,'Sinta o corpo pesado e a atenção leve.'); diz(860,'Mais devagar. Quase parando.'); }
+  else{
+    cena('pontos',660,730,{ent:4}); cena('elevador',730,790); cena('tunel',790,850); cena('pontos',850,900,{sai:5});
+    diz(664,'Os pontos descem. Você sobe. Se sentir enjoo, feche os olhos.'); diz(733,'Um elevador, em silêncio.'); diz(793,'Um túnel suave.'); diz(856,'Mais devagar. Quase parando.');
+  }
+  // 6. Perspectiva externa
+  cena('externa',900,1020,{ent:5,sai:5,forca:.16});
+  diz(902,'Feche os olhos. Sinta a cama. O apoio das costas, o peso das pernas.');
+  diz(922,luc&&!proj?'Imagine, como num sonho, que você flutua um palmo acima da cama.':'Imagine flutuar um palmo acima da cama.');
+  diz(942,'Veja o quarto a partir do teto.');
+  diz(962,'Veja seu corpo descansando, em segurança.');
+  diz(982,'Vá até a porta. Pare diante dela.');
+  diz(1002,'Para voltar, basta mover um dedo.');
+  // 7. Lótus
+  cena('lotus',1020,1078,{ent:4,sai:1,forca:.95});
+  diz(1022,'Um lótus vermelho, de luz suave, na altura da garganta.');
+  diz(1030,FRASE); diz(1041,FRASE); diz(1052,FRASE);
+  falas.sort((a,b)=>a.t-b.t);
+  return {segs,falas};
+}
+
+/* ===================== CENAS EM WEBGL ===================== */
+const GLSL_BASE=`precision highp float;
+uniform vec2 uRes,uOff,uPos; uniform float uT,uP,uA,uB,uBrilho,uViagem,uSim,uMix; uniform vec3 uC1,uC2,uC3; uniform vec4 uForma; uniform sampler2D uTex0,uTex1;
+float h1(float n){return fract(sin(n*127.1)*43758.5453);}
+float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ruido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return ruido(p)*.55+ruido(p*2.1+7.3)*.3+ruido(p*4.3+3.1)*.15;}
+float caixa(vec2 p,vec2 b){vec2 d=abs(p)-b;return length(max(d,0.))+min(max(d.x,d.y),0.);}
+float traco(float d,float w){return exp(-d*d/(w*w));}
+float mandala(vec2 p){
+  float r=length(p),a=atan(p.y,p.x),s=0.;
+  for(int i=0;i<5;i++){float k=float(i);
+    float amp=.07+.2*fract(uForma.x*7.+k*uForma.y*3.7);
+    float dupla=step(.55,fract(uForma.z*5.+k*.37));
+    float c=cos(uSim*a*(1.+dupla)+3.14159*mod(k,2.));
+    c=mix(c,1.-2.*abs(c),uForma.w*.7);
+    float alvo=(.2+.17*k)*(1.+amp*c);
+    s+=traco(r-alvo,.011+.003*k)*(1.-.12*k)+.16*exp(-abs(r-alvo)*14.);
+  }
+  return s;
+}
+`;
+const GLSL_FIM=`
+void main(){
+  vec2 p=(gl_FragCoord.xy*2.-uRes)/min(uRes.x,uRes.y)-uOff;
+  vec3 c=max(cena(p),0.)*uBrilho; c=1.-exp(-c);
+  float l=max(c.r,max(c.g,c.b));
+  c+=(h2(gl_FragCoord.xy)-.5)/255.*smoothstep(0.,.006,l);
+  gl_FragColor=vec4(max(c,0.),1.);
+}`;
+const GLSL_SALA=`
+vec3 sala(vec2 q){
+  vec2 fundo=vec2(.5,.9), cen=vec2(0.,.1); vec2 d=q-cen;
+  float mx=(abs(d.x)-.5)/.5, my=d.y>0.?(d.y-.9)/1.:(-d.y-.9)/1.2; float m=max(mx,my);
+  float luz=.5+.5*exp(-length((q-vec2(0.,1.15))*vec2(1.2,.7))*1.1);
+  vec3 parede=mix(uC2,uC1,.35)*.34*luz;
+  if(m<0.){
+    float rod=smoothstep(.012,.0,abs(q.y+.74));
+    parede*=1.+.5*rod; 
+    vec2 g=(q-vec2(.0,.68))/.2; float ma=mandala(g*.95);
+    float quad=step(max(abs(g.x),abs(g.y)),1.05);
+    parede=mix(parede,uC1*.10+uC1*ma*.42,quad);
+    parede+=uC1*.35*traco(max(abs(g.x),abs(g.y))-1.12,.05);
+    return parede;
+  }
+  float z=1./(.45+.55*clamp(m,0.,1.));
+  vec3 c;
+  if(mx>my){ c=uC2*.24*luz*(1.-.55*m); }
+  else if(d.y>0.){ c=uC3*.20*luz*(1.-.5*m); }
+  else { float tab=d.x*z*4.; c=uC1*.26*(1.-.5*m)*(.82+.18*smoothstep(.03,.09,abs(fract(tab)-.5))); }
+  c+=uC1*.10*traco(m,.03)+uC1*.08*traco(mx-my,.02);
+  return c;
+}`;
+const CENAS={
+mandala:`vec3 cena(vec2 p){ float m=mandala(p*1.05); float r=length(p); vec3 c=mix(uC1,uC2,smoothstep(.2,1.,r)); return c*m*(.75+.12*sin(uT*.5))+uC3*.22*exp(-r*r*2.5); }`,
+respiro:`vec3 cena(vec2 p){ float r=length(p),a=atan(p.y,p.x); float R=mix(.24,.72,uA);
+  float d=r-R*(1.+.018*cos(uSim*a)); return uC1*(traco(d,.02)*1.1+.35*exp(-abs(d)*11.))+uC2*.32*smoothstep(.02,-.4,d); }`,
+tattva:`
+float forma(vec2 p){
+  if(uB<.5) return (length(p/vec2(.44,.62))-1.)*.48;
+  if(uB<1.5) return length(p)-.54;
+  if(uB<2.5){ const float k=1.7320508; p.y+=.08; p.x=abs(p.x)-.62; p.y=p.y+.62/k; if(p.x+k*p.y>0.) p=vec2(p.x-k*p.y,-k*p.x-p.y)/2.; p.x-=clamp(p.x,-1.24,0.); return -length(p)*sign(p.y); }
+  if(uB<3.5) return max(length(p)-.6,-(length(p-vec2(0.,.3))-.52));
+  return caixa(p,vec2(.48));
+}
+vec3 tinta(){ if(uB<.5) return vec3(.20,.15,.62); if(uB<1.5) return vec3(.16,.26,.78); if(uB<2.5) return vec3(1.,.12,.05); if(uB<3.5) return vec3(.72,.72,.86); return vec3(1.,.66,.12); }
+vec3 cena(vec2 p){
+  float d=forma(p), dentro=smoothstep(.006,-.006,d); vec3 t=tinta();
+  vec3 borda=uB<.5?vec3(1.,.6,.2):t;
+  float ab=uA*.8; float folha=smoothstep(ab-.004,ab+.004,abs(p.x));
+  vec3 c=t*1.15*dentro*mix(1.,folha,step(.001,uA));
+  if(uA>.001){
+    vec3 int_=vec3(0.); float vis=1.;
+    for(int i=1;i<7;i++){ float s=pow(.72,float(i)); vec2 ct=vec2(0.,-.02*float(i)); float e=forma((p-ct)/s)*s; int_+=mix(uC1,uC2,float(i)/8.)*traco(e,.012)*(1.-.1*float(i))*.8; }
+    int_+=vec3(1.,.6,.25)*.9*exp(-length(p*vec2(1.3,1.))*4.5);
+    c+=int_*dentro*(1.-folha)*smoothstep(0.,.5,uA);
+    c+=borda*.6*traco(d,.012)*uA;
+    float chao=smoothstep(-.5,-.75,p.y)*exp(-abs(p.x)*2.6)*exp((p.y+.6)*2.2); c+=vec3(1.,.55,.2)*.22*chao*uA;
+  }
+  c+=borda*.10*exp(-max(d,0.)*9.)*(1.-dentro)+(uB<.5?borda*.9*traco(d,.012):vec3(0.));
+  return c; }`,
+escada:`vec3 cena(vec2 p){
+  vec2 uv=p/1.96+.5; vec4 x=vec4(0.); if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.) x=texture2D(uTex0,uv);
+  float d=length(p-uPos), l=.16+1.1*exp(-d*d*5.);
+  float marca=min(x.r,x.g);
+  vec3 c=(uC1*.62*(x.r-marca)+uC2*.55*(x.g-marca)+uC3*.55*x.b)*l;
+  c+=uC1*marca*1.2*(.35+l);
+  c+=vec3(1.,.72,.4)*(1.1*exp(-d*d*900.)+.22*exp(-d*9.));
+  return c+uC3*.10*exp(-dot(p,p)*.9); }`,
+sois:`vec3 cena(vec2 p){
+  float hz=-.45; vec2 a=vec2(-.42,.42+.14*uP), b=vec2(.44,.02+.42*uP);
+  float da=length(p-a), db=length(p-b);
+  vec3 A=vec3(1.,.58,.2), V=vec3(.85,.16,.07);
+  if(p.y>hz){
+    vec3 c=mix(uC2*.42,uC3*.16,smoothstep(hz,1.6,p.y));
+    c+=A*(.95*smoothstep(.215,.2,da)+.34*exp(-da*2.6)); c+=V*(1.05*smoothstep(.145,.13,db)+.34*exp(-db*3.));
+    float serra=hz+.05+.13*fbm(vec2(p.x*1.6+uForma.x*20.,1.))+.02*ruido(vec2(p.x*9.,2.));
+    c=mix(c,uC3*.05,smoothstep(.01,-.01,p.y-serra)); return c;
+  }
+  float z=hz-p.y; float o=ruido(vec2(p.x*2./(z+.12),6./(z+.09)+uT*.22));
+  float la=(.05+.32*z)*(.6+.8*o), lb=(.04+.26*z)*(.6+.8*o);
+  vec3 c=uC3*.09+A*.55*exp(-pow((p.x-a.x)/la,2.))*exp(-z*1.1)*(.4+.6*o)+V*.6*exp(-pow((p.x-b.x)/lb,2.))*exp(-z*1.1)*(.4+.6*o);
+  return c; }`,
+agua:GLSL_SALA+`
+vec3 lamp(vec2 q){ float d=length(q-vec2(0.,1.28)); return vec3(1.,.62,.25)*(1.*smoothstep(.085,.07,d)+.30*exp(-d*2.4)+.15*traco(q.x,.006)*step(1.3,q.y)); }
+vec3 cena(vec2 p){
+  float nivel=mix(-1.9,1.02,uP)+.022*sin(p.x*3.+uT*.7)+.014*sin(p.x*5.3-uT*.5);
+  if(p.y>nivel){ vec2 q=p; return sala(q)*1.25+lamp(q); }
+  float z=nivel-p.y; vec2 q=p+.03*vec2(sin(p.y*7.+uT*.6),sin(p.x*6.+uT*.5))*smoothstep(0.,.3,z);
+  vec3 c=sala(q)*vec3(.35,.4,.9)*exp(-z*.35)*1.3+uC3*.16;
+  float ca=ruido(q*4.+vec2(uT*.12,uT*.08)); float cb=ruido(q*4.3-vec2(uT*.1,-uT*.07)+9.);
+  c+=vec3(.22,.24,.62)*.35*pow(1.-abs(ca-cb),7.)*exp(-z*.9);
+  c+=vec3(1.,.6,.25)*.35*exp(-abs(p.x+.05*sin(z*16.+uT*.8))*5.)*exp(-z*2.2);
+  c+=vec3(.9,.62,.4)*.42*traco(z,.012);
+  return c; }`,
+porta:GLSL_SALA+`
+vec3 cena(vec2 p){
+  const float s=.28; vec2 f=vec2(0.,-.3333); vec2 q=f+(p-f)*pow(s,uA);
+  if(abs(q.x)>1.||abs(q.y)>2.) q=f+(q-f)*s;
+  if(abs(q.x)>1.||abs(q.y)>2.) q=f+(q-f)*s;
+  vec2 cp=vec2(0.,-.24), hp=vec2(.28,.56);
+  for(int i=0;i<4;i++){ if(caixa(q-cp,hp)<0.) q=f+(q-f)/s; }
+  vec3 c=sala(q)*1.35; float e=caixa(q-cp,hp);
+  c=mix(c,uC1*.72,smoothstep(.045,.035,e)*step(0.,e));
+  float bo=min(1.-abs(q.x),2.-abs(q.y)); c=mix(c,uC1*.72*.55,smoothstep(.03,0.,bo));
+  c+=uC1*.16*exp(-max(e,0.)*6.);
+  if(caixa(q-cp,hp)<0.) c=uC1*.3;
+  return c; }`,
+texto:`vec3 cena(vec2 p){
+  vec2 uv=p/1.9+.5; float a=0.,b=0.; if(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.){ a=texture2D(uTex0,uv).r; b=texture2D(uTex1,uv).r; }
+  float n=fbm(p*5.+uForma.xy*9.); float k=smoothstep(n-.18,n+.18,uMix*1.36-.18);
+  float t=mix(a,b,k);
+  float pag=smoothstep(.02,-.02,caixa(p,vec2(.93,.74)));
+  return uC1*t*.95+uC2*pag*(.11+.05*fbm(p*3.))+uC1*.22*traco(caixa(p,vec2(.93,.74)),.008); }`,
+ssild:`vec3 cena(vec2 p){
+  float r=length(p); vec3 c;
+  if(uB<.5) c=mix(uC3,uC2,fbm(p*1.6+uT*.03))*pow(fbm(p*2.2-uT*.025),2.)*1.1*exp(-r*r*.8);
+  else if(uB<1.5) c=uC1*.32*(.5+.5*cos(r*9.-uT*.8))*exp(-r*1.6);
+  else c=uC2*.6*exp(-pow((p.y+.35+.05*sin(p.x*2.))*1.9,2.))*exp(-p.x*p.x*.8);
+  return c; }`,
+pontos:`vec3 cena(vec2 p){
+  vec3 c=uC3*.07*smoothstep(-1.,2.2,p.y);
+  for(int i=0;i<6;i++){ float k=float(i), e=2.1+k*1.15; vec2 q=vec2(p.x*e+k*3.7,p.y*e+uViagem*(2.3-k*.18)); vec2 id=floor(q), g=fract(q)-.5;
+    float s=h2(id+k*17.); if(s>.32){ vec2 o=(vec2(h2(id+3.1+k),h2(id+8.7+k))-.5)*.62; vec2 d=g-o; d.y*=.72;
+      float tam=mix(.035,.085,h2(id+21.+k)); float L=length(d); float b=smoothstep(tam,tam*.25,L)+.22*exp(-L*13.)*smoothstep(.5,.3,max(abs(g.x),abs(g.y)));
+      vec3 cor=mix(uC1,s>.8?uC3*1.6:uC2*1.3,step(.62,s)); c+=cor*b*(1.-k*.12)*.8; } }
+  return c; }`,
+elevador:`vec3 cena(vec2 p){
+  float y=p.y+uViagem*1.05, f=fract(y/2.1)-.5, d=abs(f)*2.1; float x=abs(p.x);
+  float luz=exp(-d*2.4); vec3 c=vec3(0.);
+  float vao=smoothstep(.70,.68,x);
+  c+=vao*(uC2*.09+uC2*.50*luz+uC1*.62*traco(d,.022));
+  c+=vao*uC1*.18*traco(p.x,.008)*(.3+luz);
+  float lat=smoothstep(.72,.74,x)*exp(-(x-.72)*3.); c+=uC3*lat*(.22+.4*luz);
+  c+=uC1*.55*traco(x-.71,.008)*(.35+.8*luz);
+  c*=1.-.35*smoothstep(1.,2.2,abs(p.y)); return c; }`,
+tunel:`vec3 cena(vec2 p){
+  float a=atan(p.y,p.x), r=length(p*vec2(1.,.8))*(1.+.05*cos(uSim*a)); float z=1./(r+.12);
+  float o=.5+.5*cos(6.28318*(z*.62+uViagem*.5)); o=o*o;
+  vec3 c=mix(uC2,uC3,smoothstep(.2,1.3,r))*(.16+.95*o)*smoothstep(.05,.6,r)*exp(-r*.35);
+  return c+uC1*.55*exp(-r*5.)+uC1*.10*o*smoothstep(.1,.5,r)*exp(-r*1.4); }`,
+externa:`vec3 cena(vec2 p){
+  vec2 q=p/mix(1.05,.62,uP); float cama=caixa(q,vec2(.5,.92))-.06;
+  float cab=length((q-vec2(0.,.56))/vec2(1.,1.15))-.13; float tr=caixa(q-vec2(0.,.1),vec2(.12,.24))-.08; float pe=caixa(q-vec2(0.,-.42),vec2(.08,.34))-.05;
+  float corpo=min(cab,min(tr,pe));
+  vec3 c=uC3*.5*smoothstep(.02,-.02,cama)+uC1*.5*traco(cama,.015); c+=uC1*(.9*smoothstep(.02,-.05,corpo)+.4*exp(-max(corpo,0.)*7.));
+  float por=caixa(p-vec2(.0,1.55),vec2(.2,.32)); c+=uC1*.7*smoothstep(.6,1.,uP)*(traco(por,.02)+.3*smoothstep(.02,-.1,por));
+  return c; }`,
+lotus:`
+float petala(vec2 p,float an,float L,float W){ float c=cos(an),s=sin(an); p=vec2(c*p.x-s*p.y,s*p.x+c*p.y); float y=p.y/L; if(y<0.||y>1.) return -1.; float w=W*pow(sin(3.14159*pow(y,.8)),.85); return 1.-abs(p.x)/max(w,.001); }
+vec3 cena(vec2 p){
+  float cab=(length((p-vec2(0.,1.02))/vec2(.36,.47))-1.)*.36; float pesc=caixa(p-vec2(0.,.4),vec2(.15,.3)); float omb=caixa(p-vec2(0.,-1.95),vec2(.46,1.42))-.42-.10*(1.-p.x*p.x);
+  float k=.16; float h=clamp(.5+.5*(pesc-cab)/k,0.,1.); float d=mix(pesc,cab,h)-k*h*(1.-h); h=clamp(.5+.5*(omb-d)/.26,0.,1.); d=mix(omb,d,h)-.26*h*(1.-h);
+  vec3 c=uC3*(.12*smoothstep(.01,-.3,d)+.30*traco(d,.014)+.08*exp(-abs(d)*9.));
+  vec2 q=p-vec2(0.,.2); float n=floor(3.+mod(uSim,3.)); 
+  c+=vec3(.75,.07,.04)*.42*exp(-length(q-vec2(0.,.16))*3.6);
+  for(int i=4;i>=0;i--){ float fi=float(i); if(fi>n) continue; float an=fi/n*1.35; float L=mix(.40,.36,fi/n)*uA, W=mix(.085,.075,fi/n);
+    for(int j=0;j<2;j++){ float sg=j==0?1.:-1.; float v=petala(q,an*sg,L,W); if(v>0.){ float y=clamp(length(q)/L,0.,1.); vec3 cor=mix(vec3(.34,.02,.02),vec3(1.,.20,.12),y*y)*(.45+.55*smoothstep(0.,.8,v)); cor+=vec3(1.,.4,.2)*.22*smoothstep(.16,0.,v)*y; c=mix(c,cor,smoothstep(0.,.10,v)); } } }
+  return c; }`
+};
+const Tela={
+  gl:null,prog:{},tex:{},escala:1,lento:0,ultima:0,ok:false,
+  iniciar(){
+    const cv=$('gl');
+    const abrir=()=>{ this.gl=cv.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power',preserveDrawingBuffer:!!window.__LIMIAR_TESTE}); if(!this.gl) return;
+      const g=this.gl; this.prog={}; this.tex={}; const b=g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER,b); g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0,2,g.FLOAT,false,0,0); this.ok=true; };
+    abrir();
+    cv.addEventListener('webglcontextlost',e=>{ e.preventDefault(); this.ok=false; });
+    cv.addEventListener('webglcontextrestored',abrir);
+    if(!this.ok) $('semgl').hidden=false;
+  },
+  programa(n){
+    if(this.prog[n]) return this.prog[n];
+    const g=this.gl, sh=(t,s)=>{ const o=g.createShader(t); g.shaderSource(o,s); g.compileShader(o); if(!g.getShaderParameter(o,g.COMPILE_STATUS)&&!g.isContextLost()) throw new Error('Cena '+n+': '+g.getShaderInfoLog(o)); return o; };
+    const p=g.createProgram(); g.attachShader(p,sh(g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}')); g.attachShader(p,sh(g.FRAGMENT_SHADER,GLSL_BASE+CENAS[n]+GLSL_FIM));
+    g.bindAttribLocation(p,0,'a'); g.linkProgram(p); if(!g.getProgramParameter(p,g.LINK_STATUS)&&!g.isContextLost()) throw new Error('Cena '+n+': '+g.getProgramInfoLog(p));
+    const u={}; for(const k of ['uRes','uOff','uPos','uT','uP','uA','uB','uBrilho','uViagem','uSim','uMix','uC1','uC2','uC3','uForma','uTex0','uTex1']) u[k]=g.getUniformLocation(p,k);
+    return this.prog[n]={p,u};
+  },
+  aquecer(){ if(this.ok) for(const n of Object.keys(CENAS)) this.programa(n); },
+  textura(chave,canvas){
+    const g=this.gl; let t=this.tex[chave]; if(t) return t; t=this.tex[chave]=g.createTexture(); g.bindTexture(g.TEXTURE_2D,t); g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true); g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,canvas());
+    g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR); g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR); return t;
+  },
+  desenhar(n,v,o){
+    if(!this.ok) return; const g=this.gl, cv=g.canvas; const d=Math.min(devicePixelRatio||1,1.5)*this.escala; const w=Math.max(1,Math.round(cv.clientWidth*d)), h=Math.max(1,Math.round(cv.clientHeight*d));
+    if(cv.width!==w||cv.height!==h){ cv.width=w; cv.height=h; } g.viewport(0,0,w,h);
+    if(n==='vazio'||!(o.brilho>0)){ g.clearColor(0,0,0,1); g.clear(g.COLOR_BUFFER_BIT); return; }
+    const {p,u}=this.programa(n); g.useProgram(p);
+    [o.tex0,o.tex1].forEach((t,i)=>{ if(t){ g.activeTexture(g.TEXTURE0+i); g.bindTexture(g.TEXTURE_2D,t); g.uniform1i(u['uTex'+i],i); } });
+    g.activeTexture(g.TEXTURE0);
+    g.uniform2f(u.uRes,w,h); g.uniform2f(u.uOff,...(o.off||[0,0])); g.uniform2f(u.uPos,...(o.pos||[0,0]));
+    g.uniform1f(u.uT,o.t||0); g.uniform1f(u.uP,o.p||0); g.uniform1f(u.uA,o.a||0); g.uniform1f(u.uB,o.b||0); g.uniform1f(u.uBrilho,o.brilho); g.uniform1f(u.uViagem,o.viagem||0); g.uniform1f(u.uMix,o.mix||0);
+    g.uniform1f(u.uSim,v.sim); g.uniform3f(u.uC1,...v.c1); g.uniform3f(u.uC2,...v.c2); g.uniform3f(u.uC3,...v.c3); g.uniform4f(u.uForma,...v.forma);
+    g.drawArrays(g.TRIANGLES,0,3);
+  },
+  /* Reduz a resolução se o aparelho não acompanhar. */
+  medir(ms){ if(ms>34&&ms<400) this.lento++; else this.lento=Math.max(0,this.lento-1); if(this.lento>45&&this.escala>.45){ this.escala*=.8; this.lento=0; } }
+};
+
+/* Escada impossível (Penrose): sempre sobe e volta ao mesmo degrau. */
+const Escada=(()=>{
+  const N=[6,6,3,3], a=1, tot=18, h=3*a/tot, dirs=[[1,.5],[-1,.5],[-1,-.5],[1,-.5]], pts=[]; let x=0,y=0;
+  for(let s=0;s<4;s++) for(let i=0;i<N[s];i++){ pts.push([x,y]); x+=dirs[s][0]*a; y+=dirs[s][1]*a-h; }
+  const xs=pts.map(p=>p[0]), ys=pts.map(p=>p[1]), alt=1.5, x0=Math.min(...xs)-1, x1=Math.max(...xs)+1, y0=Math.min(...ys)-.6, y1=Math.max(...ys)+.6+alt;
+  const T=1024, e=T*.96/Math.max(x1-x0,y1-y0), ox=(T-(x1-x0)*e)/2-x0*e, oy=(T-(y1-y0)*e)/2-y0*e;
+  const tela=p=>[p[0]*e+ox,p[1]*e+oy];
+  const ordem=pts.map((_,k)=>k).sort((i,j)=>(i<=12?i/12:(tot-i)/6)-(j<=12?j/12:(tot-j)/6));
+  return { fecho:[x,y],
+    canvas(){ const c=document.createElement('canvas'); c.width=c.height=T; const g=c.getContext('2d'); g.fillStyle='#000'; g.fillRect(0,0,T,T); g.lineJoin='round';
+      const pol=(cor,q)=>{ g.beginPath(); q.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p)); g.closePath(); g.fillStyle=cor; g.fill(); g.strokeStyle='#000'; g.lineWidth=2.5; g.stroke(); };
+      for(const k of ordem){ const [cx,cy]=tela(pts[k]), w=e, v=e*.5, H=alt*e;
+        pol('#0f0',[[cx-w,cy],[cx,cy+v],[cx,cy+v+H],[cx-w,cy+H]]); pol('#00f',[[cx+w,cy],[cx,cy+v],[cx,cy+v+H],[cx+w,cy+H]]); pol('#f00',[[cx,cy-v],[cx+w,cy],[cx,cy+v],[cx-w,cy]]);
+        if(k===0){ g.fillStyle='#ff0'; g.beginPath(); g.ellipse(cx,cy,w*.34,v*.34,0,0,7); g.fill(); } }
+      return c; },
+    luz(f){ const s=((f%1)+1)%1*tot, i=Math.floor(s), t=s-i; const A=tela(pts[i]), B=tela(pts[(i+1)%tot]); const u=lerp(A[0],B[0],t)/T, v=lerp(A[1],B[1],t)/T-.022-.012*Math.sin(Math.PI*t); return [(u-.5)*1.96,(.5-v)*1.96]; } };
+})();
+function quadroTexto(linhas){ return ()=>{ const c=document.createElement('canvas'); c.width=c.height=1024; const g=c.getContext('2d'); g.fillStyle='#000'; g.fillRect(0,0,1024,1024); g.fillStyle='#fff'; g.textAlign='center'; g.textBaseline='middle';
+  const partes=linhas.split('\n'), alt=112; partes.forEach((l,i)=>{ let s=86; do{ g.font=s+'px Optima,Candara,Georgia,serif'; s-=4; }while(g.measureText(l).width>880&&s>24); g.fillText(l,512,512+(i-(partes.length-1)/2)*alt); }); return c; }; }
+function textosDe(cfg){ const s=cfg.sinal.trim(); return ['Esta frase\nnunca muda','Esta fase\nsempre muda','A porta fica\nà esquerda','A porta ficava\nà direita',s?'Você já viu isto:\n'+s:'Você já leu\nesta página','Esta frase\nera outra','Leia de novo']; }
+
+/* Parâmetros de cada cena no instante t */
+function quadro(rot,cfg,t){
+  const s=rot.segs.find(s=>t>=s.t0&&t<s.t1); if(!s||s.cena==='vazio') return {cena:'vazio',brilho:0};
+  const l=t-s.t0, d=s.t1-s.t0, len=cfg.mov?.35:1;
+  const env=suave(0,s.ent,l)*(1-suave(d-s.sai,d,l));
+  const o={cena:s.cena,t:l*len,p:l/d,brilho:tetoBrilho(t)*s.forca*env,seg:s};
+  switch(s.cena){
+    case 'respiro': o.a=respiro(l); break;
+    case 'tattva': o.b=Object.keys(SIMBOLOS).indexOf(cfg.simbolo); o.a=s.porta?suave(12,34,l)*.999:0; o.t=0; break;
+    case 'escada': o.pos=Escada.luz(l*len/18); break;
+    case 'porta': o.a=(l*len/22)%1; break;
+    case 'texto': { const n=textosDe(cfg).length, i=Math.floor(l/8); o.i0=Math.min(i,n-1); o.i1=Math.min(i+1,n-1); o.mix=suave(3.8,7.6,l%8); break; }
+    case 'ssild': o.b=s.etapa; break;
+    case 'pontos': case 'elevador': case 'tunel': o.viagem=percurso(t-660)*.52*(cfg.mov?.25:1); break;
+    case 'lotus': o.a=lerp(.72,1,suave(0,16,l)); break;
+  }
+  return o;
+}
+
+/* ===================== SOM ===================== */
+/* SINAL: 400, 600 e 800 Hz, 650 ms no total */
+function tocarSinal(ctx,dest,t0,vol){
+  [400,600,800].forEach((f,i)=>{ const o=ctx.createOscillator(), g=ctx.createGain(), a=t0+i*.2; o.frequency.value=f; o.connect(g).connect(dest);
+    g.gain.setValueAtTime(0,a); g.gain.linearRampToValueAtTime(vol,a+.03); g.gain.setTargetAtTime(0,a+.07,.045); g.gain.setValueAtTime(vol*Math.exp(-.135/.045),a+.205); g.gain.linearRampToValueAtTime(0,a+.25); o.start(a); o.stop(a+.25); });
+}
+function tocarAlarme(ctx,dest,t0,vol){
+  [392,523.25,392].forEach((f,i)=>{ const o=ctx.createOscillator(), g=ctx.createGain(), a=t0+i*.9; o.frequency.value=f; o.connect(g).connect(dest); g.gain.setValueAtTime(0,a); g.gain.linearRampToValueAtTime(vol,a+.25); g.gain.linearRampToValueAtTime(0,a+1.9); o.start(a); o.stop(a+1.95); });
+}
+class Mesa{
+  constructor(ctx,vis){
+    this.ctx=ctx; const G=(v,d)=>{ const g=ctx.createGain(); g.gain.value=v; g.connect(d); return g; };
+    this.geral=G(0,ctx.destination); this.noite=G(1,ctx.destination); this.sinais=G(1,this.geral); this.duck=G(1,this.geral);
+    this.fundo=G(0,this.duck); this.ar=G(0,this.duck); this.sobe=G(0,this.duck); this.bin=G(0,this.geral);
+    this.fontes=[]; const osc=(f,d)=>{ const o=ctx.createOscillator(); o.frequency.value=f; o.connect(d); o.start(); this.fontes.push(o); return o; };
+    // fundo: acorde grave aberto com respiração lenta
+    [[1,.05],[1.5,.03],[2,.028],[3,.012],[4,.007]].forEach(([m,v],i)=>{ const g=G(v,this.fundo); osc(vis.raiz*m*(1+i*.0007),g); const lg=G(v*.35,g.gain); osc(.037+i*.011,lg); });
+    // ruído marrom em laço sem emenda
+    const n=ctx.sampleRate*6, x=ctx.sampleRate, buf=ctx.createBuffer(1,n,ctx.sampleRate), d=buf.getChannelData(0), tmp=new Float32Array(n+x), r=sorteio(vis.seed); let b=0;
+    for(let i=0;i<n+x;i++){ b=(b+.02*(r()*2-1))/1.02; tmp[i]=b*3; }
+    for(let i=0;i<n;i++) d[i]=i<x ? tmp[i]*Math.sqrt(i/x)+tmp[n+i]*Math.sqrt(1-i/x) : tmp[i];
+    const src=ctx.createBufferSource(); src.buffer=buf; src.loop=true; this.filtro=ctx.createBiquadFilter(); this.filtro.type='lowpass'; this.filtro.frequency.value=400; src.connect(this.filtro).connect(this.ar); src.start(); this.fontes.push(src);
+    // tom que parece subir sempre
+    this.sh=[0,1,2,3,4].map(i=>{ const g=G(0,this.sobe), o=osc(110*2**i,g); return {o,g,oit:i}; });
+    // binaural: 200 Hz à esquerda, 205 Hz à direita
+    const m=ctx.createChannelMerger(2); m.connect(this.bin); [[200,0],[205,1]].forEach(([f,c])=>{ const o=ctx.createOscillator(); o.frequency.value=f; o.connect(m,0,c); o.start(); this.fontes.push(o); });
+  }
+  vai(param,v,tau,t=this.ctx.currentTime){ param.setTargetAtTime(v,t,tau); }
+  /* Ajusta a mistura à cena */
+  ajustar(q,cfg,t,teto,em){
+    const c=q.cena, M={respiro:[.7,.10+.10*(q.a||0),500],tattva:[.8,.08,300],vazio:[.45,.06,220],escada:[1,.08,400],sois:[1,.16,350],agua:[.7,.2,420+180*(q.p||0)],porta:[1,.08,300],texto:[.8,.1,500],ssild:[.3,.05,260],pontos:[.7,.14,600],elevador:[.12,.03,160],tunel:[.7,.2,450],externa:[.4,.06,240],lotus:[.8,.06,260]}[c]||[.5,.05,300];
+    this.vai(this.fundo.gain,M[0],2,em); this.vai(this.ar.gain,M[1],1.2,em); this.vai(this.filtro.frequency,M[2],2,em);
+    const sobe=c==='pontos'||c==='tunel'; this.vai(this.sobe.gain,sobe?1:0,2.5,em); this.vai(this.bin.gain,cfg.bin?.03:0,3,em);
+    if(t>=658&&t<905){ const pos=percurso(t-660)/30; this.sh.forEach((s,i)=>{ const o=(i+pos)%5, f=110*2**o; if(o<s.oit-1) s.o.frequency.setValueAtTime(f,em??this.ctx.currentTime); else this.vai(s.o.frequency,f,.15,em); s.oit=o; this.vai(s.g.gain,.035*Math.sin(Math.PI*o/5)**2,.2,em); }); }
+    this.vai(this.geral.gain,teto,.25,em);
+  }
+  calar(tau=.12){ this.vai(this.geral.gain,0,tau); }
+  fechar(){ this.fontes.forEach(f=>{ try{ f.stop(); }catch(e){} }); this.geral.disconnect(); this.noite.disconnect(); }
+}
+let ctxSom=null;
+function somCtx(){ if(!ctxSom) ctxSom=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'playback'}); if(ctxSom.state!=='running') ctxSom.resume().catch(()=>{}); return ctxSom; }
+
+/* Voz do aparelho em português */
+const Voz={
+  lista:[],atual:null,
+  carregar(){ if(!('speechSynthesis' in window)) return; this.todas=speechSynthesis.getVoices(); this.lista=this.todas.filter(v=>/^pt/i.test(v.lang)).sort((a,b)=>/br/i.test(b.lang)-/br/i.test(a.lang)||b.localService-a.localService); pintarVozes(); },
+  disponivel(){ return 'speechSynthesis' in window && (this.lista.length>0||!(this.todas&&this.todas.length)); },
+  escolhida(){ return this.lista.find(v=>v.name===db.cfg.vozNome)||this.lista[0]||null; },
+  dizer(txt,vol,aoIniciar,aoFim){ if(!this.disponivel()) return false; const u=new SpeechSynthesisUtterance(txt); const v=this.escolhida(); if(v) u.voice=v; u.lang=v?v.lang:'pt-BR'; u.rate=.82; u.pitch=.88; u.volume=clamp(vol); u.onstart=aoIniciar; u.onend=u.onerror=aoFim; this.atual=u; speechSynthesis.speak(u); return true; },
+  calar(){ if('speechSynthesis' in window) speechSynthesis.cancel(); }
+};
+
+/* ===================== TELA LIGADA ===================== */
+const Vigia={ trava:null,quer:false, async pedir(){ this.quer=true; try{ if('wakeLock' in navigator&&!this.trava){ this.trava=await navigator.wakeLock.request('screen'); this.trava.addEventListener('release',()=>this.trava=null); if(!this.quer) this.soltar(); } }catch(e){} }, soltar(){ this.quer=false; if(this.trava){ this.trava.release().catch(()=>{}); this.trava=null; } } };
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&Vigia.quer) Vigia.pedir(); });
+
+/* ===================== MOTOR DA SESSÃO ===================== */
+let S=null;
+function vocabulario(rot,cfg,de,ate){
+  const v=new Set(), por=t=>palavras(t).forEach(p=>v.add(p));
+  for(const s of rot.segs) if(s.t0<ate&&s.t1>de&&TERMOS[s.cena]) por(TERMOS[s.cena]);
+  if(de<160&&ate>60) por(FORMA_SIMBOLO[cfg.simbolo]+' '+SIMBOLOS[cfg.simbolo]);
+  for(const f of rot.falas) if(f.tipo==='voz'&&f.t>=de&&f.t<=ate) por(f.texto);
+  if(ate>420&&de<480) textosDe(cfg).forEach(por);
+  return [...v];
+}
+function iniciarSessao(faseId){
+  const cfg={...db.cfg}, vis=visualDe(numeroDaIntencao(cfg.intencao)), rot=montarRoteiro(cfg), fase=FASES.find(f=>f.id===faseId);
+  const ctx=somCtx(); let mesa=null; if(ctx) mesa=new Mesa(ctx,vis);
+  S={cfg,vis,rot,de:fase?fase.t0:0,ate:fase?fase.t1:TOTAL,t:fase?fase.t0:0,ult:performance.now(),vel:1,pausa:false,prox:0,mesa,inicio:Date.now(),fase:faseId||null,log:[]};
+  while(S.prox<rot.falas.length&&rot.falas[S.prox].t<S.de) S.prox++;
+  Tela.tex={}; try{ Tela.aquecer(); }catch(e){ console.error(e); Tela.ok=false; $('semgl').hidden=false; }
+  $('app').hidden=true; $('nav').hidden=true; $('gl').hidden=false; $('sessao').hidden=false; $('pausado').hidden=true; $('pausar').textContent='Pausar'; $('legenda').style.opacity=0; $('controles').style.opacity=1;
+  Vigia.pedir(); document.documentElement.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{});
+  history.pushState({limiar:1},''); S.timer=setInterval(passo,200); passo();
+}
+function passo(){
+  if(!S) return; const ag=performance.now(), dt=(ag-S.ult)/1000; S.ult=ag;
+  if(dt>120){ encerrarSessao(false,'O celular suspendeu a página e a sessão foi encerrada.'); return; }
+  if(S.pausa) return; if(dt<=5) S.t+=dt*S.vel;
+  if(S.t>=S.ate){ encerrarSessao(true); return; }
+  if(S.mesa&&S.mesa.ctx.state!=='running') S.mesa.ctx.resume().catch(()=>{});
+  const q=quadro(S.rot,S.cfg,S.t);
+  const saiFase=S.fase&&S.fase!=='lotus' ? 1-suave(S.ate-3,S.ate-.6,S.t) : 1;
+  if(S.mesa) S.mesa.ajustar(q,S.cfg,S.t,S.cfg.volume*tetoSom(S.t)*saiFase*suave(S.de-.5,S.de+3,S.t));
+  while(S.prox<S.rot.falas.length&&S.rot.falas[S.prox].t<=S.t){ const f=S.rot.falas[S.prox++]; if(S.t-f.t<4*S.vel) emitir(f); }
+  const leg=$('legenda'); if(S.legAte&&S.t>S.legAte){ leg.style.opacity=0; S.legAte=0; }
+  $('controles').style.opacity=S.fase?1:lerp(.95,.6,S.t/TOTAL)*(1-suave(1066,1077,S.t));
+}
+function emitir(f){
+  S.log.push({t:S.t,tipo:f.tipo,texto:f.texto});
+  if(f.tipo==='sinal'){ if(S.mesa) tocarSinal(S.mesa.ctx,S.mesa.sinais,S.mesa.ctx.currentTime+.05,.2); return; }
+  const m=S.mesa;
+  if(S.cfg.voz) Voz.dizer(f.texto,tetoSom(S.t)*clamp(S.cfg.volume*1.7),()=>{ if(m) m.vai(m.duck.gain,.45,.3); },()=>{ if(m) m.vai(m.duck.gain,1,.8); });
+  if(S.cfg.leg||!S.cfg.voz||!Voz.disponivel()){ const l=$('legenda'); l.textContent=f.texto; l.style.opacity=lerp(.85,.3,S.t/TOTAL); S.legAte=Math.min(S.t+3+f.texto.length*.075,1072); }
+}
+function pausarSessao(){ if(!S) return; S.pausa=!S.pausa; S.ult=performance.now(); $('pausado').hidden=!S.pausa; $('pausar').textContent=S.pausa?'Continuar':'Pausar'; if(S.pausa){ Voz.calar(); S.mesa?.calar(.25); } }
+function encerrarSessao(completa,aviso){
+  const s=S; if(!s) return; S=null; clearInterval(s.timer); Voz.calar(); const dur=(completa?s.ate:s.t)-s.de, inteira=completa&&!s.fase;
+  if(s.mesa){ s.mesa.calar(inteira?.02:.12); if(!inteira) setTimeout(()=>s.mesa.fechar(),900); }
+  db.sessoes.push({inicio:s.inicio,noite:manhaDe(s.inicio),duracao:Math.round(dur),completa:inteira,fase:s.fase,seed:s.vis.seed,termos:vocabulario(s.rot,s.cfg,s.de,s.de+dur)}); salvar();
+  $('sessao').hidden=true; $('legenda').textContent='';
+  if(inteira){ if(s.mesa) setTimeout(()=>{ s.mesa.fechar(); if(!Noite.precisaSom) ctxSom?.suspend(); },900); Tela.desenhar('vazio',s.vis,{brilho:0}); entrarNoite(s.cfg); return; }
+  Vigia.soltar(); sairTelaCheia(); voltarApp(); recado(aviso||(s.fase?'Fase encerrada.':`Sessão encerrada em ${mmss(dur)}.`));
+}
+function sairTelaCheia(){ if(document.fullscreenElement) document.exitFullscreen().catch(()=>{}); }
+function voltarApp(){ $('app').hidden=false; $('nav').hidden=false; $('noiteEscura').hidden=true; $('madrugada').hidden=true; abrirAba(abaAtual); }
+
+/* ===================== NOITE: SINAL NO SONO E ALARME ===================== */
+/* Regras puras, com relógio externo, para poder testar 6 horas em segundos. */
+class Plantao{
+  constructor({inicio,sinal,alarme}){ this.sinalEm=sinal?inicio+6*H:Infinity; this.prox=this.sinalEm; this.restam=sinal?12:0; this.alarmeEm=alarme?inicio+5*H+20*MIN:Infinity; this.pausaAte=0; this.movs=[]; this.parado=false; }
+  tick(ag){ const a=[]; if(this.parado) return a; if(ag>=this.alarmeEm){ this.alarmeEm=Infinity; a.push('alarme'); return a; } if(this.restam>0&&ag>=this.prox&&ag>=this.pausaAte){ this.restam--; this.prox=ag+8*MIN; a.push('sinal'); } return a; }
+  pausar(ag){ this.pausaAte=Math.max(this.pausaAte,ag+10*MIN); }
+  toque(ag){ this.pausar(ag); }
+  movimento(ag){ this.pausar(ag); if(ag<this.sinalEm) return; const u=this.movs[this.movs.length-1]; if(u===undefined||ag-u>=45e3) this.movs.push(ag); this.movs=this.movs.filter(m=>ag-m<=10*MIN); if(this.movs.length>=3) this.acordou(); }
+  adiar(ag){ if(this.restam>0){ this.prox=Math.max(this.prox,ag+30*MIN); this.sinalEm=Math.max(this.sinalEm,this.prox); this.movs=[]; } }
+  acordou(){ this.parado=true; this.restam=0; this.prox=Infinity; this.alarmeEm=Infinity; }
+  get ativo(){ return !this.parado&&(this.restam>0||this.alarmeEm<Infinity); }
+}
+const Noite={plantao:null,timer:0,precisaSom:false,saida:null,alarmeT:0,ocultar:0};
+function madrugadasNaSemana(ag=Date.now()){ return db.madrugadas.filter(m=>ag-m<7*DIA&&m<=ag).length; }
+function entrarNoite(cfg){
+  const alarme=cfg.mad&&madrugadasNaSemana()<2; Noite.plantao=new Plantao({inicio:Date.now(),sinal:cfg.sono,alarme}); Noite.vol=cfg.sonoVol; Noite.precisaSom=Noite.plantao.ativo;
+  $('noiteEscura').hidden=false; painelNoite(false);
+  if(Noite.precisaSom){ const c=somCtx(); Noite.saida=c.createGain(); Noite.saida.connect(c.destination); Vigia.pedir(); addEventListener('devicemotion',lerMovimento); clearInterval(Noite.timer); Noite.timer=setInterval(rondaNoite,2000); }
+  else Vigia.soltar();
+}
+let grav=null;
+function lerMovimento(e){ const a=e.accelerationIncludingGravity; if(!a||a.x==null) return; const v=[a.x,a.y,a.z]; if(!grav){ grav=v; return; } const d=Math.hypot(v[0]-grav[0],v[1]-grav[1],v[2]-grav[2]); grav=grav.map((g,i)=>g*.9+v[i]*.1); if(d>.9&&Noite.plantao){ Noite.plantao.movimento(Date.now()); if(Noite.plantao.parado) desligarNoite(); } }
+function rondaNoite(){ const p=Noite.plantao; if(!p) return; if(ctxSom&&ctxSom.state!=='running') ctxSom.resume().catch(()=>{}); for(const a of p.tick(Date.now())){ if(a==='sinal') tocarSinal(ctxSom,Noite.saida,ctxSom.currentTime+.1,Noite.vol); if(a==='alarme') comecarAlarme(); } if(!p.ativo&&!Noite.alarmeT) desligarNoite(); }
+function desligarNoite(){ clearInterval(Noite.timer); Noite.timer=0; pararAlarme(); removeEventListener('devicemotion',lerMovimento); grav=null; if(Noite.plantao) Noite.plantao.acordou(); Noite.saida?.disconnect(); Noite.saida=null; Noite.precisaSom=false; if(ctxSom&&!S) ctxSom.suspend().catch(()=>{}); Vigia.soltar(); }
+/* Alarme: cresce de quase nada até um teto baixo por 90 s; desiste em 3 min. */
+function comecarAlarme(){ const t0=Date.now(); Noite.despertando=true; const bater=()=>{ const s=(Date.now()-t0)/1000; if(s>180){ pararAlarme(); return; } tocarAlarme(ctxSom,Noite.saida,ctxSom.currentTime+.05,lerp(.02,.16,clamp(s/90))); }; bater(); Noite.alarmeT=setInterval(bater,7000); $('noiteTxt').textContent='Hora do modo madrugada. Toque na tela para abrir.'; painelNoite(true,true); }
+function pararAlarme(){ clearInterval(Noite.alarmeT); Noite.alarmeT=0; Noite.despertando=false; painelNoite(false); }
+function painelNoite(ver,fixo){ const p=$('painelNoite'); p.classList.toggle('ver',ver); p.inert=!ver; clearTimeout(Noite.ocultar); if(ver&&!fixo) Noite.ocultar=setTimeout(()=>painelNoite(false),9000); }
+function toqueNoite(e){
+  if(e.target.closest('button')&&$('painelNoite').classList.contains('ver')) return;
+  if(Noite.despertando){ pararAlarme(); abrirMadrugada(true); return; }
+  const p=Noite.plantao, ag=Date.now(); p?.toque(ag);
+  const hora=ms=>new Date(ms).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); let t='Boa noite.';
+  if(Mad.desde) t=ag-Mad.desde>20*MIN?desistirMad():'Volte a dormir. Se passar de 20 minutos sem dormir, desista por hoje.';
+  else if(p?.ativo){ const l=[]; if(p.alarmeEm<Infinity) l.push('Alarme suave às '+hora(p.alarmeEm)+'.'); if(p.restam>0) l.push('Sinal no sono a partir de '+hora(Math.max(p.prox,p.pausaAte))+'.'); t=l.join(' '); }
+  $('noiteTxt').textContent=t; painelNoite(true);
+}
+
+/* ===================== MODO MADRUGADA ===================== */
+const Mad={desde:0,t0:0,timer:0,passo:-1};
+function passosMad(){ const i=db.cfg.intencao.trim(), s=db.cfg.sinal.trim(); return ['Lembre um sonho recente. Um lugar, uma cena, qualquer pedaço.','Imagine-se de volta nele. Olhe em volta. Sinta o chão.','Procure algo estranho'+(s?', como: '+s:'')+'. Reconheça: isto é um sonho.','Repita, com calma: '+(i||FRASE)]; }
+function abrirMadrugada(porAlarme){
+  if(madrugadasNaSemana()>=2){ recado('Limite de 2 noites em 7 dias atingido. Volte a dormir.'); return false; }
+  db.madrugadas.push(Date.now()); salvar(); Mad.desde=Date.now(); Mad.t0=performance.now(); Mad.passo=-1; Mad.porAlarme=porAlarme;
+  $('app').hidden=true; $('nav').hidden=true; $('gl').hidden=true; $('noiteEscura').hidden=true; $('madrugada').hidden=false; Vigia.pedir(); Mad.timer=setInterval(passoMad,500); passoMad(); return true;
+}
+function passoMad(){ const s=(performance.now()-Mad.t0)/1000, i=Math.floor(s/75), e=$('madTexto'); if(s>=300){ fecharMadrugada(); return; } if(i!==Mad.passo){ Mad.passo=i; const t=passosMad()[i]; e.style.opacity=0; setTimeout(()=>{ e.textContent=t; e.style.opacity=1; },i?1500:50); if(db.cfg.voz) Voz.dizer(t,.35*clamp(db.cfg.volume*1.7)*(1-i*.15)); } }
+function fecharMadrugada(){ clearInterval(Mad.timer); Voz.calar(); $('madrugada').hidden=true; $('noiteEscura').hidden=false; Noite.plantao?.adiar(Date.now()); $('noiteTxt').textContent='Volte a dormir. Se passar de 20 minutos sem dormir, desista por hoje.'; painelNoite(true); if(!Noite.plantao?.ativo) Vigia.soltar(); }
+function desistirMad(){ if(Noite.precisaSom) desligarNoite(); return 'Já passou de 20 minutos. Desista por esta noite e só descanse.'; }
+
+/* ===================== PALAVRAS E COMPARAÇÃO LITERAL ===================== */
+const VAZIAS=new Set(`a o e os as um uma uns umas de do da dos das em no na nos nas num numa por pelo pela para pra pro com sem sob sobre entre ate que qual quais quem quando onde como porque pois mas ou se nem ja nao sim eu tu ele ela eles elas nos voce voces me te lhe meu minha meus minhas seu sua seus suas dele dela isso isto esse essa este esta esses essas estes estas aquele aquela aquilo ser era eram foi foram fui sou somos sao estar estava estavam estou esta estao estive tinha tinham ter tem havia ha haver houve muito muita muitos muitas pouco mais menos bem mal so tambem ainda depois antes entao agora ali aqui la dai tudo todo toda todos todas nada algo alguem alguma algum outro outra outros outras mesmo mesma cada vez vezes coisa coisas ai ficou fica ficar ficava fiquei vai vou ir ia indo vinha veio vem ver vi via viu parecia parece fazer fez fazia disse dizia deu dar dava sonho sonhei sonhando sonhar sonhos lembro lembrar lembre acho dentro fora cima baixo perto longe feche olhe veja imagine observe escolha pare procure repita basta dela nele nela cuja quase sempre nunca comecou comeco tentei quis queria podia pode chegar cheguei proxima vou estiver qualquer conte leia pergunte deveria seria sente sinta deixe quiser acompanhe`.split(/\s+/));
+function limpa(p){ return p.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+function raiz(p){ let w=limpa(p); if(w.length>3){ if(/(oes|aes)$/.test(w)) w=w.slice(0,-3)+'ao'; else if(/ois$/.test(w)) w=w.slice(0,-3)+'ol'; else if(/ais$/.test(w)) w=w.slice(0,-3)+'al'; else if(/eis$/.test(w)) w=w.slice(0,-3)+'el'; else if(/ns$/.test(w)) w=w.slice(0,-2)+'m'; else if(w.length>4&&/[rzs]es$/.test(w)) w=w.slice(0,-2); else if(/s$/.test(w)) w=w.slice(0,-1); } return w; }
+function palavras(t){ return (t.match(/[\p{L}]+/gu)||[]).filter(p=>p.length>2&&!VAZIAS.has(limpa(p))).map(raiz); }
+/* Itens do relato: etiquetas inteiras e palavras soltas do texto livre. */
+function itensDaNoite(n){
+  const m=new Map(); for(const c of Object.values(n.itens)) for(const x of c){ const k=palavras(x).join(' ')||limpa(x); if(k&&!m.has(k)) m.set(k,x); }
+  const soltas=new Set([...m.keys()].flatMap(k=>k.split(' ')));
+  for(const p of n.texto.match(/[\p{L}]+/gu)||[]){ const k=palavras(p)[0]; if(k&&!soltas.has(k)&&!m.has(k)) m.set(k,p.toLowerCase()); }
+  return [...m].map(([chave,nome])=>({chave,nome}));
+}
+function separar(data,n){
+  const antes=db.sessoes.filter(s=>s.noite<=data), hoje=new Set(antes.filter(s=>s.noite===data).flatMap(s=>s.termos)), outras=new Set(antes.filter(s=>s.noite<data).flatMap(s=>s.termos)); const no=[],fora=[];
+  for(const i of itensDaNoite(n)){ const ps=i.chave.split(' '); if(ps.some(p=>hoje.has(p))) no.push(i.nome); else if(ps.some(p=>outras.has(p))) no.push(i.nome+' (noite anterior)'); else fora.push(i.nome); } return {no,fora};
+}
+const comSessao=data=>db.sessoes.some(s=>s.noite===data&&!s.fase&&s.duracao>=540);
+
+/* ===================== SEGURANÇA ===================== */
+const emPausa=()=>Date.now()<db.pausaAte;
+function pausarTreino(motivo){ db.pausaAte=Date.now()+14*DIA; db.pausaMotivo=motivo; salvar(); pintarNoite(); }
+function sonoPiorou(){ const q=Object.keys(db.diario).sort().map(k=>db.diario[k].sono).filter(x=>x>0); if(q.length<6) return false; const m=a=>a.reduce((x,y)=>x+y,0)/a.length, u=m(q.slice(-3)), a=m(q.slice(0,-3)); return u<=2.5&&a-u>=1; }
+const liberado=()=>db.triagem&&db.triagem.saude!=='sim'&&!emPausa();
+
+/* ===================== INTERFACE ===================== */
+let abaAtual='noite';
+function seg(id,nome,ops,valor,aoMudar){ const c=$(id); c.replaceChildren(...ops.map(([v,r,svg])=>{ const s=el('span'); if(svg) s.append(svg); s.append(r); return el('label',{},el('input',{type:'radio',name:nome,value:v,checked:String(v)===String(valor),onchange:()=>aoMudar?.(v)}),s); })); }
+const valorSeg=n=>document.querySelector(`input[name="${n}"]:checked`)?.value;
+function svg(d,cor,cheio=true){ const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 40 40'); s.setAttribute('aria-hidden','true'); const p=document.createElementNS(s.namespaceURI,'path'); p.setAttribute('d',d); p.setAttribute(cheio?'fill':'stroke',cor); if(!cheio){ p.setAttribute('fill','none'); p.setAttribute('stroke-width','3'); p.setAttribute('stroke-linejoin','round'); p.setAttribute('stroke-linecap','round'); } s.append(p); return s; }
+const ICONE={eter:['M20 4C28 4 31 15 31 22a11 14 0 0 1-22 0C9 15 12 4 20 4Z','#4b3fae'],ar:['M20 6a14 14 0 1 0 .01 0Z','#3b54b8'],fogo:['M20 6 36 33H4Z','#c22d18'],agua:['M4 14a16 16 0 0 0 32 0 17 12 0 0 1-32 0Z','#a9a9c4'],terra:['M7 7H33V33H7Z','#e2a02c']};
+const CARTAS={circulo:['Círculo','M20 7a13 13 0 1 0 .01 0Z'],cruz:['Cruz','M20 6V34M6 20H34'],ondas:['Ondas','M5 12q7.5-8 15 0t15 0M5 21q7.5-8 15 0t15 0M5 30q7.5-8 15 0t15 0'],estrela:['Estrela','M20 5 24.500 15.500 35.500 16.500 27 24 29.700 35 20 29 10.300 35 13 24 4.500 16.500 15.500 15.500Z']};
+
+function abrirAba(a){ abaAtual=a; for(const x of ['noite','diario','teste','guia']) $('aba-'+x).hidden=x!==a; document.querySelectorAll('#nav button').forEach(b=>b.dataset.aba===a?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')); $('gl').hidden=a!=='noite'; if(a==='noite') pintarNoite(); if(a==='diario') pintarDiario(); if(a==='teste') pintarTeste(); scrollTo(0,0); }
+let visAtual=visualDe(0);
+function pintarNumero(){ const n=numeroDaIntencao(db.cfg.intencao); visAtual=visualDe(n); $('numero').textContent=db.cfg.intencao.trim()?`Seu número: ${n}`:''; }
+function pintarNoite(){
+  pintarNumero(); const b=$('bloqueio'); b.replaceChildren(); b.hidden=liberado()||!db.triagem;
+  if(db.triagem?.saude==='sim') b.append('Com epilepsia, psicose, mania ou dissociação, use as sessões só com orientação profissional. O diário e o guia continuam abertos.');
+  else if(emPausa()) b.append(el('p',{},`Treinos em pausa até ${new Date(db.pausaAte).toLocaleDateString('pt-BR')}. Motivo: ${db.pausaMotivo}. Se continuar, procure um profissional de saúde.`),el('button',{class:'texto',onclick:()=>{ if(confirm('Encerrar a pausa agora? Faça isso só se ela foi marcada por engano.')){ db.pausaAte=0; salvar(); pintarNoite(); } }},'Marquei por engano'));
+  const l=!!liberado(); $('comecar').disabled=!l; $('madAgora').disabled=!l; document.querySelectorAll('#fases button').forEach(x=>x.disabled=!l);
+  const u=madrugadasNaSemana(); $('optMad').disabled=u>=2; if(u>=2) $('optMad').checked=false; $('madInfo').textContent=u>=2?'Limite atingido: já foram 2 noites nos últimos 7 dias.':`Alarme suave após 5 horas de sono, contando 20 minutos para adormecer. Usado ${u} de 2 vezes em 7 dias.`;
+  $('sonoVolBox').hidden=!db.cfg.sono; $('semdados').hidden=guardaOk;
+}
+function pintarVozes(){ const ok=Voz.disponivel(); $('vozInfo').textContent=ok?'':'Este aparelho não tem voz em português. A guia aparece em texto.'; $('vozBox').hidden=!Voz.lista.length; $('voz').replaceChildren(...Voz.lista.map(v=>el('option',{value:v.name,selected:v===Voz.escolhida()},`${v.name} (${v.lang})`))); }
+
+const CAMPOS={lugares:'dLugares',seres:'dSeres',simbolos:'dSimbolos',palavras:'dPalavras',emocoes:'dEmocoes'};
+function carregarNoite(data){
+  const n=db.diario[data]; $('dData').value=data; $('dTexto').value=n?.texto||''; seg('dLucidez','luc',[0,1,2,3,4,5].map(x=>[x,String(x)]),n?.lucidez??0);
+  const sn=[['nao','Não'],['sim','Sim'],['incerto','Não sei']]; seg('dFlutuar','flu',sn,n?.flutuar||'nao'); seg('dCorpo','cor',sn,n?.corpo||'nao'); seg('dSono','son',[1,2,3,4,5].map(x=>[x,String(x)]),n?.sono??3);
+  for(const [k,id] of Object.entries(CAMPOS)) $(id).value=(n?.itens[k]||[]).join(', '); document.querySelectorAll('input[name=alerta]').forEach(c=>c.checked=!!n?.alertas?.includes(c.value));
+  $('dSessao').textContent=comSessao(data)?'Noite com sessão.':'Noite sem sessão. Só conta com 9 minutos ou mais.';
+}
+function salvarDiario(e){
+  e.preventDefault(); const data=$('dData').value; if(!data) return; const itens={}; for(const [k,id] of Object.entries(CAMPOS)) itens[k]=$(id).value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+  const alertas=[...document.querySelectorAll('input[name=alerta]:checked')].map(c=>c.value), antigos=db.diario[data]?.alertas||[];
+  db.diario[data]={texto:$('dTexto').value.trim(),lucidez:+valorSeg('luc'),flutuar:valorSeg('flu'),corpo:valorSeg('cor'),sono:+valorSeg('son'),itens,alertas}; salvar();
+  const novos=alertas.filter(a=>!antigos.includes(a));
+  if(novos.length){ pausarTreino(novos.join(', ')); recado('Noite salva. Treinos em pausa por 2 semanas.'); } else if(!emPausa()&&sonoPiorou()&&Date.now()-db.pausaAte>7*DIA){ pausarTreino('o sono piorou nas últimas 3 noites'); recado('Noite salva. O sono piorou, e os treinos ficam em pausa por 2 semanas.'); } else recado('Noite salva.');
+  pintarDiario(data);
+}
+function analisar(){
+  const datas=Object.keys(db.diario).sort(), rep=new Map(); for(const d of datas) for(const i of itensDaNoite(db.diario[d])){ const r=rep.get(i.chave)||{nome:i.nome,n:0,no:0}; r.n++; if(separar(d,{texto:'',itens:{x:[i.nome]}}).no.length) r.no++; rep.set(i.chave,r); }
+  const grupo=ds=>{ const m=f=>ds.length?ds.reduce((a,d)=>a+f(db.diario[d]),0)/ds.length:null; return {n:ds.length,lucidez:m(x=>x.lucidez),lucidas:m(x=>x.lucidez>0?1:0),flutuar:m(x=>x.flutuar==='sim'?1:0),corpo:m(x=>x.corpo==='sim'?1:0),sono:m(x=>x.sono)}; };
+  return {noites:datas.length,repeticoes:[...rep.values()].filter(r=>r.n>1).sort((a,b)=>b.n-a.n||a.nome.localeCompare(b.nome)),com:grupo(datas.filter(comSessao)),sem:grupo(datas.filter(d=>!comSessao(d)))};
+}
+function pintarAnalise(){
+  const a=analisar(), c=$('analise'); c.replaceChildren(el('h2',{},'Padrões')); if(a.noites<14){ c.append(el('p',{class:'fraco'},`Aparecem após 14 noites. Você tem ${a.noites}.`)); return; }
+  c.append(el('h3',{},'O que se repetiu')); if(!a.repeticoes.length) c.append(el('p',{},'Nenhum item apareceu em mais de uma noite.'));
+  else c.append(el('div',{class:'rolagem'},el('table',{},el('thead',{},el('tr',{},el('th',{},'Item'),el('th',{},'Noites'),el('th',{},'Já no vídeo'))),el('tbody',{},...a.repeticoes.slice(0,30).map(r=>el('tr',{},el('td',{},r.nome),el('td',{},String(r.n)),el('td',{},String(r.no))))))));
+  const num=x=>x==null?'–':x.toFixed(1).replace('.',','), pc=x=>x==null?'–':Math.round(x*100)+'%';
+  const L=[['Noites',String(a.com.n),String(a.sem.n)],['Lucidez média (0 a 5)',num(a.com.lucidez),num(a.sem.lucidez)],['Noites com alguma lucidez',pc(a.com.lucidas),pc(a.sem.lucidas)],['Sensação de flutuar',pc(a.com.flutuar),pc(a.sem.flutuar)],['Visão do próprio corpo',pc(a.com.corpo),pc(a.sem.corpo)],['Sono médio (1 a 5)',num(a.com.sono),num(a.sem.sono)]];
+  c.append(el('h3',{},'Com e sem sessão'),el('div',{class:'rolagem'},el('table',{},el('thead',{},el('tr',{},el('th',{},''),el('th',{},'Com'),el('th',{},'Sem'))),el('tbody',{},...L.map(l=>el('tr',{},...l.map(x=>el('td',{},x))))))));
+  c.append(el('p',{class:'fraco'},a.com.n<5||a.sem.n<5?'Há poucas noites em um dos grupos. Ainda não dá para comparar.':'São médias simples. Diferenças pequenas podem ser acaso, e escolher em que noite treinar também influencia.'));
+}
+function pintarDiario(data){
+  carregarNoite(data||$('dData').value||diaLocal()); pintarAnalise(); const c=$('noites'), ds=Object.keys(db.diario).sort().reverse(); if(!ds.length){ c.replaceChildren(el('p',{class:'fraco'},'Nenhuma noite ainda. A primeira pode ser hoje.')); return; }
+  const lista=x=>x.length?el('ul',{},...x.map(i=>el('li',{},i))):el('span',{class:'fraco'},'nada');
+  c.replaceChildren(...ds.map(d=>{ const n=db.diario[d], s=separar(d,n); return el('article',{class:'nota'},el('h3',{style:'margin-top:0'},dataBR(d)),el('small',{},`Lucidez ${n.lucidez}. Sono ${n.sono}. ${comSessao(d)?'Com sessão':'Sem sessão'}.`),
+    el('div',{class:'duas'},el('div',{class:'cheia'},el('h4',{},'RELATO'),n.texto||'Sem lembrança.'),el('div',{},el('h4',{},'JÁ ESTAVA NO VÍDEO'),lista(s.no)),el('div',{},el('h4',{},'NÃO ESTAVA NO VÍDEO'),lista(s.fora))),
+    el('button',{class:'texto',onclick:()=>{ carregarNoite(d); scrollTo(0,0); }},'Editar')); }), el('p',{class:'fraco'},'A comparação é literal, palavra por palavra. Conta o que apareceu na tela, o que a voz disse, sua intenção e seu sinal. Ela não interpreta nada.'));
+}
+
+/* Cartas: sorteio com crypto, resposta travada antes de revelar */
+const NOMES=Object.keys(CARTAS);
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const abrirCarta=c=>atob(c.oculta).split('|')[0];
+async function sortearCarta(){
+  const b=crypto.getRandomValues(new Uint8Array(17)), carta=NOMES[b[0]&3], sal=hex(b.slice(1)); const claro=carta+'|'+sal; let selo='';
+  try{ selo=hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(claro))); }catch(e){}
+  return {criada:Date.now(),oculta:btoa(claro),selo,resposta:null,revelada:0};
+}
+function placar(){ const f=db.cartas.filter(c=>c.revelada), v=f.filter(c=>c.resposta!=='nenhuma'), k=v.filter(c=>c.resposta===abrirCarta(c)).length, n=v.length; let p=0, t=Math.pow(.75,n); for(let i=0;i<=n;i++){ if(i>=k) p+=t; t*=(n-i)/(i+1)*(.25/.75); } return {n,k,erros:n-k,vazias:f.length-n,acaso:n?Math.min(1,p):1}; }
+function pintarTeste(){
+  const c=$('testeAtual'), a=db.cartas.find(x=>!x.revelada), carta=k=>el('div',{class:'carta',role:'img','aria-label':k?CARTAS[k][0]:'Carta virada'},k?svg(CARTAS[k][1],'#e2a04e',false):'');
+  if(!a){ const u=db.cartas[db.cartas.length-1]; c.replaceChildren(...(u?[el('h2',{},'Última carta'),carta(abrirCarta(u)),el('p',{style:'text-align:center'},frase(u))]:[]),el('button',{class:'forte',onclick:async()=>{ db.cartas.push(await sortearCarta()); salvar(); pintarTeste(); }},'Sortear uma carta')); }
+  else if(!a.resposta){ c.replaceChildren(carta(null),el('p',{},'A carta está guardada. No sonho, tente encontrá-la sobre uma mesa. Ao acordar, marque o que viu.'),el('div',{class:'seg',id:'respSeg'})); seg('respSeg','resp',NOMES.map(k=>[k,CARTAS[k][0],svg(CARTAS[k][1],'currentColor',false)]),'');
+    const g=v=>{ if(!v){ recado('Escolha uma carta primeiro.'); return; } a.resposta=v; salvar(); pintarTeste(); }; c.append(el('div',{class:'linha'},el('button',{onclick:()=>g(valorSeg('resp'))},'Registrar resposta'),el('button',{onclick:()=>g('nenhuma')},'Não vi a carta'))); if(a.selo) c.append(el('p',{class:'fraco'},'Selo do sorteio, para conferir depois que a carta não mudou:'),el('code',{},a.selo)); }
+  else c.replaceChildren(carta(null),el('p',{},a.resposta==='nenhuma'?'Registrado: não vi a carta.':`Sua resposta: ${CARTAS[a.resposta][0]}. Ela não pode mais mudar.`),el('button',{class:'forte',onclick:()=>{ a.revelada=Date.now(); salvar(); pintarTeste(); }},'Revelar a carta'));
+  const r=placar(), l=$('testeLista'), f=db.cartas.filter(x=>x.revelada).slice().reverse(); if(!f.length){ l.replaceChildren(el('p',{class:'fraco'},'Nenhuma carta revelada. Por acaso, espera-se acertar 25%.')); return; }
+  l.replaceChildren(el('div',{class:'placar'},...[[r.k,'acertos'],[r.erros,'erros'],[r.n?Math.round(r.k/r.n*100)+'%':'–','de acerto'],['25%','por acaso']].map(([a,b])=>el('div',{},String(a),el('small',{},b)))),
+    r.n?el('p',{class:'fraco'},`Só por sorte, ${r.k} ou mais acertos em ${r.n} ${r.n===1?'tentativa acontecem':'tentativas acontecem'} ${(r.acaso*100).toFixed(1).replace('.',',')}% das vezes.${r.n<20?' Com menos de 20 tentativas, o número diz pouco.':''}`):null,
+    el('div',{class:'rolagem'},el('table',{},el('thead',{},el('tr',{},...['Data','Resposta','Carta','Resultado'].map(x=>el('th',{},x)))),el('tbody',{},...f.map(x=>el('tr',{},el('td',{},new Date(x.criada).toLocaleDateString('pt-BR')),el('td',{},x.resposta==='nenhuma'?'Não vi':CARTAS[x.resposta][0]),el('td',{},CARTAS[abrirCarta(x)][0]),el('td',{},x.resposta==='nenhuma'?'Não conta':x.resposta===abrirCarta(x)?'Acerto':'Erro')))))));
+  const ult=f[0]; if(ult.selo) l.append(el('details',{},el('summary',{},'Conferir o selo da última carta'),el('p',{class:'fraco'},'O SHA-256 deste texto deve ser igual ao selo:'),el('code',{},atob(ult.oculta)),el('br'),el('br'),el('code',{},ult.selo)));
+}
+function frase(u){ const c=CARTAS[abrirCarta(u)][0]; return u.resposta==='nenhuma'?`Era ${c}. Esta não conta no placar.`:u.resposta===abrirCarta(u)?`Era ${c}. Acerto.`:`Era ${c}. Você respondeu ${CARTAS[u.resposta][0]}. Erro.`; }
+
+/* ===================== QUADROS ===================== */
+let ultQuadro=0, ultMad=0;
+function animar(ag){
+  requestAnimationFrame(animar);
+  if(S){
+    const t=S.pausa?S.t:Math.min(S.t+Math.min((ag-S.ult)/1000,.5)*S.vel,S.ate-.001), q=quadro(S.rot,S.cfg,Math.max(t,S.de));
+    const lenta=q.cena==='ssild'||q.cena==='externa'||q.cena==='vazio'||q.cena==='tattva'; if(lenta&&ag-ultQuadro<60) return;
+    if(!lenta) Tela.medir(ag-ultQuadro); ultQuadro=ag; desenharQuadro(q,S); return;
+  }
+  if(abaAtual==='noite'&&!$('app').hidden&&ag-ultMad>80){ ultMad=ag; const w=innerWidth, h=innerHeight, m=Math.min(w,h), topo=Math.min(w*.76,360)/2+20-scrollY; if(topo<-m) return; const z=Math.min(1,360/w);
+    Tela.desenhar('mandala',visAtual,{t:db.cfg.mov?0:ag/1000,brilho:.55*clamp(1-scrollY/(m*.7)),off:[0,(h-2*topo)/m]}); }
+}
+function desenharQuadro(q,s){
+  if(!Tela.ok) return; const o={...q}; if(s.pausa) o.brilho*=.4;
+  if(q.cena==='escada') o.tex0=Tela.textura('escada',Escada.canvas);
+  if(q.cena==='texto'){ const T=textosDe(s.cfg); o.tex0=Tela.textura('t'+q.i0,quadroTexto(T[q.i0])); o.tex1=Tela.textura('t'+q.i1,quadroTexto(T[q.i1])); }
+  Tela.desenhar(q.cena,s.vis,o);
+}
+
+/* ===================== LIGAÇÕES ===================== */
+function testarFundo(){ const c=somCtx(), m=new Mesa(c,visAtual); m.ajustar({cena:'sois'},db.cfg,300,db.cfg.volume); setTimeout(()=>m.calar(.6),6000); setTimeout(()=>{ m.fechar(); },9500); }
+function pontual(f){ const c=somCtx(), g=c.createGain(); g.gain.value=db.cfg.volume; g.connect(c.destination); f(c,g); }
+function abrirTriagem(){ const d=$('triagem'); let v=''; const ver=()=>$('triOk').disabled=!(v&&(v==='sim'||($('tri1').checked&&$('tri2').checked&&$('tri3').checked))); seg('triSaude','sau',[['nao','Não'],['orientado','Sim, e tenho orientação profissional para usar'],['sim','Sim, sem orientação']],'',x=>{ v=x; ver(); }); for(const i of ['tri1','tri2','tri3']){ $(i).checked=false; $(i).onchange=ver; } ver(); $('triOk').onclick=()=>{ db.triagem={saude:v,em:Date.now()}; salvar(); d.close(); pintarNoite(); }; d.oncancel=e=>{ if(!db.triagem) e.preventDefault(); }; d.showModal(); }
+function iniciarApp(){
+  carregar(); Tela.iniciar(); const c=db.cfg;
+  $('intencao').value=c.intencao; $('intencao').oninput=e=>{ c.intencao=e.target.value; pintarNumero(); salvar(); }; $('sinal').value=c.sinal; $('sinal').oninput=e=>{ c.sinal=e.target.value; salvar(); };
+  seg('foco','foco',[['lucido','Sonho lúcido'],['projecao','Projeção'],['ambos','Ambos']],c.foco,v=>{ c.foco=v; salvar(); }); seg('simbolo','simb',Object.entries(SIMBOLOS).map(([k,n])=>[k,n,svg(...ICONE[k])]),c.simbolo,v=>{ c.simbolo=v; salvar(); });
+  for(const [id,k] of [['optMad','mad'],['optSono','sono'],['optBin','bin'],['optMov','mov'],['optVoz','voz'],['optLeg','leg']]){ $(id).checked=c[k]; $(id).onchange=e=>{ c[k]=e.target.checked; salvar(); pintarNoite(); }; }
+  $('volume').value=c.volume; $('volume').oninput=e=>{ c.volume=+e.target.value; salvar(); }; $('sonoVol').value=c.sonoVol; $('sonoVol').oninput=e=>{ c.sonoVol=+e.target.value; salvar(); }; $('voz').onchange=e=>{ c.vozNome=e.target.value; salvar(); };
+  $('fases').replaceChildren(...FASES.map(f=>el('li',{},el('b',{},f.nome),el('small',{},f.dur/60+' min'),el('button',{onclick:()=>{ if(liberado()) iniciarSessao(f.id); },'aria-label':'Ver a fase '+f.nome},'Ver'))));
+  $('tSinal').onclick=()=>pontual((c,g)=>tocarSinal(c,g,c.currentTime+.05,.2)); $('tAlarme').onclick=()=>pontual((c,g)=>tocarAlarme(c,g,c.currentTime+.05,.16)); $('tFundo').onclick=testarFundo; $('tVoz').onclick=()=>{ Voz.calar(); if(!Voz.dizer(PERGUNTAS[1],clamp(c.volume*1.7))) recado('Este aparelho não tem voz em português.'); };
+  $('testeSono').onclick=()=>{ const x=somCtx(); tocarSinal(x,x.destination,x.currentTime+.05,c.sonoVol); };
+  $('comecar').onclick=()=>{ if(!liberado()) return; $('antNoite').hidden=!(c.sono||(c.mad&&madrugadasNaSemana()<2)); $('antes').showModal(); }; $('antNao').onclick=()=>$('antes').close();
+  $('antOk').onclick=()=>{ $('antes').close(); if(c.sono){ try{ window.DeviceMotionEvent?.requestPermission?.().catch(()=>{}); }catch(e){} } iniciarSessao(); };
+  $('pausar').onclick=pausarSessao; $('parar').onclick=()=>encerrarSessao(false); addEventListener('keydown',e=>{ if(e.key==='Escape'&&S) encerrarSessao(false); }); addEventListener('popstate',()=>{ if(S) encerrarSessao(false); });
+  $('noiteEscura').addEventListener('pointerup',toqueNoite);
+  const fimNoite=a=>{ desligarNoite(); Mad.desde=0; sairTelaCheia(); abaAtual=a; voltarApp(); }; $('noiteAcordei').onclick=()=>fimNoite('noite'); $('noiteDiario').onclick=()=>{ $('dData').value=diaLocal(); fimNoite('diario'); };
+  $('madAgora').onclick=()=>{ if(liberado()){ Noite.plantao=null; abrirMadrugada(false); } }; $('madParar').onclick=fecharMadrugada;
+  $('nav').onclick=e=>{ const a=e.target.dataset?.aba; if(a) abrirAba(a); }; $('formDiario').onsubmit=salvarDiario; $('dData').onchange=e=>{ if(e.target.value) carregarNoite(e.target.value); }; $('dData').max=diaLocal();
+  $('exportar').onclick=()=>{ const u=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'})); el('a',{href:u,download:`limiar-${diaLocal()}.json`}).click(); setTimeout(()=>URL.revokeObjectURL(u),5000); };
+  $('importar').onclick=()=>$('arquivo').click(); $('arquivo').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; try{ const n=validar(JSON.parse(await f.text())); if(!confirm('Substituir os dados atuais pelos do arquivo?')) return; db=n; salvar(); location.reload(); }catch(x){ recado('Este arquivo não é uma cópia válida do Limiar.'); } };
+  $('apagar').onclick=()=>{ if(confirm('Apagar diário, sessões e cartas deste navegador? Não dá para desfazer.')){ try{ localStorage.removeItem(CHAVE); }catch(e){} location.reload(); } };
+  $('pausarJa').onclick=()=>{ if(confirm('Pausar os treinos por 2 semanas?')){ pausarTreino('pausa pedida por você'); recado('Treinos em pausa por 2 semanas.'); } }; $('reverTriagem').onclick=abrirTriagem;
+  Voz.carregar(); if('speechSynthesis' in window) speechSynthesis.onvoiceschanged=()=>Voz.carregar(); pintarVozes();
+  abrirAba('noite'); requestAnimationFrame(animar); if(!db.triagem) abrirTriagem();
+}
+iniciarApp();
+</script>
+</body>
+</html>
