@@ -22,6 +22,7 @@ pip install numpy scikit-learn
 python detector/baixar.py dados && python detector/treinar.py dados
 python detector/fases.py dados   # modelo das fases do resumo da manhã
 python detector/sessoes.py dados # mede a hora de acordar na madrugada e o detector no cochilo
+python detector/poder.py         # quantas noites o teste pessoal precisa
 node detector/lugares.js   # leva os cenários do index.html para o app
 ```
 

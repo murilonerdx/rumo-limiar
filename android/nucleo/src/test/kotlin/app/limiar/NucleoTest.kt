@@ -126,4 +126,32 @@ class NucleoTest {
         assertEquals(S, Refino.sugerir(F, listOf(), 0, 0).modo); assertEquals(M, Refino.sugerir(F, listOf(ses(S, 0)), 1, 0).modo); assertNull(Refino.sugerir(F, listOf(), 4, 0).modo)
         val b = List(3) { ses(M, 2) } + List(3) { ses(S, 0) }; assertEquals(M, Refino.sugerir(F, b, 1, 1).modo); assertEquals(S, Refino.sugerir(F, b, 1, 2).modo); assertEquals(S, Refino.sugerir(Foco.PROJECAO, b, 1, 0).modo, "cada treino tem a própria conta")
     }
+
+    @Test fun `sorteio equilibrado e imprevisível`() {
+        for (k in 1L..200L) for (b in 0 until 5) assertEquals(2, (0..3).sumOf { Teste.lado(k, b * 4 + it) }); val m = (1L..2000L).count { Teste.lado(it, 0) == 1 }; assertTrue(m in 850..1150, "$m")
+        assertTrue((1L..50L).map { k -> (0..7).map { Teste.lado(k, it) } }.toSet().size > 20)
+    }
+    @Test fun `chance e faixa batem com simulação`() {
+        val r = java.util.Random(3); fun gama(meio: Int): Double { var s = 0.0; repeat(meio) { val g = r.nextGaussian(); s += g * g / 2 }; return s } // Gama(meio/2)
+        for ((a, b) in listOf(Teste.Placar(14, 5) to Teste.Placar(14, 1), Teste.Placar(8, 0) to Teste.Placar(9, 0), Teste.Placar(20, 2) to Teste.Placar(30, 9))) {
+            val n = 60000; val x = DoubleArray(n) { gama(1 + 2 * a.lucidos) / (3 + a.noites) }; val c = x.count { it > gama(1 + 2 * b.lucidos) / (3 + b.noites) } / n.toDouble(); assertEquals(c, Teste.chance(a, b), .01); assertEquals(1.0, Teste.chance(a, b) + Teste.chance(b, a), 1e-3)
+            x.sort(); val f = a.faixa(); assertEquals(x[(n * .05).toInt()] * 7, f.first, .06); assertEquals(x[(n * .95).toInt()] * 7, f.second, .15)
+        }
+        assertEquals(Teste.Veredito.CEDO, Teste.veredito(Teste.Placar(7, 7), Teste.Placar(20, 0)).first); assertEquals(Teste.Veredito.FORTE to 1, Teste.veredito(Teste.Placar(14, 0), Teste.Placar(14, 8))); assertEquals(Teste.Veredito.NADA, Teste.veredito(Teste.Placar(14, 3), Teste.Placar(14, 2)).first)
+    }
+    @Test fun `avisos de sonho saem dos relatos`() {
+        val a = Avisos.achar(listOf("Eu estava na casa da minha avó e havia um elevador", "O elevador subia sem parar. Elevador, elevador!", "Duas casas e muita água", "Água na rua")); assertEquals(setOf("casa", "elevador", "água"), a.map { it.first }.toSet()); assertTrue(a.all { it.second == 2 }); assertTrue(Avisos.achar(listOf("um só relato com avião")).isEmpty())
+    }
+    @Test fun `calibragem acha a exigência que mais acerta`() {
+        val r = java.util.Random(5); val p = List(5 * 480) { val rem = r.nextDouble() < .35; ((if (rem) .55 else .38) + r.nextGaussian() * .12).coerceIn(0.0, 1.0) to rem }
+        val c = Calibragem.achar(p, 5, .40)!!; println(c); assertTrue(c.acerto > c.acertoAtual + .1 && c.minutos >= 30); assertNull(Calibragem.achar(p, 4, .4)); assertNull(Calibragem.achar(p.map { it.first to false }, 5, .4))
+    }
+    @Test fun `sons, voz gravada e estilo`() {
+        for (s in Som.entries) { val m = Sinal.mono(s, null); assertTrue(abs(m.first().toInt()) < 20 && abs(m.last().toInt()) < 20); assertTrue(m.maxOf { abs(it.toInt()) } in 25000..30000, s.nome); assertTrue((0 until 441).maxOf { abs(m[it].toInt()) } < 8000, "começa suave: ${s.nome}") }
+        val T = Sinal.TAXA; val fala = ShortArray(T * 5) { k -> if (k in T until 2 * T) (3000 * kotlin.math.sin(k * .03)).toInt().toShort() else (k % 7).toShort() }; val v = Sinal.preparaVoz(fala)!!
+        assertTrue(v.size in T..(T * 1.5).toInt()); assertTrue(v.maxOf { abs(it.toInt()) } > 25000); assertEquals(0, v.first().toInt()); assertNull(Sinal.preparaVoz(ShortArray(T * 3) { 5 })); assertNull(Sinal.preparaVoz(ShortArray(0))); assertEquals(2 * (T + v.size), Sinal.estereo(v, false).size)
+        val m = Maestro(estilo = Estilo(cada = 4, maximo = 10, subida = 0.0)); val q = (1..1000).filter { m.passo(4 + it / 120.0, Leitura(0.0, .9)) != null }; assertEquals(10, q.size); assertTrue(q.zipWithNext().all { (a, b) -> b - a == 4 })
+        assertNull(Maestro(estilo = Estilo(limiar = .6)).passo(5.0, Leitura(0.0, .5)))
+        val meu = Pessoal("Hoje eu percebo.", listOf("água"), 6, 1.4); for (r in listOf(Roteiro.montar(Foco.LUCIDO, null, false, meu), Roteiro.madrugada(Foco.LUCIDO, null, 10, false, meu))) { assertTrue(r.any { it.texto == "Quando aparecer água, vou lembrar que estou sonhando." } && r.any { it.texto == "Hoje eu percebo." }); assertTrue(r.zipWithNext().all { (a, b) -> a.t < b.t && a.volume > b.volume }) }
+    }
 }

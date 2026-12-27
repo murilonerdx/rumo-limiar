@@ -137,4 +137,41 @@ class CelularTest {
         t.abrir(3); foto(t, "12-ajustes"); t.chave("Ajustar pelo").isChecked = false; sessao(3, Modo.MADRUGADA, "Não", "Não acordei com"); assertEquals(1, d.aviso); assertTrue("Deu certo? Não" in d.resumo())
         d.modo = Modo.MADRUGADA; t.abrir(0); assertFalse(t.textos().any { it == "Começar a noite" }, "limite de 2 por semana"); foto(t, "13-limite"); d.modo = Modo.COCHILO; t.abrir(0); assertTrue(t.textos().any { it == "Começar o cochilo" }); foto(t, "14-casa")
     }
+
+    private fun Tela.par(s: String) = textos().let { t -> t[t.indexOf(s) + 1] }
+    private fun semente(lado: Int) = (1L..99L).first { Teste.lado(it, 0) == lado }
+    @Test fun `teste às cegas fica mudo no lado certo e não revela nada`() {
+        d.aceito = true; for (lado in 0..1) {
+            d.comecarTeste(Pergunta.SOM, semente(lado)); val (c, id) = comeca(Modo.COCHILO); val s = c.get(); assertEquals(Modo.SINAIS, Noite.modo, "o teste manda no jeito")
+            corre(s, 600, rem = .9); assertEquals(lado == 1, Noite.toques == 0); c.destroy(); d.ativa = id; val r = Robolectric.buildService(Noite::class.java).create().get(); r.onStartCommand(null, 0, 2); val antes = Noite.toques; corre(r, 640, rem = .9); assertEquals(lado == 1, Noite.toques == antes, "o lado sobrevive a uma queda"); r.onDestroy()
+            d.relatar(id, JSONObject().put("lucidos", 1).put("marcas", JSONArray(listOf("lucido")))); val t = Robolectric.buildActivity(Tela::class.java).setup().get()
+            for (ver in listOf<() -> Unit>({ t.detalhe(id) }, { t.abrir(0) }, { t.abrir(1) }, { t.abrir(4) })) { ver(); assertFalse(t.textos().any { it == "Tocados" || it.contains(Regex("\\d+ sinais")) || it == "Sinais no REM do Samsung" || it == "Com som" || it == "Sem som" }, t.textos().toString()) }
+            assertTrue("escondidos" in d.resumo()); assertEquals(1, d.placar()[lado].lucidos); t.encerrar(); assertTrue("escondidos" !in d.resumo()); d.arquivo(id).delete(); android.os.SystemClock.sleep(60_000)
+        }
+    }
+    private fun noiteTeste(dias: Int, lado: Int, lucidos: Int) { val id = System.currentTimeMillis() - dias * 86_400_000L; d.gravar(id, JSONObject().put("inicio", id).put("modo", "SINAIS").put("teste", d.testeId).put("lado", lado).put("relato", JSONObject().put("lucidos", lucidos).put("marcas", JSONArray()))) }
+    @Test fun `placar, resultado e uso nos ajustes`() {
+        d.aceito = true; val t = Robolectric.buildActivity(Tela::class.java).setup().get(); t.abrir(4); foto(t, "15-teste-vazio"); t.toca("Registrar esta manhã"); foto(t, "16-manha"); t.toca("Guardar"); assertEquals(1, d.manhas().size); assertFalse(t.textos().any { it.startsWith("Registrar esta manhã") })
+        d.comecarTeste(Pergunta.HORA, 7); val frio = d.ajuste; for (i in 1..28) noiteTeste(i, i % 2, if (i % 2 == 1 && i % 4 == 1) 1 else if (i % 2 == 1) 2 else 0)
+        assertEquals(listOf(14, 14), d.placar().map { it.noites }); assertEquals(29, d.manhas().size); t.abrir(4); foto(t, "17-teste"); assertTrue(t.textos().any { it == "Resultado forte: Após 6 horas rende mais para você." })
+        val id = System.currentTimeMillis() - 1000; d.gravar(id, JSONObject().put("inicio", id).put("toques", 9)); d.relatar(id, JSONObject().put("certo", 0).put("marcas", JSONArray(listOf("acordou")))); assertEquals(frio, d.ajuste, "ajuste automático parado no teste")
+        t.encerrar(); foto(t, "18-resultado"); t.toca("Usar nos meus"); assertEquals(6, d.inicioH); assertNull(d.pergunta); assertEquals(1, d.testes.size)
+    }
+    @Test fun `madrugada sorteada respeita o limite`() {
+        d.aceito = true; d.comecarTeste(Pergunta.JEITO, semente(0)); val t = Robolectric.buildActivity(Tela::class.java).setup().get(); assertTrue(t.textos().any { it == "Sorteado para hoje: Madrugada." }); assertTrue(t.textos().any { it == "Começar a noite" })
+        for (i in 1..2) { val id = System.currentTimeMillis() - i * 86_400_000L; d.gravar(id, JSONObject().put("inicio", id).put("modo", "MADRUGADA")) }; t.inicio(); assertFalse(t.textos().any { it == "Começar a noite" }); t.chave("Noite do teste").isChecked = false; assertTrue(t.textos().any { it.startsWith("Jeito") })
+    }
+    @Test fun `personalizar guarda tudo e chega à noite`() {
+        d.aceito = true; val t = Robolectric.buildActivity(Tela::class.java).setup().get(); for (i in 1..2) d.gravarRelato(i * 1000L, JSONObject().put("tipo", "Sonho").put("texto", "Um elevador $i"))
+        t.fino(); todos(t.window.decorView).filterIsInstance<CheckBox>().first { it.text.startsWith("elevador") }.isChecked = true; assertEquals(listOf("elevador"), d.avisos)
+        todos(t.window.decorView).filterIsInstance<EditText>().first().setText("a casa da minha avó"); t.toca("Adicionar aviso"); assertEquals(2, d.avisos.size); todos(t.window.decorView).filterIsInstance<EditText>().last().setText("Hoje eu percebo."); t.toca("Guardar frase"); assertEquals("Hoje eu percebo.", d.pessoal.frase); foto(t, "19-personalizar")
+        assertFalse(d.guardarVoz(ShortArray(44100))); assertTrue(d.guardarVoz(ShortArray(44100 * 2) { (6000 * kotlin.math.sin(it * .05)).toInt().toShort() })); assertTrue(d.voz()!!.maxOf { it.toInt() } > 25000)
+        d.sinal = Som.VOZ; d.maximo = 20; d.cada = 2; d.cochiloMin = 60; val (c, id) = comeca(Modo.COCHILO); val s = c.get(); assertEquals("VOZ", d.ler(id)!!.getString("som")); var i = 0; while (Noite.etapa == Noite.Etapa.DORMINDO && i < 200) { Noite.recebe(Epoca(1, 0.0, 58.0 + i % 9, 0.0, 70)); s.avanca(30); i++ }; assertTrue(i in 99..161, "$i"); assertTrue(Noite.toques <= 20); c.destroy()
+        d.restaurar(); assertEquals(Som.PADRAO, d.sinal); assertEquals(2, d.avisos.size); assertNotNull(d.voz())
+    }
+    @Test fun `calibrar usa noites com Samsung Health`() {
+        d.aceito = true; val r = java.util.Random(2)
+        for (n in 1..5) { val id = System.currentTimeMillis() - n * 86_400_000L; val l = JSONArray(); val sam = JSONArray(); for (e in 0 until 960) { val rem = (e / 40) % 3 == 0; l.put(JSONArray().put(e).put(((if (rem) .6 else .42) + r.nextGaussian() * .1).coerceIn(0.0, 1.0)).put(0.0).put(58).put(0.0)); if (e % 40 == 0) sam.put(JSONArray().put(id + e * 30000L).put(id + (e + 40) * 30000L).put(if (rem) 3 else 1)) }; d.gravar(id, JSONObject().put("inicio", id).put("comRelogio", 960).put("linha", l).put("samsung", sam)) }
+        val (n, c) = d.calibrar(); assertEquals(5, n); println(c); assertTrue(c!!.acerto > c.acertoAtual + .1); val t = Robolectric.buildActivity(Tela::class.java).setup().get(); t.fino(); t.toca("Usar a exigência"); assertTrue(d.limiar in 45..70); assertNotNull(d.estilo.limiar)
+    }
 }

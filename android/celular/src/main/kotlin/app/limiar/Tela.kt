@@ -56,7 +56,7 @@ class Tela : Activity() {
             addView(rola, LinearLayout.LayoutParams(-1, 0, 1f))
             if (abas) addView(LinearLayout(context).apply {
                 setBackgroundColor(Color.rgb(16, 12, 10))
-                ABAS.forEachIndexed { i, n -> addView(Button(context).apply { text = n; isAllCaps = false; textSize = 15f; stateListAnimator = null; background = null; isSelected = i == aba; setTextColor(if (i == aba) OURO else FRACO); setPadding(0, 0, 0, 0); setOnClickListener { aba = i; inicio() } }, LinearLayout.LayoutParams(0, px(56), 1f)) }
+                ABAS.forEach { (i, n) -> addView(Button(context).apply { text = n; isAllCaps = false; textSize = 14f; isSingleLine = true; stateListAnimator = null; background = null; isSelected = i == aba; setTextColor(if (i == aba) OURO else FRACO); setPadding(0, 0, 0, 0); setOnClickListener { aba = i; inicio() } }, LinearLayout.LayoutParams(0, px(56), 1f)) }
             })
         })
     }
@@ -90,7 +90,7 @@ class Tela : Activity() {
             !d.aceito -> cuidado()
             Noite.fase == Noite.Momento.TESTE -> teste()
             Noite.fase != Noite.Momento.NADA -> andamento()
-            else -> { nova(true); when (aba) { 0 -> casa(); 1 -> noites(); 2 -> diario(); else -> ajustes() } }
+            else -> { nova(true); when (aba) { 0 -> casa(); 1 -> noites(); 2 -> diario(); 4 -> testes(); else -> ajustes() } }
         }
     }
     fun abrir(i: Int) { aba = i; inicio() }
@@ -113,30 +113,36 @@ class Tela : Activity() {
         if (d.pausaAte > System.currentTimeMillis()) { texto("Pausa até ${d.data(d.pausaAte)}", 21f); texto("Pelo que você contou, é melhor descansar. Se o mal-estar continuar, procure um profissional de saúde."); return }
         val s = Saida.atual(this)
         texto("Deite, toque em começar e feche os olhos. O resto é por voz e som.")
+        val teste = d.pergunta; val sorteada = teste != null && d.noiteDeTeste
+        if (teste != null) chave("Noite do teste: ${teste.nome}", d.noiteDeTeste) { d.noiteDeTeste = it; inicio() }
+        val modo = if (sorteada) d.config(true).modo else d.modo
         val g = d.sugestao(); val livre = d.recentes(Modo.MADRUGADA) < Refino.MADRUGADAS_SEMANA
-        texto((g.modo?.let { "Para hoje: ${it.nome}. " } ?: "") + g.motivo, 16f, OURO, 14)
-        escolha("Jeito", Modo.entries.map { it.nome }, d.modo.ordinal) { d.modo = Modo.entries[it]; inicio() }
-        nota(d.modo.explica)
+        if (sorteada) texto(if (teste!!.cego) "O app já sorteou como será esta noite. Você só descobre no fim do teste." else "Sorteado para hoje: ${if (d.ladoDeHoje() == 0) teste.a else teste.b}.", 16f, OURO, 14)
+        else {
+            texto((g.modo?.let { "Para hoje: ${it.nome}. " } ?: "") + g.motivo, 16f, OURO, 14)
+            escolha("Jeito", Modo.entries.map { it.nome }, d.modo.ordinal) { d.modo = Modo.entries[it]; inicio() }
+            nota(d.modo.explica)
+        }
         escolha("Treino", Foco.entries.map { it.nome }, d.foco.ordinal) { d.foco = Foco.entries[it] }
         val l = listOf("Um por noite", "Nenhum") + Lugar.todos.map { it.nome }
         escolha("Lugar", l, when (d.lugar) { -1 -> 0; -2 -> 1; else -> d.lugar + 2 }) { d.lugar = when (it) { 0 -> -1; 1 -> -2; else -> it - 2 } }
-        if (d.modo == Modo.MADRUGADA && !livre) nota("Você já fez 2 madrugadas nesta semana. Escolha outro jeito para proteger o seu sono.")
-        else botao(if (d.modo == Modo.COCHILO) "Começar o cochilo" else "Começar a noite", j == null || j.has("relato")) { comecar() }
-        if (d.modo == Modo.COCHILO) nota("Não use o cochilo como despertador: o aviso do fim é baixo.")
+        if (modo == Modo.MADRUGADA && !livre) nota(if (sorteada) "Você já fez 2 madrugadas nesta semana. Descanse hoje, ou desligue \"Noite do teste\"." else "Você já fez 2 madrugadas nesta semana. Escolha outro jeito para proteger o seu sono.")
+        else botao(if (modo == Modo.COCHILO) "Começar o cochilo" else "Começar a noite", j == null || j.has("relato")) { comecar() }
+        if (modo == Modo.COCHILO) nota("Não use o cochilo como despertador: o aviso do fim é baixo.")
         nota(if (s.fone) "O som sai por: ${s.nome}." else "O som sai pelo celular. Conecte o fone antes, se quiser usá-lo.")
         botao("Testar som, fone e relógio", false, 18) { pedir(); ligar(Noite.TESTE) }
         if (!getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)) {
             texto("O Android pode fechar o app durante a noite.", 14f, FRACO, 18)
             botao("Permitir que rode a noite toda", false, 6) { runCatching { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) } }
         }
-        if (ultima != null && j != null && j.has("relato")) { secao("Última noite"); resumoCurto(ultima, NoiteVista(j, ultima)); botao("Ver a noite", false) { detalhe(ultima) } }
+        if (ultima != null && j != null && j.has("relato")) { secao("Última noite"); resumoCurto(j, NoiteVista(j, ultima)); botao("Ver a noite", false) { detalhe(ultima) } }
     }
-    private fun resumoCurto(id: Long, v: NoiteVista) {
+    private fun resumoCurto(j: JSONObject, v: NoiteVista) {
         v.resumo?.let { r -> par("Dormindo", Diario.tempo(r.dormindo)); par("REM", Diario.tempo(r.minutos(Fase.REM))); par("Despertares", r.despertares.size.toString()) }
-        par("Sinais", v.sinais.size.toString())
+        if (!d.escondida(j)) par("Sinais", v.sinais.size.toString())
     }
     private fun comecar() {
-        if (d.modo != Modo.COCHILO && d.recentes() >= 4) caixa().setTitle("Descanse hoje?").setMessage("Você já fez ${d.recentes()} noites em 7 dias. Noites sem sinal protegem o seu sono.").setPositiveButton("Descansar", null).setNegativeButton("Começar mesmo assim") { _, _ -> ligar(null) }.show()
+        if ((d.modo != Modo.COCHILO || d.pergunta != null && d.noiteDeTeste) && d.recentes() >= 4) caixa().setTitle("Descanse hoje?").setMessage("Você já fez ${d.recentes()} noites em 7 dias. Noites sem sinal protegem o seu sono.").setPositiveButton("Descansar", null).setNegativeButton("Começar mesmo assim") { _, _ -> ligar(null) }.show()
         else ligar(null)
     }
     private fun ligar(acao: String?) { startForegroundService(Intent(this, Noite::class.java).setAction(acao ?: "noite")); mao.postDelayed(::inicio, 400) }
@@ -196,11 +202,11 @@ class Tela : Activity() {
         } else nota("Com 3 noites de cada tipo, o app compara o que funciona melhor para você.")
         secao("Noite a noite")
         for (id in n.take(60)) { val j = d.ler(id) ?: continue; val m = j.optJSONObject("relato")?.optJSONArray("marcas").lista()
-            botao("${d.data(id)}, ${j.optString("foco").lowercase()}\n${j.optInt("toques")} sinais" + (if ("lucido" in m) ", lúcido" else "") + (if ("saida" in m) ", saída do corpo" else "") + (if (!j.has("relato")) ", falta contar" else ""), false, 8) { detalhe(id) } }
+            botao("${d.data(id)}, ${j.optString("foco").lowercase()}\n${if (d.escondida(j)) "Noite do teste" else "${j.optInt("toques")} sinais"}" + (if ("lucido" in m) ", lúcido" else "") + (if ("saida" in m) ", saída do corpo" else "") + (if (!j.has("relato")) ", falta contar" else ""), false, 8) { detalhe(id) } }
         botao("Copiar tudo para conversar", false, 20) { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Limiar", d.resumo())); avisa("Copiado.") }
     }
     fun detalhe(id: Long) {
-        nova(); val j = d.ler(id) ?: return inicio(); val v = NoiteVista(j, id); titulo(d.data(id)); val r = v.resumo
+        nova(); val j = d.ler(id) ?: return inicio(); val cega = d.escondida(j); val v = NoiteVista(j, id).also { if (cega) it.sinais.clear() }; titulo(d.data(id)); val r = v.resumo
         val modo = Diario.modoDe(j)
         texto("${modo.nome}. ${j.optString("foco")}. ${j.optString("lugar").ifEmpty { "Sem lugar" }}. Som por ${j.optString("saida").ifEmpty { "Celular" }}.", 16f, FRACO, 4)
         if (j.optInt("falhas") > 0) texto("O áudio falhou ${j.optInt("falhas")} vezes. Faça o teste de som antes da próxima noite.")
@@ -215,16 +221,16 @@ class Tela : Activity() {
             secao("Períodos de REM"); if (r.periodosRem.isEmpty()) texto("Nenhum período claro."); r.periodosRem.forEach { par("${d.hora(v.quando(it.ini))} a ${d.hora(v.quando(it.fim))}", Diario.tempo(it.minutos)) }
         } else if (modo == Modo.COCHILO) { secao("Cochilo"); par("Começou", d.hora(id)); par("Duração, sem o treino", Diario.tempo(v.epocas / 2.0)); if (j.optInt("comRelogio") > 0) par("REM provável", Diario.tempo(v.remProvavel)); nota("O cochilo é curto demais para estimar as outras fases.") }
         else texto(if (j.optInt("comRelogio") > 0) "O batimento falhou em boa parte da noite. Sem ele, não dá para estimar as fases." else "Noite sem relógio: não há fases do sono para mostrar.")
-        secao("Sinais"); par("Tocados", v.sinais.size.toString())
+        secao("Sinais"); if (cega) texto("Escondidos até o fim do teste.") else par("Tocados", v.sinais.size.toString())
         if (v.sinais.isNotEmpty()) { par("Primeiro e último", "${d.hora(v.quando(v.sinais.first()))} e ${d.hora(v.quando(v.sinais.last()))}"); if (r != null) par("Em REM, pela estimativa", "${r.sinaisEmRem} de ${v.sinais.size}"); par("Você se mexeu depois", "${j.optInt("despertares")} vezes") }
         if (v.marcas.isNotEmpty()) { secao("Durante a noite"); v.marcas.forEach { m -> if (m.tipo == "nota" && d.audio(id, "-${m.t}").exists()) botao("${d.hora(m.t)}: ouvir nota de voz", false, 8) { ouvir(d.audio(id, "-${m.t}")) } else par(d.hora(m.t), m.nome) } }
         if (Saude.existe && v.epocas > 1) {
             secao("Samsung Health")
             if (v.samsung.isEmpty()) { nota("Compare com as fases que o Samsung Health registrou."); botao("Buscar esta noite", false, 8) { buscar(id, j, v) } }
-            else { par("REM pelo Limiar", r?.let { Diario.tempo(it.minutos(Fase.REM)) } ?: "sem dados"); par("REM pelo Samsung", Diario.tempo(v.samsungMin(Fase.REM))); par("Sinais no REM do Samsung", "${v.sinaisNoRemSamsung()} de ${v.sinais.size}"); nota("Os dois são estimativas.") }
+            else { par("REM pelo Limiar", r?.let { Diario.tempo(it.minutos(Fase.REM)) } ?: "sem dados"); par("REM pelo Samsung", Diario.tempo(v.samsungMin(Fase.REM))); if (!cega) par("Sinais no REM do Samsung", "${v.sinaisNoRemSamsung()} de ${v.sinais.size}"); nota("Os dois são estimativas.") }
         }
         secao("O que você viveu")
-        j.optJSONObject("relato")?.let { q -> Diario.CERTO[q.optInt("certo", -1)]?.let { par("Deu certo?", it) }; q.optJSONArray("marcas").lista().forEach { texto(Diario.nomeDaMarca(it)) }; if (q.optString("texto").isNotEmpty()) texto(q.optString("texto")) }
+        j.optJSONObject("relato")?.let { q -> par("Sonhos lúcidos", Diario.lucidos(q).toString()); Diario.CERTO[q.optInt("certo", -1)]?.let { par("Deu certo?", it) }; q.optJSONArray("marcas").lista().forEach { texto(Diario.nomeDaMarca(it)) }; if (q.optString("texto").isNotEmpty()) texto(q.optString("texto")) }
         if (d.audio(id).exists()) botao("Ouvir meu relato", false) { ouvir(d.audio(id)) }
         botao(if (j.has("relato")) "Mudar o relato" else "Contar", !j.has("relato")) { relato(id) }
         botao("Voltar", j.has("relato")) { abrir(1) }
@@ -252,13 +258,129 @@ class Tela : Activity() {
         val j = d.ler(id); val modo = j?.let(Diario::modoDe) ?: Modo.SINAIS; val velho = j?.optJSONObject("relato"); val marcas = velho?.optJSONArray("marcas").lista().toMutableSet()
         val certo = deuCerto(velho?.optInt("certo", -1) ?: -1)
         nota(if (d.refinar) "A resposta ajusta as próximas noites." else "O ajuste automático está desligado.")
+        var sonhos = velho?.optInt("sonhos") ?: 0; var lucidos = Diario.lucidos(velho); contagem(sonhos, lucidos, { sonhos = it }, { lucidos = it })
         texto("Marque o que aconteceu", topo = 22)
         for ((k, v) in Diario.EXTRAS[modo].orEmpty() + Diario.MARCAS) põe(CheckBox(this).apply { text = v; textSize = 17f; setTextColor(CLARO); minHeight = px(48); isChecked = k in marcas; setOnCheckedChangeListener { _, s -> if (s) marcas += k else marcas -= k } }, 0)
         val t = campo(velho?.optString("texto").orEmpty(), "Escreva aqui, ou dite pelo microfone do teclado")
         botao("Guardar") {
-            pararAudio()
-            if (d.relatar(id, JSONObject().put("certo", certo()).put("marcas", JSONArray(marcas.toList())).put("texto", t.text.toString().trim()))) abrir(0) else detalhe(id)
+            pararAudio(); if (lucidos > 0) marcas += "lucido" else if ("lucido" in marcas) lucidos = 1
+            if (d.relatar(id, JSONObject().put("sonhos", maxOf(sonhos, lucidos)).put("lucidos", lucidos).put("certo", certo()).put("marcas", JSONArray(marcas.toList())).put("texto", t.text.toString().trim()))) abrir(0) else detalhe(id)
         }
+    }
+
+    private fun contagem(s: Int, l: Int, fs: (Int) -> Unit, fl: (Int) -> Unit) {
+        val n = (0..6).map { it.toString() }
+        escolha("Sonhos que lembro", n, s.coerceIn(0, 6), fs); escolha("Sonhos lúcidos", n, l.coerceIn(0, 6), fl)
+        nota("Só conte como lúcido se você percebeu, durante o sonho, que estava sonhando.")
+    }
+    /** Manhã sem o app. Serve de comparação para as noites com ele. */
+    fun manha(id: Long) {
+        val velho = d.relato(id); var s = velho?.optInt("sonhos") ?: 0; var l = velho?.optInt("lucidos") ?: 0
+        nova(); titulo("Manhã sem o app"); contagem(s, l, { s = it }, { l = it }); val t = campo(velho?.optString("texto").orEmpty(), "O que você sonhou?")
+        botao("Guardar") { d.gravarRelato(id, JSONObject().put("tipo", Diario.MANHA).put("sonhos", maxOf(s, l)).put("lucidos", l).put("texto", t.text.toString().trim())); abrir(4) }
+        if (velho != null) botao("Apagar", false) { d.apagarRelato(id); abrir(4) }
+    }
+
+    // ---- aba Teste ----
+    private fun vezes(x: Double) = String.format(java.util.Locale("pt", "BR"), "%.1f", x)
+    private fun testes() {
+        titulo("Seus sonhos lúcidos"); val m = d.manhas(); val agora = System.currentTimeMillis()
+        if (m.none { d.data(it.t) == d.data(agora) }) botao("Registrar esta manhã sem o app") { manha(agora) }
+        if (m.isEmpty()) texto("Comece com 7 manhãs sem o app. Elas mostram quantos sonhos lúcidos você já tem por semana.")
+        else {
+            secao("Por semana")
+            val sem = (m.groupBy { ((agora - it.t) / (7 * 86_400_000L)).toInt() }).toSortedMap()
+            for ((k, l) in sem.entries.take(8)) par(if (k == 0) "Últimos 7 dias" else if (k == 1) "Uma semana antes" else "$k semanas antes", l.sumOf { it.lucidos }.let { "$it ${if (it == 1) "lúcido" else "lúcidos"}, ${l.size} ${if (l.size == 1) "manhã" else "manhãs"}" })
+            secao("Antes e depois"); val (com, sem2) = m.partition { it.comApp }
+            for ((n, l) in listOf("Sem o app" to sem2, "Com o app" to com)) par(n, if (l.isEmpty()) "sem manhãs" else "${vezes(Teste.Placar(l.size, l.sumOf { it.lucidos }).porSemana)} por semana, ${l.size} ${if (l.size == 1) "manhã" else "manhãs"}")
+            nota(if (sem2.size < 7) "Faltam ${7 - sem2.size} manhãs sem o app para uma comparação justa." else "Esta comparação ainda mistura expectativa e acaso. O teste abaixo separa melhor.")
+        }
+        val p = d.pergunta
+        if (p != null) {
+            secao("Teste em andamento"); texto(p.nome, 19f); texto(p.explica, 15f, FRACO, 4)
+            val (a, b) = d.placar(); val (v, lado) = Teste.veredito(a, b); val mostra = !p.cego || v == Teste.Veredito.FORTE
+            par("Noites contadas", "${a.noites + b.noites}")
+            if (mostra && v != Teste.Veredito.CEDO) lados(p, a, b)
+            texto(when (v) { Teste.Veredito.CEDO -> "Ainda é cedo. A primeira leitura sai com ${Teste.MINIMO} noites de cada lado."; Teste.Veredito.FORTE -> "Resultado forte: ${if (lado == 0) p.a else p.b} rende mais para você."
+                Teste.Veredito.INDICIO -> if (p.cego) "Há um indício de diferença. Continue para confirmar." else "Indício a favor de: ${if (lado == 0) p.a else p.b}. Continue para confirmar."; else -> "Ainda não dá para saber. A diferença pode ser acaso." })
+            nota("Continue sua vida igual: mesmo horário, mesmo treino. Durante o teste, os ajustes automáticos ficam parados.")
+            botao("Encerrar e ver o resultado", v == Teste.Veredito.FORTE) { caixa().setTitle("Encerrar o teste?").setMessage("Depois de ver o resultado, este teste não pode continuar.").setPositiveButton("Encerrar") { _, _ -> encerrar() }.setNegativeButton("Cancelar", null).show() }
+        } else {
+            secao("Teste o que funciona em você"); texto("O app sorteia como será cada noite e compara os sonhos lúcidos por semana.")
+            Pergunta.entries.forEach { q -> botao(q.nome, false, 10) { propor(q) } }
+            nota("Tenha paciência: diferenças do tamanho das vistas em estudos podem pedir 30 a 60 noites de cada lado.")
+        }
+        if (d.testes.isNotEmpty()) { secao("Testes encerrados"); d.testes.forEach { (t, s) -> texto("${d.data(t)}. $s", 15f) } }
+    }
+    private fun lados(p: Pergunta, a: Teste.Placar, b: Teste.Placar) = listOf(p.a to a, p.b to b).forEach { (n, x) -> val f = x.faixa(); par(n, "${emNoites(x)}"); nota("Perto de ${vezes(x.porSemana)} por semana. Faixa provável: ${vezes(f.first)} a ${vezes(f.second)}.") }
+    private fun emNoites(x: Teste.Placar) = "${x.lucidos} em ${x.noites} ${if (x.noites == 1) "noite" else "noites"}"
+    private fun propor(p: Pergunta) {
+        if (p == Pergunta.VOZ && d.voz() == null) { avisa("Grave a sua voz primeiro."); fino(); return }
+        val base = d.manhas().count { !it.comApp }
+        caixa().setTitle(p.nome).setMessage("${p.explica}\n\nCada noite será sorteada entre \"${p.a}\" e \"${p.b}\"." + if (base < 7) "\n\nVocê tem $base de 7 manhãs sem o app. Pode começar assim mesmo." else "").setPositiveButton("Começar o teste") { _, _ -> d.comecarTeste(p); inicio() }.setNegativeButton("Cancelar", null).show()
+    }
+    fun encerrar() {
+        val p = d.pergunta ?: return; val (a, b) = d.placar(); val (v, lado) = Teste.veredito(a, b); val bom = if (lado == 0) p.a else p.b
+        val fim = when (v) { Teste.Veredito.CEDO -> "Poucas noites para concluir."; Teste.Veredito.NADA -> "Não deu para separar os dois lados."; Teste.Veredito.INDICIO -> "Indício a favor de: $bom."; Teste.Veredito.FORTE -> "Resultado forte a favor de: $bom." }
+        d.encerrarTeste("${p.nome} ${p.a}: ${emNoites(a)}. ${p.b}: ${emNoites(b)}. $fim")
+        nova(); titulo("Resultado"); texto(p.nome, 19f); lados(p, a, b); texto(fim, 19f, OURO, 20)
+        nota("Chance estimada de \"$bom\" render mais: ${(maxOf(Teste.chance(a, b), Teste.chance(b, a)) * 100).toInt()}%. Mesmo um resultado forte pode enganar.")
+        if (!p.cego && (v == Teste.Veredito.INDICIO || v == Teste.Veredito.FORTE)) botao("Usar nos meus ajustes") { d.aplicar(p, lado); avisa("Pronto."); abrir(3) }
+        botao("Voltar", false) { abrir(4) }
+    }
+
+    // ---- ajuste fino ----
+    fun fino() {
+        nova(); titulo("Personalizar")
+        if (d.pergunta != null) texto("Há um teste em andamento. Mudar algo aqui pode estragar a comparação.", 16f, OURO)
+        secao("Seu sinal"); val sons = Som.entries.filter { it != Som.VOZ || d.voz() != null }
+        escolha("Som", sons.map { it.nome }, sons.indexOf(d.sinal).coerceAtLeast(0)) { d.sinal = sons[it] }
+        botao(if (d.voz() == null) "Gravar minha voz como sinal" else "Gravar minha voz de novo", false, 10) { gravarSinal() }
+        nota("Diga algo curto e calmo, como \"isto é um sonho\". O app corta o silêncio e iguala o volume.")
+        botao("Ouvir em teste", false, 10) { pedir(); ligar(Noite.TESTE) }
+        secao("Seus avisos de sonho"); nota("O treino passa a dizer: \"Quando aparecer ..., vou lembrar que estou sonhando.\"")
+        val achados = Avisos.achar(d.textos()); val todos = (d.avisos + achados.map { it.first }).distinct()
+        todos.forEach { a -> põe(CheckBox(this).apply { text = a + (achados.firstOrNull { it.first == a }?.let { ", em ${it.second} relatos" } ?: ""); textSize = 17f; setTextColor(CLARO); minHeight = px(48); isChecked = a in d.avisos; setOnCheckedChangeListener { _, s -> d.avisos = if (s) (d.avisos + a).distinct() else d.avisos - a } }, 0) }
+        if (achados.isEmpty()) nota("Quando algo se repetir em 2 relatos escritos, aparece aqui.")
+        val novo = linha("", "Outro aviso, como: a casa da minha avó"); botao("Adicionar aviso", false, 8) { novo.text.toString().trim().let { if (it.isNotEmpty()) { d.avisos = (d.avisos + it).distinct().take(6); fino() } } }
+        secao("Sua frase"); val f = linha(d.frase, "Hoje eu percebo que estou sonhando."); botao("Guardar frase", false, 8) { d.frase = f.text.toString().trim(); avisa("Guardada. Ela entra no treino.") }
+        secao("Voz do treino"); lista("Ritmo", listOf("Bem lento" to 70, "Lento" to 82, "Normal" to 100), Math.round(d.vozRitmo * 100)) { d.vozRitmo = it / 100f }
+        lista("Tom", listOf("Grave" to 80, "Médio" to 95, "Agudo" to 115), Math.round(d.vozTom * 100)) { d.vozTom = it / 100f }
+        lista("Pausas", listOf("Curtas" to 70, "Normais" to 100, "Longas" to 150), d.pausas) { d.pausas = it }
+        lista("Repetições do treino", listOf("Automático" to 0, "1" to 1, "2" to 2, "4" to 4, "6" to 6), d.repete) { d.repete = it }
+        secao("Sinais durante o sono"); lista("Intervalo mínimo", listOf("30 segundos" to 1, "1 minuto" to 2, "2 minutos" to 4, "5 minutos" to 10), d.cada) { d.cada = it }
+        lista("Máximo por noite", listOf("Sem limite" to 0, "20" to 20, "40" to 40, "80" to 80, "150" to 150), d.maximo) { d.maximo = it }
+        lista("Subida do volume", listOf("Nenhuma" to 0, "Suave" to 3, "Normal" to 6), d.subida) { d.subida = it }
+        lista("Cochilo", listOf("60 minutos" to 60, "90 minutos" to 90, "120 minutos" to 120), d.cochiloMin) { d.cochiloMin = it }
+        secao("Detector no seu corpo")
+        val (n, c) = d.calibrar(); val falta = d.noites().filter { id -> d.ler(id)?.let { !it.has("samsung") && it.optInt("comRelogio") > 240 && Diario.modoDe(it) != Modo.COCHILO } == true }.take(20)
+        texto(if (d.limiar > 0) "Usando a sua exigência pessoal: ${d.limiar}%." else "Usando o ajuste \"${d.rigor.nome}\".")
+        if (c == null) nota("Com ${Calibragem.NOITES} noites do Samsung Health, o app calcula a melhor exigência para você. Já tem $n.")
+        else { par("Sinais em REM, hoje", "${(c.acertoAtual * 100).toInt()}%"); par("Com a exigência pessoal", "${(c.acerto * 100).toInt()}%"); nota("Medido em $n noites, contra o Samsung Health, que também erra."); if (c.acerto > c.acertoAtual + .03) botao("Usar a exigência pessoal", true, 10) { d.limiar = Math.round(c.limiar * 100).toInt(); fino() } }
+        if (d.limiar > 0) botao("Voltar à exigência comum", false, 10) { d.limiar = 0; fino() }
+        if (Saude.existe && falta.isNotEmpty()) botao("Buscar ${falta.size} noites no Samsung Health", false, 10) { if (!Saude.liberado(this)) requestPermissions(arrayOf(Saude.PERMISSAO), 3) else buscarTodas(falta, 0) }
+        botao("Restaurar os ajustes de fábrica", false, 30) { caixa().setTitle("Restaurar os ajustes?").setMessage("Volumes, diário, frase, avisos e voz gravada continuam.").setPositiveButton("Restaurar") { _, _ -> d.restaurar(); fino() }.setNegativeButton("Cancelar", null).show() }
+        botao("Voltar", true, 10) { abrir(3) }
+    }
+    private fun linha(s: String, dica: String) = EditText(this).apply { hint = dica; setHintTextColor(FRACO); setTextColor(CLARO); textSize = 17f; isSingleLine = true; setText(s) }.also { põe(it, 8) }
+    private fun lista(n: String, l: List<Pair<String, Int>>, atual: Int, f: (Int) -> Unit) = escolha(n, l.map { it.first }, l.indexOfFirst { it.second == atual }.coerceAtLeast(0)) { f(l[it].second) }
+    private fun buscarTodas(l: List<Long>, achou: Int) {
+        val id = l.firstOrNull() ?: run { avisa("$achou noites encontradas."); if (dentro) fino(); return }; val j = d.ler(id) ?: return buscarTodas(l.drop(1), achou); val v = NoiteVista(j, id)
+        Saude.ler(this, id - 3600_000L, v.quando(v.epocas) + 3 * 3600_000L) { a, _ -> val ok = a != null && a.length() > 0; if (ok) d.gravar(id, j.put("samsung", a)); buscarTodas(l.drop(1), achou + if (ok) 1 else 0) }
+    }
+    /** Grava 5 s direto do microfone. O mesmo som serve no treino e durante o sono. */
+    @android.annotation.SuppressLint("MissingPermission") private fun gravarSinal() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 2); return }
+        avisa("Fale agora. Gravo por 5 segundos.")
+        Thread {
+            val bruto = ShortArray(5 * Sinal.TAXA)
+            val ok = runCatching {
+                val r = android.media.AudioRecord(MediaRecorder.AudioSource.MIC, Sinal.TAXA, android.media.AudioFormat.CHANNEL_IN_MONO, android.media.AudioFormat.ENCODING_PCM_16BIT, Sinal.TAXA * 2)
+                try { r.startRecording(); var n = 0; while (n < bruto.size) { val k = r.read(bruto, n, bruto.size - n); if (k <= 0) break; n += k }; r.stop() } finally { r.release() }
+                d.guardarVoz(bruto)
+            }.getOrDefault(false)
+            runOnUiThread { if (ok) { d.sinal = Som.VOZ; avisa("Pronto. Sua voz agora é o sinal.") } else avisa("Não ouvi a sua voz. Tente mais perto do microfone."); if (dentro && !isDestroyed) fino() }
+        }.start()
     }
 
     // ---- aba Diário ----
@@ -276,7 +398,7 @@ class Tela : Activity() {
                 val tipo = if (!noite) j.optString("tipo") else if ("lucido" in m) "Sonho lúcido" else if ("saida" in m) "Viagem astral" else "Noite"
                 val s = "${d.data(id)}. $tipo${Diario.CERTO[j.optInt("certo", -1)]?.let { ". Deu certo: ${it.lowercase()}" } ?: ""}\n${j.optString("texto").ifEmpty { "Sem texto" }.take(140)}"
                 if (q.isNotBlank() && !("$tipo ${j.optString("texto")}").contains(q.trim(), true)) continue
-                botao(s, false, 8) { if (noite) detalhe(id) else solto(id) }.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                botao(s, false, 8) { if (noite) detalhe(id) else if (j.optString("tipo") == Diario.MANHA) manha(id) else solto(id) }.gravity = Gravity.START or Gravity.CENTER_VERTICAL
                 if (++n >= 60) break
             }
             if (n == 0) texto("Nada com essa palavra."); col = fora
@@ -298,6 +420,7 @@ class Tela : Activity() {
     // ---- aba Ajustes ----
     private fun ajustes() {
         titulo("Ajustes")
+        botao("Personalizar som, voz, frases e detector") { fino() }
         secao("Sinais"); escolha("Começar após", HORAS.map { "$it horas" }, HORAS.indexOf(d.inicioH).coerceAtLeast(0)) { d.inicioH = HORAS[it] }
         escolha("Quando tocar", Rigor.entries.map { it.nome }, d.rigor.ordinal) { d.rigor = Rigor.entries[it] }
         volumes(); chave("Vibrar o relógio junto com o som", d.vibrar) { d.vibrar = it }
@@ -335,7 +458,7 @@ class Tela : Activity() {
         val q = mutableListOf(Manifest.permission.RECORD_AUDIO); if (Build.VERSION.SDK_INT >= 33) q += Manifest.permission.POST_NOTIFICATIONS
         q.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }.takeIf { it.isNotEmpty() }?.let { requestPermissions(it.toTypedArray(), 1) }
     }
-    companion object { val OURO = Color.rgb(224, 160, 80); val CLARO = Color.rgb(242, 226, 205); val FRACO = Color.rgb(168, 145, 120); val ABAS = listOf("Noite", "Noites", "Diário", "Ajustes"); val HORAS = listOf(3, 4, 5, 6); val JANELAS = listOf(5.0, 5.5, 6.0)
+    companion object { val OURO = Color.rgb(224, 160, 80); val CLARO = Color.rgb(242, 226, 205); val FRACO = Color.rgb(168, 145, 120); val ABAS = listOf(0 to "Noite", 1 to "Noites", 4 to "Teste", 2 to "Diário", 3 to "Ajustes"); val HORAS = listOf(3, 4, 5, 6); val JANELAS = listOf(5.0, 5.5, 6.0)
         private fun h(x: Double) = "${x.toInt()} h" + ((x * 60).toInt() % 60).let { if (it > 0) " $it" else "" }
         fun janela(x: Double) = "${h(x)} e ${h(x + 1.25)} de sono" }
 }

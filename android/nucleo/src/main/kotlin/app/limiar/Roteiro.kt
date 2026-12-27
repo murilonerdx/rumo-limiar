@@ -10,6 +10,11 @@ data class Lugar(val id: String, val nome: String, val frase: String, val ver: L
 /** Um momento do treino. Sem [texto], toca o sinal. [grava] é por quantos segundos o app grava a voz depois da frase. */
 data class Momento(val t: Int, val texto: String?, val volume: Double, val grava: Int = 0)
 
+/** O que a pessoa escreveu e escolheu para o treino. [repete] 0 deixa o app decidir. */
+data class Pessoal(val frase: String = "", val avisos: List<String> = listOf(), val repete: Int = 0, val pausas: Double = 1.0) {
+    val falas get() = avisos.map { "Quando aparecer $it, vou lembrar que estou sonhando." } + listOf(frase).filter { it.isNotBlank() }
+}
+
 /** Treino falado, todo de olhos fechados. Os intervalos do fim são os do estudo de Konkoly e colegas (2024). */
 object Roteiro {
     private val INTERVALOS = listOf(45, 70, 55, 65, 70, 80, 65, 60, 75, 75, 90, 120)
@@ -25,9 +30,9 @@ object Roteiro {
             "Sem mexer o corpo, imagine que você rola para o lado e sai da cama.",
             "Fique atento e calmo, até o próximo som."))
 
-    fun montar(foco: Foco, lugar: Lugar?, completo: Boolean): List<Momento> {
+    fun montar(foco: Foco, lugar: Lugar?, completo: Boolean, meu: Pessoal = Pessoal()): List<Momento> {
         val r = ArrayList<Momento>(); var t = 4
-        fun diz(s: String, pausa: Int) { r += Momento(t, s, 0.0); t += 2 + s.length / 12 + pausa }
+        fun diz(s: String, pausa: Int) { r += Momento(t, s, 0.0); t += 2 + s.length / 12 + (pausa * meu.pausas).toInt() }
         fun som(depois: Int) { r += Momento(t, null, 0.0); t += depois }
         diz("Feche os olhos. Daqui em diante, você só escuta.", 5)
         diz("O celular fica ao lado do travesseiro. O relógio, no pulso.", 5)
@@ -42,8 +47,9 @@ object Roteiro {
         }
         diz("Agora, o seu sinal. Ele vai voltar durante os seus sonhos.", 3)
         val mente = MENTE.getValue(foco)
-        repeat(if (completo) 4 else 1) { som(6); mente.forEach { diz(it, 7) } }
+        repeat(if (meu.repete > 0) meu.repete else if (completo) 4 else 1) { som(6); mente.forEach { diz(it, 7) } }
         lugar?.let { diz(it.frase, 6) }
+        meu.falas.forEach { diz(it, 7) }
         diz("O som volta mais algumas vezes, sem instruções. Desperte por dentro a cada som e deixe o sono vir.", 8)
         INTERVALOS.forEach { som(it) }
         // Voz e sinal só diminuem ao longo do treino.
@@ -64,7 +70,7 @@ object Roteiro {
     val VIGILIAS = listOf(5, 10, 30)
 
     /** Treino da madrugada: lembrar o sonho, achar o que era estranho, voltar a ele e dormir de novo. */
-    fun madrugada(foco: Foco, lugar: Lugar?, minutos: Int, grava: Boolean): List<Momento> {
+    fun madrugada(foco: Foco, lugar: Lugar?, minutos: Int, grava: Boolean, meu: Pessoal = Pessoal()): List<Momento> {
         val r = ArrayList<Momento>(); var t = 2; val fim = minutos * 60
         fun diz(s: String, pausa: Int, g: Int = 0) { r += Momento(t, s, 0.0, g); t += 2 + s.length / 12 + pausa }
         fun som(depois: Int) { r += Momento(t, null, 0.0); t += depois }
@@ -79,6 +85,7 @@ object Roteiro {
             diz("Deite de novo e solte o corpo.", 20)
         }
         val volta = VOLTA.getValue(foco); val pausa = if (minutos <= 5) 5 else 12
+        meu.falas.forEach { diz(it, 7) }
         do { volta.forEach { diz(it, pausa) }; som(12) } while (t < fim - if (minutos <= 5) 90 else 150)
         diz("Pronto. Deixe o sono vir. O sinal volta mais tarde, bem baixo.", 5)
         som(30); som(30)

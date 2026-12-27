@@ -64,6 +64,9 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     private var tentativa = 0
     private val filaMadrugada = Any()
     private var j = JSONObject()
+    private lateinit var conf: Config
+    private var mono = Sinal.pcm
+    private var estereo = Sinal.fone
     private var micLiberado = false
 
     override fun onBind(i: Intent?) = null
@@ -74,13 +77,14 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         val retoma = i == null && diario.ativa > 0
         if (i == null && !retoma) { stopSelf(); return START_NOT_STICKY }
         fase = if (teste) Momento.TESTE else if (retoma) Momento.SONO else Momento.TREINO
-        toques = 0; toqueFone = ""; etapa = Etapa.DORMINDO; modo = diario.modo; frente(!retoma)
+        toques = 0; toqueFone = ""; etapa = Etapa.DORMINDO; conf = if (retoma) diario.configDa(diario.ativa) else if (teste) diario.config(false) else diario.config(true); modo = conf.modo; frente(!retoma)
+        if (conf.som != Som.PADRAO) { mono = Sinal.mono(conf.som, diario.voz()); estereo = Sinal.estereo(mono, conf.som != Som.VOZ) }
         trava = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "limiar:noite").apply { acquire(12 * 3600_000L) }
-        voz = TextToSpeech(this) { r -> if (r == TextToSpeech.SUCCESS) { voz?.language = Locale("pt", "BR"); voz?.setSpeechRate(.82f); voz?.setPitch(.95f); voz?.setAudioAttributes(ATR); vozPronta = true } }
+        voz = TextToSpeech(this) { r -> if (r == TextToSpeech.SUCCESS) { voz?.language = Locale("pt", "BR"); voz?.setSpeechRate(diario.vozRitmo); voz?.setPitch(diario.vozTom); voz?.setAudioAttributes(ATR); vozPronta = true } }
         Wearable.getMessageClient(this).addListener(this)
         when {
             teste -> { olharSaida(); testar() }
-            retoma -> { id = diario.ativa; j = diario.ler(id) ?: JSONObject().put("inicio", id); modo = Diario.modoDe(j); toques = j.optInt("toques"); falhas = j.optInt("falhas"); olharSaida(); inicioSono = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - id - j.optLong("treinoMs")); vigiar() }
+            retoma -> { id = diario.ativa; j = diario.ler(id) ?: JSONObject().put("inicio", id); toques = j.optInt("toques"); falhas = j.optInt("falhas"); olharSaida(); inicioSono = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - id - j.optLong("treinoMs")); vigiar() }
             else -> treinar()
         }
         som.registerAudioDeviceCallback(aparelhos, mao)
@@ -119,7 +123,7 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     private fun tocar(forca: Double, minimo: Double = 0.0) {
         surdoAte = SystemClock.elapsedRealtime() + 5000 // o próprio som não pode contar como movimento
         val v = maxOf(diario.volume(saida.fone) * forca, minimo).coerceAtMost(if (saida.fone) .4 else .8)
-        runCatching { trilha?.release(); trilha = null; trilha = (if (saida.fone) faixa(Sinal.fone, Sinal.TAXA, 2) else faixa(Sinal.pcm, Sinal.TAXA, 1)).apply { setVolume(v.toFloat()); play() } }.onFailure { falhas++ }
+        runCatching { trilha?.release(); trilha = null; trilha = (if (saida.fone) faixa(estereo, Sinal.TAXA, 2) else faixa(mono, Sinal.TAXA, 1)).apply { setVolume(v.toFloat()); play() } }.onFailure { falhas++ }
     }
     private fun falar(s: String, v: Double) { if (vozPronta) voz?.speak(s, TextToSpeech.QUEUE_ADD, Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, v.toFloat()) }, "f") }
 
@@ -178,9 +182,9 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     // ---- treino ----
     private fun treinar() {
         id = System.currentTimeMillis(); val lugar = diario.lugarDaNoite(); val completo = if (modo == Modo.COCHILO) false else when (diario.treino) { 1 -> true; 2 -> false; else -> diario.noites().size < 2 }
-        val r = Roteiro.montar(diario.foco, lugar, completo); val total = Roteiro.duracao(r)
+        val r = Roteiro.montar(diario.foco, lugar, completo, diario.pessoal); val total = Roteiro.duracao(r)
         diario.ativa = id; saida = Saida.atual(this)
-        j.put("inicio", id).put("modo", modo.name).put("foco", diario.foco.nome).put("lugar", lugar?.nome ?: "").put("treinoMs", total * 1000L).put("fone", saida.fone).put("saida", saida.nome).put("rigor", diario.rigor.nome).put("inicioH", diario.inicioH); olharSaida(); salvar()
+        j.put("inicio", id).put("modo", modo.name).put("foco", diario.foco.nome).put("lugar", lugar?.nome ?: "").put("treinoMs", total * 1000L).put("fone", saida.fone).put("saida", saida.nome).put("rigor", diario.rigor.nome).put("inicioH", conf.inicioH).put("som", conf.som.name); if (conf.mudo) j.put("mudo", true); conf.teste?.let { j.put("teste", it.first).put("lado", it.second) }; olharSaida(); salvar()
         val t0 = SystemClock.elapsedRealtime()
         for (m in r) mao.postDelayed({ if (m.texto == null) tocar(1.0, (if (saida.fone) .05 else .12) * m.volume) else falar(m.texto!!, (if (saida.fone) .4 else .7) * m.volume) }, m.t * 1000L)
         if (saida.fone && diario.fundo) {
@@ -196,8 +200,8 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         fase = Momento.SONO; runCatching { fundo?.release() }; fundo = null; voz?.stop(); coletor.fechar(); tinhaRelogio = relogioOk()
         getSystemService(SensorManager::class.java).let { s -> s.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { s.registerListener(this, it, 40_000, mao) } }
         when (modo) {
-            Modo.SINAIS -> maestro = Maestro(diario.inicioH.toDouble(), diario.rigor)
-            Modo.COCHILO -> { maestro = Maestro(1 / 6.0, diario.rigor, semRelogioH = 2 / 3.0, tardeH = 99.0); detector = DetectorRem(inicioH = 6.0); despertador = Despertador(80 / 60.0, 110 / 60.0) }
+            Modo.SINAIS -> maestro = Maestro(conf.inicioH.toDouble(), diario.rigor, estilo = diario.estilo)
+            Modo.COCHILO -> { maestro = Maestro(1 / 6.0, diario.rigor, semRelogioH = 2 / 3.0, tardeH = 99.0, estilo = diario.estilo); detector = DetectorRem(inicioH = 6.0); despertador = diario.cochiloMin.let { Despertador((it - 10) / 60.0, (it + 20) / 60.0) } }
             Modo.MADRUGADA -> if (j.has("voltouH")) maestroDepois(j.getDouble("voltouH")) else despertador = diario.janelaH.let { Despertador(it, it + 1.25) }
         }
         proxima = SystemClock.elapsedRealtime() + 30_000; mao.postDelayed(::epoca, 30_000)
@@ -208,7 +212,7 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         val e = ultima.takeIf { relogioOk() }
         if ((e != null) != tinhaRelogio) { tinhaRelogio = e != null; marcar(if (tinhaRelogio) "relogioVoltou" else "relogioSaiu") }
         val l = Leitura(e?.atividade ?: colchao, if (modo == Modo.COCHILO) e?.let { detector?.epoca(it.atividade, it.batimento) } else e?.rem)
-        val v = if (etapa == Etapa.DORMINDO) maestro?.passo(h, l) else null
+        val v = if (etapa == Etapa.DORMINDO && !conf.mudo) maestro?.passo(h, l) else null
         if (etapa == Etapa.CHAMANDO && tentativa > 1 && l.atividade > .10) reagiu()
         else if (etapa == Etapa.DORMINDO && despertador?.passo(h, l) == true) { despertador = null; etapa = Etapa.CHAMANDO; tentativa = 0; marcar("chamou"); chamar() }
         if (v != null) { tocar(v); toques++; if (diario.vibrar) manda(Recado.TOQUE) }
@@ -235,7 +239,7 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         mao.removeCallbacksAndMessages(filaMadrugada); despertador = null; etapa = Etapa.DESPERTO; marcar("desperto"); voz?.stop()
         val alto = if (saida.fone) .28 else .45
         if (modo == Modo.COCHILO) { falar("O cochilo acabou. Fique parado e lembre do que sonhou. Depois, conte no Limiar.", alto); mao.postDelayed({ stopSelf() }, 15_000); return }
-        val r = Roteiro.madrugada(diario.foco, Lugar.todos.firstOrNull { it.nome == j.optString("lugar") }, diario.vigilia, micLiberado)
+        val r = Roteiro.madrugada(diario.foco, Lugar.todos.firstOrNull { it.nome == j.optString("lugar") }, diario.vigilia, micLiberado, diario.pessoal)
         for (m in r) mao.postDelayed({
             if (m.texto == null) tocar(1.0, (if (saida.fone) .03 else .08) * m.volume) else falar(m.texto!!, alto * m.volume)
             if (m.grava > 0) gravar(4500, m.grava)
@@ -247,7 +251,7 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         val h = horas(); j.put("voltouH", h); maestroDepois(h); marcar("voltou")
     }
     /** Depois da madrugada, 15 min de silêncio para adormecer. Sem relógio, 30 min. */
-    private fun maestroDepois(h: Double) { maestro = Maestro(h + .25, diario.rigor, semRelogioH = h + .5) }
+    private fun maestroDepois(h: Double) { maestro = Maestro(h + .25, diario.rigor, semRelogioH = h + .5, estilo = diario.estilo) }
     private val VOLTAR = mapOf(Foco.LUCIDO to "Fique parado. Lembre do sonho e volte para ele. Agora você sabe que é um sonho.", Foco.PROJECAO to "Fique parado. Sem mexer o corpo, sinta que você rola para o lado e flutua.")
     private fun salvar() { if (id > 0) diario.gravar(id, j.put("toques", toques).put("despertares", maestro?.despertares ?: 0).put("falhas", falhas)) }
 

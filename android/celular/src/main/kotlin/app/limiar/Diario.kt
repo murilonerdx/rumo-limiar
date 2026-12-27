@@ -18,6 +18,10 @@ data class Saida(val fone: Boolean, val nome: String) {
     }
 }
 
+/** Como esta noite vai ser, já com o sorteio do teste. */
+data class Config(val modo: Modo, val inicioH: Int, val som: Som, val mudo: Boolean = false, val teste: Pair<Long, Int>? = null)
+data class Manha(val t: Long, val sonhos: Int, val lucidos: Int, val comApp: Boolean)
+
 /** Guarda ajustes, noites e relatos só neste aparelho. */
 class Diario(private val c: Context) {
     val prefs = c.getSharedPreferences("limiar", 0)!!
@@ -40,6 +44,72 @@ class Diario(private val c: Context) {
     var ajuste: Ajuste get() = Ajuste(inicioH, rigor, vigilia, janelaH, aviso); set(a) { inicioH = a.inicioH; rigor = a.rigor; vigilia = a.vigilia; janelaH = a.janelaH; aviso = a.aviso }
     /** Mudanças feitas pelo app, da mais nova para a mais velha: noite e motivo. */
     val mudancas: List<Pair<Long, String>> get() = JSONArray(prefs.getString("mudancas", "[]")).let { a -> (a.length() - 1 downTo 0).map { i -> a.getJSONArray(i).let { it.getLong(0) to it.getString(1) } } }
+    // ---- ajuste fino ----
+    var sinal: Som get() = Som.entries[num("som", 0)]; set(v) = num("som", v.ordinal, Unit)
+    var frase: String get() = prefs.getString("frase", "")!!; set(v) = prefs.edit().putString("frase", v).apply()
+    var avisos: List<String> get() = JSONArray(prefs.getString("avisos", "[]")).lista(); set(v) = prefs.edit().putString("avisos", JSONArray(v).toString()).apply()
+    var repete: Int get() = num("repete", 0); set(v) = num("repete", v, Unit)
+    var pausas: Int get() = num("pausas", 100); set(v) = num("pausas", v, Unit)
+    var vozRitmo: Float get() = num("ritmo", 82) / 100f; set(v) = num("ritmo", Math.round(v * 100), Unit)
+    var vozTom: Float get() = num("tom", 95) / 100f; set(v) = num("tom", Math.round(v * 100), Unit)
+    var cada: Int get() = num("cada", 1); set(v) = num("cada", v, Unit)
+    var maximo: Int get() = num("maximo", 0); set(v) = num("maximo", v, Unit)
+    var subida: Int get() = num("subida", 6); set(v) = num("subida", v, Unit)
+    var cochiloMin: Int get() = num("cochiloMin", 90); set(v) = num("cochiloMin", v, Unit)
+    /** Exigência pessoal do detector, em centésimos. 0 usa a do ajuste "Quando tocar". */
+    var limiar: Int get() = num("limiar", 0); set(v) = num("limiar", v, Unit)
+    val pessoal get() = Pessoal(frase, avisos, repete, pausas / 100.0)
+    val estilo get() = Estilo(cada, if (maximo == 0) Int.MAX_VALUE else maximo, subida / 100.0, if (limiar == 0) null else limiar / 100.0)
+    fun restaurar() = prefs.edit().apply { listOf("som", "repete", "pausas", "ritmo", "tom", "cada", "maximo", "subida", "cochiloMin", "limiar", "inicioH", "rigor", "vigilia", "janelaMin", "aviso", "treino").forEach(::remove) }.apply()
+    private val arquivoVoz = File(c.filesDir, "sinal_voz.pcm")
+    fun voz(): ShortArray? = arquivoVoz.takeIf { it.exists() }?.readBytes()?.let { b -> ShortArray(b.size / 2).also { java.nio.ByteBuffer.wrap(b).asShortBuffer().get(it) } }
+    fun guardarVoz(bruto: ShortArray): Boolean { val v = Sinal.preparaVoz(bruto) ?: return false; arquivoVoz.writeBytes(java.nio.ByteBuffer.allocate(v.size * 2).also { it.asShortBuffer().put(v) }.array()); return true }
+
+    // ---- teste pessoal ----
+    /** Semente do teste em curso, ou 0. Ela também identifica o teste em cada noite. */
+    var testeId: Long get() = prefs.getLong("teste", 0); private set(v) = prefs.edit().putLong("teste", v).apply()
+    val pergunta: Pergunta? get() = if (testeId == 0L) null else Pergunta.entries[num("pergunta", 0)]
+    var noiteDeTeste: Boolean get() = prefs.getBoolean("noiteDeTeste", true); set(v) = sim("noiteDeTeste", v)
+    fun comecarTeste(p: Pergunta, semente: Long = java.security.SecureRandom().nextInt(Int.MAX_VALUE) + 1L) { num("pergunta", p.ordinal, Unit); noiteDeTeste = true; testeId = semente }
+    private fun doTeste() = noites().mapNotNull { ler(it) }.filter { it.optLong("teste") == testeId && testeId != 0L }
+    fun ladoDeHoje() = Teste.lado(testeId, doTeste().size)
+    /** Placar de cada lado. Só contam as noites com relato. */
+    fun placar(): List<Teste.Placar> = doTeste().filter { it.has("relato") }.let { n -> (0..1).map { l -> n.filter { it.optInt("lado") == l }.let { x -> Teste.Placar(x.size, x.sumOf { lucidos(it.optJSONObject("relato")) }) } } }
+    fun encerrarTeste(resumo: String) { prefs.edit().putString("testes", JSONArray(prefs.getString("testes", "[]")).put(JSONArray().put(System.currentTimeMillis()).put(resumo)).toString()).apply(); testeId = 0 }
+    val testes: List<Pair<Long, String>> get() = JSONArray(prefs.getString("testes", "[]")).let { a -> (a.length() - 1 downTo 0).map { i -> a.getJSONArray(i).let { it.getLong(0) to it.getString(1) } } }
+    /** Nas noites às cegas, nada na tela pode revelar o lado antes do fim. */
+    fun escondida(j: JSONObject) = testeId != 0L && j.optLong("teste") == testeId && pergunta!!.cego
+    fun aplicar(p: Pergunta, lado: Int) { when (p) { Pergunta.VOZ -> if (lado == 0) sinal = Som.VOZ else if (sinal == Som.VOZ) sinal = Som.PADRAO; Pergunta.HORA -> inicioH = if (lado == 0) 4 else 6; Pergunta.JEITO -> modo = if (lado == 0) Modo.MADRUGADA else Modo.SINAIS; Pergunta.SOM -> Unit } }
+
+    fun config(real: Boolean): Config {
+        val p = pergunta; val base = Config(modo, inicioH, sinal)
+        if (!real || p == null || !noiteDeTeste) return base
+        val l = ladoDeHoje(); val t = testeId to l
+        return when (p) {
+            Pergunta.SOM -> Config(Modo.SINAIS, inicioH, sinal, l == 1, t)
+            Pergunta.VOZ -> Config(Modo.SINAIS, inicioH, if (l == 0) Som.VOZ else sinal.takeIf { it != Som.VOZ } ?: Som.PADRAO, teste = t)
+            Pergunta.HORA -> Config(Modo.SINAIS, if (l == 0) 4 else 6, sinal, teste = t)
+            Pergunta.JEITO -> Config(if (l == 0) Modo.MADRUGADA else Modo.SINAIS, inicioH, sinal, teste = t)
+        }
+    }
+    /** A mesma configuração de uma noite que o sistema interrompeu. */
+    fun configDa(id: Long): Config { val j = ler(id) ?: return config(false); return Config(modoDe(j), j.optInt("inicioH", inicioH), Som.entries.firstOrNull { it.name == j.optString("som") } ?: sinal, j.optBoolean("mudo"), if (j.has("teste")) j.getLong("teste") to j.optInt("lado") else null) }
+
+    // ---- sonhos lúcidos por semana ----
+    /** Uma linha por manhã contada. Cochilos ficam de fora. */
+    fun manhas(): List<Manha> {
+        val a = noites().mapNotNull { id -> val j = ler(id) ?: return@mapNotNull null; val r = j.optJSONObject("relato") ?: return@mapNotNull null; if (modoDe(j) == Modo.COCHILO) null else Manha(maxOf(id + 6 * 3600_000L, j.optLong("fim")), r.optInt("sonhos", if ("sonhei" in r.optJSONArray("marcas").lista()) 1 else 0), lucidos(r), true) }
+        val b = relatos().mapNotNull { id -> relato(id)?.takeIf { it.optString("tipo") == MANHA }?.let { Manha(id, it.optInt("sonhos"), it.optInt("lucidos"), false) } }
+        return (a + b).distinctBy { data(it.t) + ano(it.t) }.sortedByDescending { it.t }
+    }
+    private fun ano(t: Long) = SimpleDateFormat("yyyy", Locale.ROOT).format(Date(t))
+    /** Compara as fases do Samsung Health com a chance de REM do app, nas horas em que o sinal pode tocar. */
+    fun calibrar(): Pair<Int, Calibragem.Resultado?> {
+        val p = ArrayList<Pair<Double, Boolean>>(); var n = 0
+        for (id in noites().take(40)) { val j = ler(id) ?: continue; if (modoDe(j) == Modo.COCHILO || !j.has("samsung")) continue; val v = NoiteVista(j, id); if (v.rem.count { it != null } < 240) continue; n++
+            for (e in inicioH * 120 until v.epocas) { val t = v.quando(e) + 15_000; val x = v.rem[e] ?: continue; val s = v.samsung.firstOrNull { t >= it.first && t < it.second } ?: continue; p += x to (s.third == Fase.REM) } }
+        return n to Calibragem.achar(p, n, if (limiar > 0) limiar / 100.0 else rigor.cedo)
+    }
     /** 0 decide sozinho, 1 sempre completo, 2 sempre curto. */
     var treino: Int get() = num("treino", 0); set(v) = num("treino", v, Unit)
     var vibrar: Boolean get() = prefs.getBoolean("vibrar", false); set(v) = sim("vibrar", v)
@@ -78,11 +148,13 @@ class Diario(private val c: Context) {
         j.put("relato", r); gravar(id, j)
         val marcas = r.optJSONArray("marcas").lista()
         // Mudar um relato antigo não mexe de novo no volume.
-        if (primeira && refinar && r.optInt("certo", -1) != 2 && j.optInt("toques") > 0) { val f = j.optBoolean("fone"); volume(f, Cuidado.ajustar(volume(f), "acordou" in marcas, "ouvi" in marcas || "acordou" in marcas)) }
+        if (primeira && testeId != 0L) { // Durante um teste nada muda, a não ser baixar um som que acorda.
+            if ("acordou" in marcas && j.optInt("toques") > 0) j.optBoolean("fone").let { volume(it, volume(it) * .8) }
+        } else if (primeira && refinar && r.optInt("certo", -1) != 2 && j.optInt("toques") > 0) { val f = j.optBoolean("fone"); volume(f, Cuidado.ajustar(volume(f), "acordou" in marcas, "ouvi" in marcas || "acordou" in marcas)) }
         val ruins = noites().mapNotNull { ler(it)?.optJSONObject("relato") }.map { it.optJSONArray("marcas").lista().any { m -> m == "mal" || m == "medo" } }
         val p = Cuidado.pausar("irreal" in marcas, ruins)
         if (p) pausaAte = System.currentTimeMillis() + Cuidado.PAUSA_DIAS * 86_400_000L
-        if (primeira && refinar && !p) {
+        if (primeira && refinar && !p && testeId == 0L) {
             val s = sessoes(id); val desde = prefs.getLong("ajustadoEm", 0)
             Refino.proximo(ajuste, s.map { it.second }, s.count { it.first > desde })?.let { m ->
                 ajuste = m.ajuste
@@ -92,7 +164,7 @@ class Diario(private val c: Context) {
         }
         return p
     }
-    fun contadas(): List<NoiteContada> = noites().mapNotNull { id -> val j = ler(id) ?: return@mapNotNull null; val m = j.optJSONObject("relato")?.optJSONArray("marcas")?.lista() ?: return@mapNotNull null
+    fun contadas(): List<NoiteContada> = noites().mapNotNull { id -> val j = ler(id)?.takeIf { !escondida(it) } ?: return@mapNotNull null; val m = j.optJSONObject("relato")?.optJSONArray("marcas")?.lista() ?: return@mapNotNull null
         NoiteContada(j.optString("foco"), j.optString("lugar"), if (j.optBoolean("fone")) "Com fone" else "Alto-falante", j.optInt("comRelogio") > 60, j.optInt("toques"), "lucido" in m, "saida" in m, modoDe(j).nome) }
 
     // ---- relatos soltos ----
@@ -101,6 +173,9 @@ class Diario(private val c: Context) {
     fun gravarRelato(id: Long, j: JSONObject) = gravar(File(soltos, "$id.json"), j)
     fun audioRelato(id: Long) = File(soltos, "$id.m4a")
     fun apagarRelato(id: Long) { File(soltos, "$id.json").delete(); audioRelato(id).delete() }
+
+    /** Só o que foi escrito, para procurar o que se repete. */
+    fun textos(): List<String> = noites().take(120).mapNotNull { ler(it)?.optJSONObject("relato")?.optString("texto") } + relatos().take(120).mapNotNull { relato(it)?.optString("texto") }
 
     fun data(t: Long) = SimpleDateFormat("EEE, d MMM", Locale("pt", "BR")).format(Date(t)).replace(".", "")
     fun hora(t: Long) = SimpleDateFormat("H:mm", Locale("pt", "BR")).format(Date(t))!!
@@ -111,14 +186,17 @@ class Diario(private val c: Context) {
         val v = NoiteVista(j, id); val r = j.optJSONObject("relato"); val m = r?.optJSONArray("marcas").lista()
         return listOfNotNull("${data(id)}: ${modoDe(j).nome}, ${j.optString("foco")}, ${j.optString("lugar").ifEmpty { "sem lugar" }}, som por ${j.optString("saida").ifEmpty { "Celular" }}",
             v.resumo?.let { s -> "Dormiu ${s.adormeceu?.let { hora(v.quando(it)) } ?: "?"}, acordou ${s.ultimaDormindo?.let { hora(v.quando(it)) } ?: "?"}. REM ${tempo(s.minutos(Fase.REM))}. Despertares: ${s.despertares.joinToString { hora(v.quando(it.ini)) }.ifEmpty { "nenhum" }}" },
-            "Sinais: ${v.sinais.size}" + (if (v.sinais.isNotEmpty()) ", das ${hora(v.quando(v.sinais.first()))} às ${hora(v.quando(v.sinais.last()))}" else ""),
+            if (escondida(j)) "Sinais: escondidos até o fim do teste" else "Sinais: ${v.sinais.size}" + (if (v.sinais.isNotEmpty()) ", das ${hora(v.quando(v.sinais.first()))} às ${hora(v.quando(v.sinais.last()))}" else ""),
             v.marcas.joinToString { "${hora(it.t)} ${it.nome}" }.ifEmpty { null },
+            if (r != null) "Sonhos lúcidos: ${lucidos(r)}" else null,
             if (r == null) "Sem relato" else "Deu certo? ${CERTO[r.optInt("certo", -1)] ?: "Não respondi"}. Marquei: ${m.joinToString { nomeDaMarca(it) }.ifEmpty { "nada" }}", j.optString("mudanca").ifEmpty { null }?.let { "Ajuste automático: $it" }, r?.optString("texto")?.ifEmpty { null }).joinToString("\n")
     }
 
     companion object {
         val MARCAS = linkedMapOf("sonhei" to "Lembro de um sonho", "ouvi" to "Ouvi o sinal no sonho", "lucido" to "Percebi que era sonho", "saida" to "Senti sair do corpo",
             "acordou" to "O sinal me acordou", "mal" to "Dormi mal", "medo" to "Tive medo", "irreal" to "Senti irrealidade ou confusão, já acordado")
+        const val MANHA = "Manhã sem o app"
+        fun lucidos(r: JSONObject?) = if (r == null) 0 else r.optInt("lucidos", if ("lucido" in r.optJSONArray("marcas").lista()) 1 else 0)
         /** Perguntas que só fazem sentido em cada jeito de praticar. */
         val EXTRAS = mapOf(Modo.MADRUGADA to linkedMapOf("naoAcordei" to "Não acordei com o aviso", "semSonho" to "Acordei sem lembrar de sonho", "semDormir" to "Demorei muito a dormir de novo"), Modo.COCHILO to linkedMapOf("semCochilo" to "Não consegui dormir"))
         fun nomeDaMarca(k: String) = MARCAS[k] ?: EXTRAS.values.firstNotNullOfOrNull { it[k] } ?: k
@@ -135,7 +213,8 @@ class NoiteVista(j: JSONObject, id: Long) {
     data class Marca(val t: Long, val tipo: String) { val nome get() = NOMES[tipo] ?: tipo }
     val zero = id + j.optLong("treinoMs")
     private val linha = j.optJSONArray("linha") ?: JSONArray()
-    val epocas = if (linha.length() == 0) 0 else linha.getJSONArray(linha.length() - 1).getInt(0) + 1
+    /** O maior número, e não o último: a hora do celular pode mudar no meio da noite. */
+    val epocas = (0 until linha.length()).maxOfOrNull { linha.getJSONArray(it).getInt(0) + 1 }?.coerceIn(0, 2880) ?: 0
     val sinais = ArrayList<Int>()
     val rem = arrayOfNulls<Double>(epocas)
     val trechos: List<Trecho>?
@@ -145,7 +224,7 @@ class NoiteVista(j: JSONObject, id: Long) {
     val samsung = (j.optJSONArray("samsung") ?: JSONArray()).let { a -> (0 until a.length()).map { i -> a.getJSONArray(i).let { x -> Triple(x.getLong(0), x.getLong(1), Fase.entries[x.getInt(2)]) } } }
     init {
         val at = MutableList(epocas) { 0.0 }; val fc = MutableList<Double?>(epocas) { null }
-        for (i in 0 until linha.length()) { val a = linha.getJSONArray(i); val e = a.getInt(0); if (e < 0) continue; at[e] = a.getDouble(2); rem[e] = a.getDouble(1).takeIf { it >= 0 }; fc[e] = a.getDouble(3).takeIf { it > 0 }; if (a.getDouble(4) > 0) sinais += e }
+        for (i in 0 until linha.length()) { val a = linha.getJSONArray(i); val e = a.getInt(0); if (e !in 0 until epocas) continue; at[e] = a.getDouble(2); rem[e] = a.getDouble(1).takeIf { it >= 0 }; fc[e] = a.getDouble(3).takeIf { it > 0 }; if (a.getDouble(4) > 0) sinais += e }
         // O modelo de fases foi feito com noites inteiras; num cochilo ele não vale.
         trechos = if (Diario.modoDe(j) == Modo.COCHILO) null else Fases.trechos(at, fc); resumo = trechos?.let { Resumo(it, sinais) }
     }

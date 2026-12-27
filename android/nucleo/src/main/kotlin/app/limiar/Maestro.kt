@@ -9,13 +9,20 @@ enum class Rigor(val nome: String, val cedo: Double, val tarde: Double) {
     MAIS("Mais sinais", .28, .18), EQUILIBRIO("Equilíbrio", .40, .25), MIRA("Só quando o REM parece forte", .55, .45)
 }
 
+/** Escolhas finas: [cada] quantas épocas de 30 s, [maximo] de sinais, [subida] do volume e [limiar] pessoal de REM. */
+data class Estilo(val cada: Int = 1, val maximo: Int = Int.MAX_VALUE, val subida: Double = .06, val limiar: Double? = null)
+
 /**
  * Decide, a cada 30 s, se o sinal toca e com que força (1 = volume escolhido pela pessoa).
  * Com relógio: a partir de [inicioH], se a chance de REM for alta. Depois de 6 h, exige menos.
  * Sem relógio: a partir de 6 h, como no estudo de Konkoly e colegas (2024).
  */
 class Maestro(private val inicioH: Double = 4.0, private val rigor: Rigor = Rigor.EQUILIBRIO, tetoInicial: Double = 4.0,
-              private val semRelogioH: Double = 6.0, private val tardeH: Double = 6.0) {
+              private val semRelogioH: Double = 6.0, private val tardeH: Double = 6.0,
+              private val estilo: Estilo = Estilo()) {
+    private val cedo = estilo.limiar ?: rigor.cedo
+    private val tarde = estilo.limiar?.let { it * .63 } ?: rigor.tarde
+    private var espera = 0
     var teto = tetoInicial; private set
     var toques = 0; private set
     var despertares = 0; private set
@@ -34,17 +41,18 @@ class Maestro(private val inicioH: Double = 4.0, private val rigor: Rigor = Rigo
         } else if (pausa > 0) pausa--
         tocouAntes = false
         rem.addLast(l.rem ?: 0.0); if (rem.size > 10) rem.removeFirst()
-        if (horas > 10 || pausa > 0) return null
+        if (espera > 0) espera--
+        if (horas > 10 || pausa > 0 || espera > 0 || toques >= estilo.maximo) return null
         val pode = when {
             l.rem == null -> horas >= semRelogioH
-            horas >= maxOf(tardeH, inicioH) -> l.rem > rigor.tarde
-            horas >= inicioH -> l.rem > rigor.cedo
+            horas >= maxOf(tardeH, inicioH) -> l.rem > tarde
+            horas >= inicioH -> l.rem > cedo
             else -> false
         }
         if (!pode) return null
-        toques++; tocouAntes = true
+        toques++; tocouAntes = true; espera = estilo.cada
         val v = forca
-        forca = min(teto, forca * 1.06)
+        forca = min(teto, forca * (1 + estilo.subida))
         return v
     }
     /** A pessoa avisou que acordou: silêncio por [minutos]. */
