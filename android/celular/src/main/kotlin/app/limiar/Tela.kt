@@ -52,13 +52,15 @@ class Tela : Activity() {
     private fun nova(abas: Boolean = false) {
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(22), px(24), px(22), px(40)) }
         estado = null; fase = Noite.fase; etapa = Noite.etapa; dentro = !abas
-        val rola = ScrollView(this).apply { isFillViewport = true; addView(col) }
+        val rola = ScrollView(this).apply { isFillViewport = true; val larga = resources.configuration.screenWidthDp > 640
+            addView(FrameLayout(context).apply { addView(col, FrameLayout.LayoutParams(if (larga) px(600) else -1, -1, Gravity.CENTER_HORIZONTAL)) }) }
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.BLACK); fitsSystemWindows = true
             addView(rola, LinearLayout.LayoutParams(-1, 0, 1f))
             if (abas) addView(LinearLayout(context).apply {
+                isBaselineAligned = false
                 setBackgroundColor(Color.rgb(16, 12, 10))
-                ABAS.forEach { (i, n) -> addView(Button(context).apply { text = n; isAllCaps = false; textSize = 14f; isSingleLine = true; stateListAnimator = null; background = null; isSelected = i == aba; setTextColor(if (i == aba) OURO else FRACO); setPadding(0, 0, 0, 0); setOnClickListener { aba = i; inicio() } }, LinearLayout.LayoutParams(0, px(56), 1f)) }
+                ABAS.forEach { (i, n) -> addView(Button(context).apply { text = n; isAllCaps = false; maxLines = 1; setAutoSizeTextTypeUniformWithConfiguration(10, (14 * resources.configuration.fontScale).toInt().coerceIn(14, 20), 1, android.util.TypedValue.COMPLEX_UNIT_DIP); stateListAnimator = null; background = null; isSelected = i == aba; setTextColor(if (i == aba) OURO else FRACO); setPadding(0, 0, 0, 0); setOnClickListener { aba = i; inicio() } }, LinearLayout.LayoutParams(0, px(56), 1f)) }
             })
         })
     }
@@ -114,7 +116,8 @@ class Tela : Activity() {
         if (ultima != null && j != null && !j.has("relato")) botao("Contar como foi a noite") { relato(ultima) }
         if (d.pausaAte > System.currentTimeMillis()) { texto("Pausa até ${d.data(d.pausaAte)}", 21f); texto("Pelo que você contou, é melhor descansar. Se o mal-estar continuar, procure um profissional de saúde."); return }
         val s = Saida.atual(this)
-        texto("Deite, toque em começar e feche os olhos. O resto é por voz e som.")
+        põe(Ciclos(this), 6, px(if (d.noites().isEmpty()) 118 else 84)); if (d.noites().isEmpty()) nota("Uma noite: o som toca baixo nos trechos dourados, quando os sonhos são mais longos.")
+        texto("Deite, toque em começar e feche os olhos. O resto é por voz e som."); if (d.noites().isEmpty()) botao("Como funciona", false) { como() }
         val teste = d.pergunta; val sorteada = teste != null && d.noiteDeTeste
         if (teste != null) chave("Noite do teste: ${teste.nome}", d.noiteDeTeste) { d.noiteDeTeste = it; inicio() }
         val modo = if (sorteada) d.config(true).modo else d.modo
@@ -138,6 +141,16 @@ class Tela : Activity() {
             botao("Permitir que rode a noite toda", false, 6) { runCatching { startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))) } }
         }
         if (ultima != null && j != null && j.has("relato")) { secao("Última noite"); resumoCurto(j, NoiteVista(j, ultima)); botao("Ver a noite", false) { detalhe(ultima) } }
+    }
+    /** O caminho de uma noite, em cinco passos. */
+    fun como() {
+        nova(); titulo("Como funciona"); põe(Ciclos(this), 10, px(118))
+        listOf("Antes de dormir" to "Uma voz calma ensina o sinal. Você aprende que ouvir esse som quer dizer: isto pode ser um sonho.",
+            "Você dorme" to "O relógio mede movimento e batimento e calcula a chance de você estar sonhando. Isso é o sono REM.",
+            "O sinal toca" to "Quando o REM é provável, o celular ou o fone toca o som bem baixo. A ideia é entrar no sonho, não acordar você.",
+            "Você percebe" to "Se notar o som no sonho, lembre: estou sonhando. Fique calmo e olhe em volta. Nem sempre acontece.",
+            "De manhã" to "Conte como foi. O app muda no máximo um ajuste por vez, com base no que funcionou para você.").forEachIndexed { i, (a, b) -> secao("${i + 1}. $a"); texto(b) }
+        nota("Se o som acordar você, baixe o volume em Ajustes. Não há garantia de sonho lúcido."); botao("Voltar", true, 24) { abrir(0) }
     }
     private fun resumoCurto(j: JSONObject, v: NoiteVista) {
         v.resumo?.let { r -> par("Dormindo", Diario.tempo(r.dormindo)); par("REM", Diario.tempo(r.minutos(Fase.REM))); par("Despertares", r.despertares.size.toString()) }
@@ -464,6 +477,7 @@ class Tela : Activity() {
         if (Saude.existe) { secao("Samsung Health"); nota("No Samsung Health, ligue a sincronização do sono com o Conexão Saúde."); botao(if (Saude.liberado(this)) "Leitura do sono permitida" else "Permitir leitura do sono", false, 8) { if (!Saude.liberado(this)) requestPermissions(arrayOf(Saude.PERMISSAO), 3) } }
         secao("Cópia na nuvem"); nota(if (Nuvem(this).ligada) "Ligada." else "Desligada. Se perder o celular, você perde as noites e o diário."); botao("Cópia na nuvem", false, 8) { nuvem() }
         secao("Melhorar o detector"); nota(if (d.doando) "Enviando suas noites sem identificação." else "Desligado. Nada é enviado."); botao("Ajudar com as minhas noites", false, 8) { doacao() }
+        secao("Ajuda"); botao("Como funciona", false, 8) { como() }
         secao("Cuidado"); botao("Rever os avisos", false, 8) { caixa().setTitle("Avisos").setMessage("Sons durante o sono podem deixá-lo mais agitado.\n\nNão use sem orientação profissional se tem epilepsia, psicose, mania ou dissociação.\n\nNão dirija logo após uma sessão ou uma noite ruim.\n\nNunca faça algo perigoso para testar se é um sonho.").setPositiveButton("Fechar", null).show() }
     }
 
@@ -549,4 +563,20 @@ class Grafico(c: Context, private val v: NoiteVista, private val hora: (Long) ->
         var t = passo; while (t < n - 30) { k.drawText(hora(v.quando(t)), x(t.toFloat()), y0 + 14 * u, p); t += passo }
     }
     companion object { val ORDEM = listOf(Fase.ACORDADO, Fase.REM, Fase.LEVE, Fase.PROFUNDO); val COR = mapOf(Fase.ACORDADO to Color.rgb(222, 212, 198), Fase.REM to Tela.OURO, Fase.LEVE to Color.rgb(134, 98, 128), Fase.PROFUNDO to Color.rgb(92, 84, 160)) }
+}
+
+/** Desenho de uma noite típica: a linha desce no sono profundo e sobe no REM. As partes douradas são onde o som toca. */
+class Ciclos(c: android.content.Context) : View(c) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val u = resources.displayMetrics.density
+    init { contentDescription = "Desenho de uma noite com cinco ciclos. O som toca nos trechos de sonho do fim da noite." }
+    override fun onDraw(k: Canvas) {
+        val w = width.toFloat(); val h = height.toFloat(); val alto = maxOf(h * .30f, 38 * u); val baixo = h - 5 * u
+        // Lua minguante, no canto.
+        val r = 13 * u; val lx = w - r - 4 * u; val ly = r + 2 * u; p.style = Paint.Style.FILL; p.color = Tela.OURO; val lua = Path().apply { addCircle(lx, ly, r, Path.Direction.CW) }; lua.op(Path().apply { addCircle(lx - r * .55f, ly - r * .2f, r * .9f, Path.Direction.CW) }, Path.Op.DIFFERENCE); k.drawPath(lua, p)
+        p.color = Color.rgb(120, 95, 70); listOf(.12f to .10f, .34f to .04f, .55f to .13f, .74f to .05f).forEach { (x, y) -> k.drawCircle(x * w, y * h + 2 * u, 1.3f * u, p) }
+        val n = 240; fun y(t: Float): Float { val f = t * 5; val ciclo = f.toInt().coerceAtMost(4); val fundo = floatArrayOf(1f, .85f, .55f, .4f, .35f)[ciclo]; return alto + (baixo - alto) * fundo * kotlin.math.sin((f - ciclo) * Math.PI).toFloat().let { it * it } }
+        p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND
+        fun trecho(a: Float, b: Float, cor: Int, g: Float) { p.color = cor; p.strokeWidth = g * u; val c = Path(); for (i in 0..n) { val t = a + (b - a) * i / n; val x = 4 * u + (w - 8 * u) * t; if (i == 0) c.moveTo(x, y(t)) else c.lineTo(x, y(t)) }; k.drawPath(c, p) }
+        trecho(0f, 1f, Color.rgb(110, 80, 120), 2.5f); listOf(.565f to .63f, .755f to .84f, .93f to 1f).forEach { (a, b) -> trecho(a, b, Tela.OURO, 5f) }
+    }
 }

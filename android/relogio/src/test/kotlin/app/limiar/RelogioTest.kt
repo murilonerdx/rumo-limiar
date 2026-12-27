@@ -39,4 +39,21 @@ class RelogioTest {
         val c = Robolectric.buildService(Vigia::class.java, Intent()).create(); val s = c.get(); c.startCommand(0, 1); val v = Shadows.shadowOf(s.getSystemService(android.os.Vibrator::class.java)); s.acorda(9); assertTrue(v.isVibrating)
         val surdo = Vigia::class.java.getDeclaredField("surdoAte").apply { isAccessible = true }.getLong(s); assertTrue(surdo > android.os.SystemClock.elapsedRealtime()); c.destroy()
     }
+
+    private fun TelaRelogio.b(s: String) = todos(window.decorView).filterIsInstance<Button>().first { it.text == s && it.visibility == View.VISIBLE }
+    @Test fun `parar pede dois toques`() {
+        val c = Robolectric.buildService(Vigia::class.java, Intent()).create(); c.startCommand(0, 1); val t = Robolectric.buildActivity(TelaRelogio::class.java).setup().get(); val app = Shadows.shadowOf(RuntimeEnvironment.getApplication() as Application)
+        t.b("Parar").performClick(); assertNull(app.nextStoppedService); android.os.SystemClock.sleep(5000); t.b("Toque de novo").performClick(); assertNull(app.nextStoppedService, "passou o tempo: pede de novo"); t.b("Toque de novo").performClick(); assertNotNull(app.nextStoppedService); c.destroy()
+    }
+    @Test fun `cabe em relógio pequeno, grande e com letra grande`() {
+        for ((nome, w, letra) in listOf(Triple("pequeno", 192, 1f), Triple("letra", 192, 1.3f), Triple("grande", 225, 1f), Triple("ultra", 240, 1f))) for (modo in listOf("parado", "noite", "longe")) {
+            RuntimeEnvironment.setQualifiers("w${w}dp-h${w}dp-round-watch-xhdpi"); RuntimeEnvironment.setFontScale(letra)
+            Vigia.ativo = modo != "parado"; Vigia.ultima = if (modo == "parado") null else Epoca(560, 0.0, if (modo == "noite") 58.0 else 61.0, .5, 70); Vigia.entregue = modo == "noite"
+            val t = Robolectric.buildActivity(TelaRelogio::class.java).setup().get(); val r = t.window.decorView; val q = View.MeasureSpec.makeMeasureSpec(w * 2, View.MeasureSpec.EXACTLY); r.measure(q, q); r.layout(0, 0, w * 2, w * 2)
+            val rola = todos(r).filterIsInstance<ScrollView>().first(); println("$nome $modo: conteúdo ${rola.getChildAt(0).height} de ${rola.height}")
+            for (v in todos(r).filterIsInstance<TextView>().filter { it.visibility == View.VISIBLE }) { val l = v.layout!!; assertTrue(l.height <= v.height - v.compoundPaddingTop - v.compoundPaddingBottom + 2, "$nome $modo ${v.text}"); for (i in 0 until l.lineCount) assertTrue(l.getLineMax(i) <= v.width - v.compoundPaddingLeft - v.compoundPaddingRight + 2, "$nome $modo ${v.text}") }
+            val m = Bitmap.createBitmap(w * 2, w * 2, Bitmap.Config.ARGB_8888); val k = Canvas(m); k.clipPath(Path().apply { addCircle(w * 1f, w * 1f, w * 1f, Path.Direction.CW) }); r.draw(k); File("build/fotos").mkdirs(); File("build/fotos/r-$nome-$modo.png").outputStream().use { m.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+        Vigia.ativo = false; Vigia.ultima = null; Vigia.entregue = false
+    }
 }
