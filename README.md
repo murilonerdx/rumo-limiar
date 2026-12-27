@@ -5,6 +5,8 @@ Sem dependências e sem servidor. Os dados ficam no navegador.
 
 No celular, sirva por HTTPS. Sem isso, o navegador pode não manter a tela ligada nem liberar o sensor de movimento.
 
+O conceito foi revisto contra a pesquisa em [docs/pesquisa.md](docs/pesquisa.md).
+
 ## Testes
 
 Precisam de Node e Playwright.

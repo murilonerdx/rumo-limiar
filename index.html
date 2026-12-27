@@ -31,6 +31,7 @@ button{cursor:pointer;background:none;border:1px solid var(--linha);border-radiu
 button:disabled{opacity:.45;cursor:default}
 button.forte{background:var(--ambar);border-color:var(--ambar);color:#170d02;width:100%;min-height:56px;font-size:1.12rem}
 button.texto{border:0;padding:.4rem 0;color:var(--ambar);text-align:left}
+a{color:var(--ambar)}
 :focus-visible{outline:2px solid var(--ambar);outline-offset:3px}
 input[type=text],input[type=date],textarea,select{width:100%;background:var(--campo);border:1px solid #4a3926;border-radius:10px;padding:.7rem .8rem;min-height:48px}
 textarea{min-height:9rem;resize:vertical}
@@ -96,6 +97,9 @@ li{margin:.25rem 0}
 .centro{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:1.1rem;padding:2rem 1.6rem;max-width:520px;margin:0 auto;text-align:center}
 .centro p{margin:0 auto}
 #madTexto{font-size:1.25rem;color:#a5382b;transition:opacity 1.5s ease;overflow-wrap:anywhere}
+#madEscrita{background:#000;color:#a5382b;border-color:#3d0f0a;min-height:7rem}
+.escuro :focus-visible{outline-color:#6b2018}
+#madEscrita::placeholder{color:#6b2018}
 .some{opacity:0;transition:opacity 1.6s ease}
 .some.ver{opacity:1}
 dialog{background:#0a0705;color:var(--texto);border:1px solid #4a3926;border-radius:16px;max-width:min(520px,92vw);max-height:88vh;overflow:auto;padding:1.4rem}
@@ -125,12 +129,20 @@ dialog h2{margin-top:0}
     <label class="rotulo" for="sinal">Sinal de sonho frequente</label>
     <input type="text" id="sinal" maxlength="60" placeholder="Ex.: casa antiga, voar, água" autocomplete="off">
 
+    <div class="linha" id="sugestoes" hidden></div>
+    <p class="fraco" id="lembranca" hidden>Comece pela lembrança: anote seus sonhos em pelo menos 3 das próximas 7 manhãs. Quem lembra mais sonhos costuma ter mais sonhos lúcidos.</p>
+
     <div style="margin:1.6rem 0"><button class="forte" id="comecar">Começar a sessão de 18 minutos</button></div>
 
     <details><summary>Opções desta noite</summary>
       <label class="opcao"><input type="checkbox" id="optMad"><span>Modo madrugada<small id="madInfo"></small></span></label>
-      <label class="opcao"><input type="checkbox" id="optSono"><span>Sinal durante o sono<small>Três notas quase inaudíveis, 6 horas após o treino. A página precisa ficar aberta, com o celular na tomada.</small></span></label>
-      <div id="sonoVolBox" hidden><label class="rotulo" for="sonoVol">Volume do sinal no sono</label><input type="range" id="sonoVol" min="0.004" max="0.06" step="0.002"><button id="testeSono">Ouvir o sinal do sono</button><p class="fraco">Ajuste até quase não ouvir, com a cabeça no travesseiro.</p></div>
+      <div id="madBox">
+        <fieldset><legend>Acordar após</legend><div class="seg" id="madHoras"></div><p class="fraco">Em laboratório, 6 horas funcionou melhor que 4 horas e meia.</p></fieldset>
+        <fieldset><legend>Técnica</legend><div class="seg" id="madTec"></div></fieldset>
+        <fieldset id="madMinBox"><legend>Duração</legend><div class="seg" id="madMin"></div><p class="fraco">Os melhores resultados usaram de 30 a 60 minutos acordado, mas isso custa sono. Use 30 só se puder dormir até mais tarde.</p></fieldset>
+      </div>
+      <label class="opcao"><input type="checkbox" id="optSono"><span>Sinal durante o sono<small>As três notas do treino voltam baixinho: 12 vezes enquanto você adormece e de novo após 6 horas. A página precisa ficar aberta, com o celular na tomada.</small></span></label>
+      <div id="sonoVolBox" hidden><fieldset><legend>Ritmo após 6 horas</legend><div class="seg" id="sonoModo"></div><p class="fraco">O do estudo toca a cada 20 a 40 segundos, sobe aos poucos e perturba mais o sono.</p></fieldset><label class="rotulo" for="sonoVol">Volume do sinal no sono</label><input type="range" id="sonoVol" min="0.004" max="0.06" step="0.002"><button id="testeSono">Ouvir o sinal do sono</button><p class="fraco">Ajuste até quase não ouvir, com a cabeça no travesseiro.</p></div>
       <label class="opcao"><input type="checkbox" id="optBin"><span>Batidas binaurais<small>Efeito incerto. Só funcionam com fones.</small></span></label>
       <label class="opcao"><input type="checkbox" id="optMov"><span>Pouco movimento<small>Subida bem mais lenta, sem túnel nem elevador.</small></span></label>
       <label class="opcao"><input type="checkbox" id="optVoz"><span>Voz guiada<small id="vozInfo"></small></span></label>
@@ -143,7 +155,7 @@ dialog h2{margin-top:0}
       <p class="fraco">No iPhone, a chave de silencioso pode cortar o som.</p>
     </details>
     <details><summary>Ver uma fase de cada vez</summary><ol class="fases" id="fases"></ol></details>
-    <details><summary>Acordei de madrugada agora</summary><p>Exercício de até 5 minutos, em vermelho escuro. Use só depois de umas 5 horas de sono.</p><div class="linha"><button id="madAgora">Abrir o modo madrugada</button></div></details>
+    <details><summary>Acordei de madrugada agora</summary><p>Exercício em vermelho escuro, com a técnica e a duração escolhidas acima. Rende mais perto de 6 horas de sono.</p><div class="linha"><button id="madAgora">Abrir o modo madrugada</button></div></details>
   </section>
 
   <!-- DIÁRIO -->
@@ -157,6 +169,7 @@ dialog h2{margin-top:0}
       <fieldset><legend>Lucidez, de 0 (nenhuma) a 5 (total)</legend><div class="seg" id="dLucidez"></div></fieldset>
       <fieldset><legend>Sensação de flutuar</legend><div class="seg" id="dFlutuar"></div></fieldset>
       <fieldset><legend>Visão do próprio corpo</legend><div class="seg" id="dCorpo"></div></fieldset>
+      <fieldset><legend>Ouviu as três notas dentro do sonho</legend><div class="seg" id="dOuviu"></div></fieldset>
       <p class="fraco" style="margin-top:1.4rem">Separe os itens abaixo com vírgulas.</p>
       <label class="rotulo" for="dLugares">Lugares</label><input type="text" id="dLugares">
       <label class="rotulo" for="dSeres">Seres</label><input type="text" id="dSeres">
@@ -197,22 +210,50 @@ dialog h2{margin-top:0}
     <h2>Dentro do sonho</h2>
     <p>Quando perceber que está sonhando:</p>
     <ol><li>Esfregue as mãos e sinta o atrito.</li><li>Toque uma superfície: parede, chão, tecido.</li><li>Respire com calma.</li><li>Lembre a intenção da noite.</li></ol>
+    <p>Não tente controlar tudo. Se o sonho não obedecer, só observe, ou acorde. Nos relatos, os sonhos ruins aparecem mais quando há pouco controle.</p>
     <h3>Para a projeção</h3>
-    <p>Escolha uma: flutuar, rolar para o lado ou atravessar a porta.</p>
+    <p>Escolha uma: flutuar, rolar para o lado ou atravessar a porta. Sinta o movimento primeiro. A imagem vem depois.</p>
     <h3>Para sair</h3>
     <p>Pisque forte e decida acordar. Se demorar, solte o corpo: o sonho termina sozinho.</p>
+    <h2>Se acordar sem conseguir se mexer</h2>
+    <p>É a paralisia do sono. Assusta, mas passa sozinha em segundos ou poucos minutos. Podem surgir vibrações, sons, pressão no peito ou a sensação de alguém no quarto. São parte do sonho entrando na vigília.</p>
+    <p>Respire devagar e tente mover um dedo. Se não quiser que aconteça, evite dormir de barriga para cima, posição em que ela é mais relatada.</p>
     <h2>Segurança</h2>
     <ul class="lista">
       <li>Não use com epilepsia, psicose, mania ou dissociação sem orientação profissional.</li>
       <li>Nunca dirija durante a sessão nem logo depois.</li>
       <li>Nunca faça algo perigoso no mundo real para saber se é sonho. Leia um texto duas vezes ou olhe as mãos.</li>
       <li>Pause por 2 semanas se o sono piorar, houver medo frequente, sensação de irrealidade ou confusão entre sonho e vigília. Se continuar, procure um profissional de saúde.</li>
+      <li>Num estudo de 2 meses, quem usava técnicas para induzir lucidez teve aumento de sintomas de dissociação. Se você se sentir distante do mundo, pare.</li>
     </ul>
     <div class="linha"><button id="pausarJa">Pausar os treinos por 2 semanas</button><button id="reverTriagem">Rever as perguntas de saúde</button></div>
     <h2>O que esperar</h2>
-    <p>Nada aqui garante um sonho lúcido. Alguns estudos sugerem que lembrar a intenção, acordar de madrugada e ouvir sinais durante o sono podem ajudar certas pessoas. Os resultados variam muito.</p>
-    <p>A sensação de sair do corpo é uma experiência relatada. O app treina a imaginação dela e não afirma que algo saia do corpo. O teste das cartas existe para você conferir isso com números.</p>
-    <p>Batidas binaurais têm efeito incerto. Acordar de madrugada custa sono, por isso o limite de 2 noites a cada 7 dias.</p>
+    <p>Nada aqui garante um sonho lúcido. Em casa, num estudo com 355 pessoas, a técnica da intenção de madrugada deu sonho lúcido em cerca de 1 a cada 6 noites.</p>
+    <h3>O que vale priorizar</h3>
+    <ol><li>Lembrar e anotar sonhos toda manhã.</li><li>Acordar após umas 6 horas e treinar a intenção, no máximo 2 noites por semana.</li><li>Voltar a dormir logo, de preferência em até 10 minutos.</li><li>Ouvir durante o sono o mesmo sinal do treino.</li></ol>
+    <h2>O que a pesquisa mostra</h2>
+    <h3>Testado, com resultado animador</h3>
+    <ul class="lista">
+      <li>Intenção e sentidos, de madrugada, deram resultados parecidos. Juntar as duas não ajudou. <a href="https://doi.org/10.3389/fpsyg.2020.01746" target="_blank" rel="noopener">Estudo de 2020</a></li>
+      <li>Após 6 horas de sono, com 30 a 60 minutos de treino, de 36% a 54% relataram um sonho lúcido no laboratório. Eram grupos pequenos. <a href="https://doi.org/10.3389/fpsyg.2020.01383" target="_blank" rel="noopener">Estudo de 2020</a></li>
+      <li>Sinal sonoro pelo celular: aumentou a lucidez na comparação principal, mas não superou noites sem som quando elas foram comparadas à parte. <a href="https://doi.org/10.1016/j.concog.2024.103759" target="_blank" rel="noopener">Estudo de 2024</a></li>
+    </ul>
+    <h3>Apoio indireto</h3>
+    <ul class="lista">
+      <li>Voar em realidade virtual aumentou sonhos de voo. A ascensão usa a mesma ideia numa tela pequena, o que ninguém testou. <a href="https://doi.org/10.1016/j.concog.2020.102958" target="_blank" rel="noopener">Estudo de 2020</a></li>
+      <li>Um vídeo antes de dormir aparece em 3% a 43% dos sonhos, conforme o estudo. <a href="https://doi.org/10.3390/brainsci14070662" target="_blank" rel="noopener">Revisão de 2024</a></li>
+      <li>Batidas binaurais têm efeito incerto. Não achamos estudo mostrando que causem projeção. <a href="https://doi.org/10.1007/s00426-018-1066-8" target="_blank" rel="noopener">Revisão de 2019</a></li>
+    </ul>
+    <h3>Tradição, sem teste</h3>
+    <ul class="lista">
+      <li>Símbolo tattva: a Golden Dawn mandava fixar o símbolo, ver a cor oposta que fica e atravessá-lo como porta.</li>
+      <li>Atenção da cabeça aos pés: versão simples da circulação de energias de Waldo Vieira, criador da projeciologia.</li>
+      <li>“Mente desperta, corpo dormindo” e rolar para fora do corpo: Robert Monroe.</li>
+      <li>Lótus vermelho na garganta: ioga dos sonhos tibetana.</li>
+    </ul>
+    <h3>Sair do corpo</h3>
+    <p>A experiência é real para quem a vive. Ela já foi provocada por <a href="https://doi.org/10.1038/419269a" target="_blank" rel="noopener">estímulo elétrico no cérebro</a> e aparece na <a href="https://doi.org/10.1016/j.cortex.2007.05.002" target="_blank" rel="noopener">paralisia do sono</a>. Nenhum teste controlado e repetido mostrou que algo saia do corpo. O app treina a experiência, e o teste das cartas deixa você conferir com números.</p>
+    <p class="fraco">Artigos científicos consultados pelo PubMed.</p>
   </section>
 </main>
 
@@ -235,7 +276,7 @@ dialog h2{margin-top:0}
 
 <!-- MADRUGADA -->
 <div class="palco escuro" id="madrugada" hidden>
-  <div class="centro"><p id="madTexto"></p><button id="madParar">Parar e voltar a dormir</button></div>
+  <div class="centro"><p id="madTexto"></p><textarea id="madEscrita" aria-label="O sonho que você acabou de ter" placeholder="Escreva o que lembrar" hidden></textarea><button id="madProximo" hidden>Próximo passo</button><button id="madParar">Parar e voltar a dormir</button></div>
 </div>
 
 <dialog id="triagem" aria-labelledby="triT">
@@ -297,8 +338,8 @@ function visualDe(seed){
 
 /* ===================== DADOS ===================== */
 const CHAVE='limiar.v1';
-const PADRAO=()=>({versao:1,cfg:{intencao:'',foco:'ambos',simbolo:'fogo',sinal:'',mad:false,sono:false,sonoVol:.02,bin:false,mov:matchMedia('(prefers-reduced-motion:reduce)').matches,voz:true,leg:true,volume:.5,vozNome:''},
-  triagem:null,pausaAte:0,pausaMotivo:'',sessoes:[],diario:{},madrugadas:[],cartas:[]});
+const PADRAO=()=>({versao:1,cfg:{intencao:'',foco:'ambos',simbolo:'fogo',sinal:'',mad:false,sono:false,sonoVol:.02,sonoModo:'discreto',madHoras:6,madMin:5,madTec:'mild',bin:false,mov:matchMedia('(prefers-reduced-motion:reduce)').matches,voz:true,leg:true,volume:.5,vozNome:''},
+  triagem:null,pausaAte:0,pausaMotivo:'',sessoes:[],diario:{},madrugadas:[],cartas:[],rascunho:null});
 let db=PADRAO(), guardaOk=true;
 function validar(o){
   const p=PADRAO();
@@ -309,6 +350,7 @@ function validar(o){
   for(const [k,n] of Object.entries(r.diario)) if(!/^\d{4}-\d\d-\d\d$/.test(k)||!n||typeof n.texto!=='string'||!n.itens) throw new Error('noite');
   for(const s of r.sessoes) if(!s||typeof s.noite!=='string'||!Array.isArray(s.termos)) throw new Error('sessao');
   for(const c of r.cartas) if(!c||typeof c.oculta!=='string') throw new Error('carta');
+  if(r.rascunho&&(typeof r.rascunho.texto!=='string'||typeof r.rascunho.noite!=='string')) r.rascunho=null;
   return r;
 }
 function carregar(){
@@ -320,10 +362,10 @@ function salvar(){ try{ localStorage.setItem(CHAVE,JSON.stringify(db)); }catch(e
 
 /* ===================== ROTEIRO (18 MIN) ===================== */
 const FASES=[
-  {id:'prep',nome:'Preparação',dur:60},{id:'tattva',nome:'Chave tattva',dur:120},
-  {id:'lucidez',nome:'Treino de lucidez',dur:300},{id:'ssild',nome:'Ciclos dos sentidos',dur:180},
-  {id:'ascensao',nome:'Ascensão',dur:240},{id:'externa',nome:'Perspectiva externa',dur:120},
-  {id:'lotus',nome:'Lótus e sono',dur:60}];
+  {id:'prep',base:'Relaxamento',nome:'Preparação',dur:60},{id:'tattva',base:'Tradição ocultista',nome:'Chave tattva',dur:120},
+  {id:'lucidez',base:'Testado em estudo com celular',nome:'Treino de lucidez',dur:300},{id:'ssild',base:'Testado, mas de madrugada',nome:'Ciclos dos sentidos',dur:180},
+  {id:'ascensao',base:'Apoio indireto',nome:'Ascensão',dur:240},{id:'externa',base:'Apoio indireto',nome:'Perspectiva externa',dur:120},
+  {id:'lotus',base:'Tradição tibetana e intenção',nome:'Lótus e sono',dur:60}];
 { let t=0; for(const f of FASES){ f.t0=t; t+=f.dur; f.t1=t; } }
 const TOTAL=1080;
 const FRASE='Da próxima vez que eu estiver sonhando, vou lembrar que estou sonhando.';
@@ -363,16 +405,16 @@ function montarRoteiro(cfg){
   // 2. Tattva: 40 s parado, 20 s escuro, duas vezes
   cena('tattva',60,100,{sai:1.4,porta:false}); cena('vazio',100,120);
   cena('tattva',120,160,{sai:1.4,porta:true}); cena('vazio',160,180);
-  diz(63,'Olhe para o símbolo, sem forçar. Pode piscar.');
-  diz(101,'Feche os olhos. Observe a imagem que ficou.');
-  diz(121.5,'Abra os olhos. O mesmo símbolo.');
+  diz(63,'Olhe para o centro do símbolo, sem forçar. Pode piscar.');
+  diz(101,'Feche os olhos. Observe a imagem que ficou, na cor oposta.');
+  diz(121.5,'Abra os olhos. O símbolo toma a cor da imagem que ficou.');
   diz(133,'Agora ele vira uma porta.');
   diz(145,proj?'Imagine que você chega até ela e atravessa.':'Imagine que ela se abre para um sonho.');
   diz(161,'Feche os olhos. Observe a porta na escuridão.');
   // 3. Lucidez
   const ordem=['escada','sois','agua','porta','texto'];
   ordem.forEach((n,i)=>cena(n,180+i*60,240+i*60));
-  diz(182,'Ao ouvir as três notas, pare. Não repita a pergunta. Procure a resposta.');
+  diz(182,'As três notas são o seu sinal. Ao ouvi-las, fique lúcido: observe o pensamento, o corpo e a respiração. Procure o que é diferente da vigília.');
   let t=205, k=Math.floor(r()*3), n=0;
   while(t<=455){
     falas.push({t,tipo:'sinal'}); diz(t+1.1,PERGUNTAS[(k+n)%3]);
@@ -390,11 +432,13 @@ function montarRoteiro(cfg){
     cena('pontos',660,730,{ent:4}); cena('elevador',730,790); cena('tunel',790,850); cena('pontos',850,900,{sai:5});
     diz(664,'Os pontos descem. Você sobe. Se sentir enjoo, feche os olhos.'); diz(733,'Um elevador, em silêncio.'); diz(793,'Um túnel suave.'); diz(856,'Mais devagar. Quase parando.');
   }
-  // 6. Perspectiva externa
+  if(proj){ diz(690,'Leve a atenção da cabeça aos pés, e de volta, num vai e vem lento.'); diz(cfg.mov?873:872,'Corpo dormindo, mente desperta.'); }
+  // 6. Perspectiva externa: primeiro a sensação, depois a imagem
   cena('externa',900,1020,{ent:5,sai:5,forca:.16});
   diz(902,'Feche os olhos. Sinta a cama. O apoio das costas, o peso das pernas.');
-  diz(922,luc&&!proj?'Imagine, como num sonho, que você flutua um palmo acima da cama.':'Imagine flutuar um palmo acima da cama.');
-  diz(942,'Veja o quarto a partir do teto.');
+  if(proj) diz(914,'Sem mover o corpo, imagine que ele rola de leve, como um tronco na água.');
+  diz(928,luc&&!proj?'Imagine, como num sonho, que você flutua um palmo acima da cama.':'Imagine flutuar um palmo acima da cama. Sinta a leveza antes de ver.');
+  diz(944,'Veja o quarto a partir do teto.');
   diz(962,'Veja seu corpo descansando, em segurança.');
   diz(982,'Vá até a porta. Pare diante dela.');
   diz(1002,'Para voltar, basta mover um dedo.');
@@ -472,9 +516,10 @@ float forma(vec2 p){
   return caixa(p,vec2(.48));
 }
 vec3 tinta(){ if(uB<.5) return vec3(.20,.15,.62); if(uB<1.5) return vec3(.16,.26,.78); if(uB<2.5) return vec3(1.,.12,.05); if(uB<3.5) return vec3(.72,.72,.86); return vec3(1.,.66,.12); }
+vec3 oposta(){ if(uB<.5) return vec3(1.,.60,.18); if(uB<1.5) return vec3(1.,.46,.12); if(uB<2.5) return vec3(.04,.56,.50); if(uB<3.5) return vec3(.30,.26,.16); return vec3(.42,.38,.95); }
 vec3 cena(vec2 p){
-  float d=forma(p), dentro=smoothstep(.006,-.006,d); vec3 t=tinta();
-  vec3 borda=uB<.5?vec3(1.,.6,.2):t;
+  float d=forma(p), dentro=smoothstep(.006,-.006,d); vec3 t=mix(tinta(),oposta(),uMix);
+  vec3 borda=uB<.5?mix(vec3(1.,.6,.2),vec3(.30,.24,.80),uMix):t;
   float ab=uA*.8; float folha=smoothstep(ab-.004,ab+.004,abs(p.x));
   vec3 c=t*1.15*dentro*mix(1.,folha,step(.001,uA));
   if(uA>.001){
@@ -655,7 +700,7 @@ function quadro(rot,cfg,t){
   const o={cena:s.cena,t:l*len,p:l/d,brilho:tetoBrilho(t)*s.forca*env,seg:s};
   switch(s.cena){
     case 'respiro': o.a=respiro(l); break;
-    case 'tattva': o.b=Object.keys(SIMBOLOS).indexOf(cfg.simbolo); o.a=s.porta?suave(12,34,l)*.999:0; o.t=0; break;
+    case 'tattva': o.b=Object.keys(SIMBOLOS).indexOf(cfg.simbolo); o.a=s.porta?suave(12,34,l)*.999:0; o.mix=s.porta?suave(2.5,11,l):0; o.t=0; break;
     case 'escada': o.pos=Escada.luz(l*len/18); break;
     case 'porta': o.a=(l*len/22)%1; break;
     case 'texto': { const n=textosDe(cfg).length, i=Math.floor(l/8); o.i0=Math.min(i,n-1); o.i1=Math.min(i+1,n-1); o.mix=suave(3.8,7.6,l%8); break; }
@@ -766,7 +811,7 @@ function pausarSessao(){ if(!S) return; S.pausa=!S.pausa; S.ult=performance.now(
 function encerrarSessao(completa,aviso){
   const s=S; if(!s) return; S=null; clearInterval(s.timer); Voz.calar(); const dur=(completa?s.ate:s.t)-s.de, inteira=completa&&!s.fase;
   if(s.mesa){ s.mesa.calar(inteira?.02:.12); if(!inteira) setTimeout(()=>s.mesa.fechar(),900); }
-  db.sessoes.push({inicio:s.inicio,noite:manhaDe(s.inicio),duracao:Math.round(dur),completa:inteira,fase:s.fase,seed:s.vis.seed,termos:vocabulario(s.rot,s.cfg,s.de,s.de+dur)}); salvar();
+  db.sessoes.push({inicio:s.inicio,noite:manhaDe(s.inicio),duracao:Math.round(dur),completa:inteira,fase:s.fase,sono:inteira&&!!s.cfg.sono,seed:s.vis.seed,termos:vocabulario(s.rot,s.cfg,s.de,s.de+dur)}); salvar();
   $('sessao').hidden=true; $('legenda').textContent='';
   if(inteira){ if(s.mesa) setTimeout(()=>{ s.mesa.fechar(); if(!Noite.precisaSom) ctxSom?.suspend(); },900); Tela.desenhar('vazio',s.vis,{brilho:0}); entrarNoite(s.cfg); return; }
   Vigia.soltar(); sairTelaCheia(); voltarApp(); recado(aviso||(s.fase?'Fase encerrada.':`Sessão encerrada em ${mmss(dur)}.`));
@@ -776,27 +821,41 @@ function voltarApp(){ $('app').hidden=false; $('nav').hidden=false; $('noiteEscu
 
 /* ===================== NOITE: SINAL NO SONO E ALARME ===================== */
 /* Regras puras, com relógio externo, para poder testar 6 horas em segundos. */
+/* Intervalos, em segundos, do treino ao adormecer usado no estudo com celular (Konkoly, 2024). */
+const TREINO=[45,70,55,65,70,80,65,60,75,75,90,120];
 class Plantao{
-  constructor({inicio,sinal,alarme}){ this.sinalEm=sinal?inicio+6*H:Infinity; this.prox=this.sinalEm; this.restam=sinal?12:0; this.alarmeEm=alarme?inicio+5*H+20*MIN:Infinity; this.pausaAte=0; this.movs=[]; this.parado=false; }
-  tick(ag){ const a=[]; if(this.parado) return a; if(ag>=this.alarmeEm){ this.alarmeEm=Infinity; a.push('alarme'); return a; } if(this.restam>0&&ag>=this.prox&&ag>=this.pausaAte){ this.restam--; this.prox=ag+8*MIN; a.push('sinal'); } return a; }
-  pausar(ag){ this.pausaAte=Math.max(this.pausaAte,ag+10*MIN); }
-  toque(ag){ this.pausar(ag); }
-  movimento(ag){ this.pausar(ag); if(ag<this.sinalEm) return; const u=this.movs[this.movs.length-1]; if(u===undefined||ag-u>=45e3) this.movs.push(ag); this.movs=this.movs.filter(m=>ag-m<=10*MIN); if(this.movs.length>=3) this.acordou(); }
-  adiar(ag){ if(this.restam>0){ this.prox=Math.max(this.prox,ag+30*MIN); this.sinalEm=Math.max(this.sinalEm,this.prox); this.movs=[]; } }
-  acordou(){ this.parado=true; this.restam=0; this.prox=Infinity; this.alarmeEm=Infinity; }
+  constructor({inicio,sinal,alarme,horas=6,modo='discreto',treino=false,acaso=Math.random}){
+    this.alarmeEm=alarme?inicio+horas*H+20*MIN:Infinity;
+    this.sinalEm=sinal?Math.max(inicio+6*H,alarme?this.alarmeEm+30*MIN:0):Infinity; this.prox=this.sinalEm;
+    this.intenso=modo==='estudo'; this.acaso=acaso; this.restam=sinal?(this.intenso?300:12):0; this.fim=this.sinalEm+2*H; this.ganho=1;
+    this.passoTreino=treino?0:TREINO.length; this.treinoEm=inicio+TREINO[0]*1000; this.pausaAte=0; this.movs=[]; this.parado=false;
+  }
+  tick(ag){
+    const a=[]; if(this.parado) return a;
+    if(ag>=this.alarmeEm){ this.alarmeEm=Infinity; a.push('alarme'); return a; }
+    if(this.passoTreino<TREINO.length&&ag>=this.treinoEm){ this.passoTreino++; this.treinoEm=ag+(TREINO[this.passoTreino]||0)*1000; if(ag>=this.pausaAte) a.push('treino'); return a; }
+    if(this.intenso&&ag>=this.fim) this.restam=0;
+    if(this.restam>0&&ag>=this.prox&&ag>=this.pausaAte){ this.restam--; this.prox=ag+(this.intenso?(20+this.acaso()*20)*1000:8*MIN); a.push('sinal'); if(this.intenso) this.ganho=Math.min(2.5,this.ganho*1.015); }
+    return a;
+  }
+  pausar(ag,min=10){ this.pausaAte=Math.max(this.pausaAte,ag+min*MIN); this.ganho=1; }
+  toque(ag){ this.pausar(ag,this.intenso&&ag>=this.sinalEm?45:10); }
+  movimento(ag){ if(ag<this.sinalEm) return; this.pausar(ag,this.intenso?5:10); const u=this.movs[this.movs.length-1]; if(u===undefined||ag-u>=45e3) this.movs.push(ag); this.movs=this.movs.filter(m=>ag-m<=10*MIN); if(this.movs.length>=3) this.acordou(); }
+  adiar(ag){ if(this.restam>0){ this.prox=Math.max(this.prox,ag+30*MIN); this.sinalEm=Math.max(this.sinalEm,this.prox); this.fim=Math.max(this.fim,this.prox+2*H); this.movs=[]; } }
+  acordou(){ this.parado=true; this.restam=0; this.passoTreino=TREINO.length; this.prox=Infinity; this.alarmeEm=Infinity; }
   get ativo(){ return !this.parado&&(this.restam>0||this.alarmeEm<Infinity); }
 }
 const Noite={plantao:null,timer:0,precisaSom:false,saida:null,alarmeT:0,ocultar:0};
 function madrugadasNaSemana(ag=Date.now()){ return db.madrugadas.filter(m=>ag-m<7*DIA&&m<=ag).length; }
 function entrarNoite(cfg){
-  const alarme=cfg.mad&&madrugadasNaSemana()<2; Noite.plantao=new Plantao({inicio:Date.now(),sinal:cfg.sono,alarme}); Noite.vol=cfg.sonoVol; Noite.precisaSom=Noite.plantao.ativo;
+  const alarme=cfg.mad&&madrugadasNaSemana()<2; Noite.plantao=new Plantao({inicio:Date.now(),sinal:cfg.sono,alarme,horas:cfg.madHoras,modo:cfg.sonoModo,treino:cfg.sono}); Noite.vol=cfg.sonoVol; Noite.precisaSom=Noite.plantao.ativo;
   $('noiteEscura').hidden=false; painelNoite(false);
   if(Noite.precisaSom){ const c=somCtx(); Noite.saida=c.createGain(); Noite.saida.connect(c.destination); Vigia.pedir(); addEventListener('devicemotion',lerMovimento); clearInterval(Noite.timer); Noite.timer=setInterval(rondaNoite,2000); }
   else Vigia.soltar();
 }
 let grav=null;
 function lerMovimento(e){ const a=e.accelerationIncludingGravity; if(!a||a.x==null) return; const v=[a.x,a.y,a.z]; if(!grav){ grav=v; return; } const d=Math.hypot(v[0]-grav[0],v[1]-grav[1],v[2]-grav[2]); grav=grav.map((g,i)=>g*.9+v[i]*.1); if(d>.9&&Noite.plantao){ Noite.plantao.movimento(Date.now()); if(Noite.plantao.parado) desligarNoite(); } }
-function rondaNoite(){ const p=Noite.plantao; if(!p) return; if(ctxSom&&ctxSom.state!=='running') ctxSom.resume().catch(()=>{}); for(const a of p.tick(Date.now())){ if(a==='sinal') tocarSinal(ctxSom,Noite.saida,ctxSom.currentTime+.1,Noite.vol); if(a==='alarme') comecarAlarme(); } if(!p.ativo&&!Noite.alarmeT) desligarNoite(); }
+function rondaNoite(){ const p=Noite.plantao; if(!p) return; if(ctxSom&&ctxSom.state!=='running') ctxSom.resume().catch(()=>{}); for(const a of p.tick(Date.now())){ if(a==='sinal') tocarSinal(ctxSom,Noite.saida,ctxSom.currentTime+.1,Math.min(.06,Noite.vol*p.ganho)); if(a==='treino') tocarSinal(ctxSom,Noite.saida,ctxSom.currentTime+.1,lerp(Math.max(.04,Noite.vol),Noite.vol,(p.passoTreino-1)/11)); if(a==='alarme') comecarAlarme(); } if(!p.ativo&&!Noite.alarmeT) desligarNoite(); }
 function desligarNoite(){ clearInterval(Noite.timer); Noite.timer=0; pararAlarme(); removeEventListener('devicemotion',lerMovimento); grav=null; if(Noite.plantao) Noite.plantao.acordou(); Noite.saida?.disconnect(); Noite.saida=null; Noite.precisaSom=false; if(ctxSom&&!S) ctxSom.suspend().catch(()=>{}); Vigia.soltar(); }
 /* Alarme: cresce de quase nada até um teto baixo por 90 s; desiste em 3 min. */
 function comecarAlarme(){ const t0=Date.now(); Noite.despertando=true; const bater=()=>{ const s=(Date.now()-t0)/1000; if(s>180){ pararAlarme(); return; } tocarAlarme(ctxSom,Noite.saida,ctxSom.currentTime+.05,lerp(.02,.16,clamp(s/90))); }; bater(); Noite.alarmeT=setInterval(bater,7000); $('noiteTxt').textContent='Hora do modo madrugada. Toque na tela para abrir.'; painelNoite(true,true); }
@@ -813,15 +872,31 @@ function toqueNoite(e){
 }
 
 /* ===================== MODO MADRUGADA ===================== */
-const Mad={desde:0,t0:0,timer:0,passo:-1};
-function passosMad(){ const i=db.cfg.intencao.trim(), s=db.cfg.sinal.trim(); return ['Lembre um sonho recente. Um lugar, uma cena, qualquer pedaço.','Imagine-se de volta nele. Olhe em volta. Sinta o chão.','Procure algo estranho'+(s?', como: '+s:'')+'. Reconheça: isto é um sonho.','Repita, com calma: '+(i||FRASE)]; }
+const Mad={desde:0,t0:0,timer:0,passo:-1,passos:[]};
+/* Cada passo: [segundos, texto, campo de escrita]. As duas técnicas não se misturam: juntas não renderam mais no estudo. */
+function passosMad(c=db.cfg){
+  if(c.madTec==='ssild') return Array.from({length:15},(_,i)=>[20,i<3?['Feche os olhos. Atenção na escuridão atrás deles.','Agora os sons.','Agora o corpo: peso, calor, contato.'][i]:['Escuridão.','Sons.','Corpo.'][i%3]]);
+  const s=c.sinal.trim(), d=c.madMin>=30?[600,600,300,300]:Array(4).fill(c.madMin*15);
+  return [[d[0],'Qual sonho você acabou de ter? Um lugar, uma cena, qualquer pedaço. Se nada vier, use outro sonho recente.',c.madMin>5],
+    [d[1],'O que havia de estranho nele?'+(s?' Procure também: '+s+'.':'')+' Esse é o seu sinal de sonho.'],
+    [d[2],'Volte ao sonho. Quando o sinal aparecer, perceba: isto é um sonho.'],[d[3],FRASE+' Repita com vontade, até o sono vir.']];
+}
 function abrirMadrugada(porAlarme){
   if(madrugadasNaSemana()>=2){ recado('Limite de 2 noites em 7 dias atingido. Volte a dormir.'); return false; }
-  db.madrugadas.push(Date.now()); salvar(); Mad.desde=Date.now(); Mad.t0=performance.now(); Mad.passo=-1; Mad.porAlarme=porAlarme;
-  $('app').hidden=true; $('nav').hidden=true; $('gl').hidden=true; $('noiteEscura').hidden=true; $('madrugada').hidden=false; Vigia.pedir(); Mad.timer=setInterval(passoMad,500); passoMad(); return true;
+  db.madrugadas.push(Date.now()); salvar(); Mad.desde=Date.now(); Mad.t0=performance.now(); Mad.passo=-1; Mad.porAlarme=porAlarme; Mad.passos=passosMad(); $('madEscrita').value='';
+  $('app').hidden=true; $('nav').hidden=true; $('gl').hidden=true; $('noiteEscura').hidden=true; $('madrugada').hidden=false; Vigia.pedir(); clearInterval(Mad.timer); Mad.timer=setInterval(passoMad,500); passoMad(); return true;
 }
-function passoMad(){ const s=(performance.now()-Mad.t0)/1000, i=Math.floor(s/75), e=$('madTexto'); if(s>=300){ fecharMadrugada(); return; } if(i!==Mad.passo){ Mad.passo=i; const t=passosMad()[i]; e.style.opacity=0; setTimeout(()=>{ e.textContent=t; e.style.opacity=1; },i?1500:50); if(db.cfg.voz) Voz.dizer(t,.35*clamp(db.cfg.volume*1.7)*(1-i*.15)); } }
-function fecharMadrugada(){ clearInterval(Mad.timer); Voz.calar(); $('madrugada').hidden=true; $('noiteEscura').hidden=false; Noite.plantao?.adiar(Date.now()); $('noiteTxt').textContent='Volte a dormir. Se passar de 20 minutos sem dormir, desista por hoje.'; painelNoite(true); if(!Noite.plantao?.ativo) Vigia.soltar(); }
+function passoMad(){
+  const s=(performance.now()-Mad.t0)/1000, P=Mad.passos; let i=0, fim=P[0][0]; while(s>=fim&&++i<P.length) fim+=P[i][0];
+  if(i>=P.length){ fecharMadrugada(); return; } if(i===Mad.passo) return;
+  const e=$('madTexto'), t=P[i][1], primeira=Mad.passo<0; Mad.passo=i; Mad.fimPasso=fim; $('madEscrita').hidden=!P[i][2]; $('madProximo').hidden=P.length>4||i===P.length-1;
+  e.style.opacity=0; setTimeout(()=>{ e.textContent=t; e.style.opacity=1; },primeira?50:1500); if(db.cfg.voz) Voz.dizer(t,.35*clamp(db.cfg.volume*1.7)*(1-.5*i/P.length));
+}
+function proximoMad(){ if($('madrugada').hidden) return; Mad.t0=performance.now()-Mad.fimPasso*1000; passoMad(); }
+function fecharMadrugada(){
+  clearInterval(Mad.timer); Voz.calar(); const x=$('madEscrita').value.trim(); if(x){ const n=diaLocal(), r=db.rascunho; db.rascunho={noite:n,texto:r&&r.noite===n?r.texto+'\n'+x:x}; salvar(); $('madEscrita').value=''; } $('madEscrita').blur();
+  Mad.desde=Date.now(); $('madrugada').hidden=true; $('noiteEscura').hidden=false; Noite.plantao?.adiar(Date.now()); $('noiteTxt').textContent=(db.cfg.madTec==='ssild'?'Volte a dormir.':'Volte a dormir, repetindo a frase.')+' Se passar de 20 minutos sem dormir, desista por hoje.'; painelNoite(true); if(!Noite.plantao?.ativo) Vigia.soltar();
+}
 function desistirMad(){ if(Noite.precisaSom) desligarNoite(); return 'Já passou de 20 minutos. Desista por esta noite e só descanse.'; }
 
 /* ===================== PALAVRAS E COMPARAÇÃO LITERAL ===================== */
@@ -864,39 +939,48 @@ function pintarNoite(){
   if(db.triagem?.saude==='sim') b.append('Com epilepsia, psicose, mania ou dissociação, use as sessões só com orientação profissional. O diário e o guia continuam abertos.');
   else if(emPausa()) b.append(el('p',{},`Treinos em pausa até ${new Date(db.pausaAte).toLocaleDateString('pt-BR')}. Motivo: ${db.pausaMotivo}. Se continuar, procure um profissional de saúde.`),el('button',{class:'texto',onclick:()=>{ if(confirm('Encerrar a pausa agora? Faça isso só se ela foi marcada por engano.')){ db.pausaAte=0; salvar(); pintarNoite(); } }},'Marquei por engano'));
   const l=!!liberado(); $('comecar').disabled=!l; $('madAgora').disabled=!l; document.querySelectorAll('#fases button').forEach(x=>x.disabled=!l);
-  const u=madrugadasNaSemana(); $('optMad').disabled=u>=2; if(u>=2) $('optMad').checked=false; $('madInfo').textContent=u>=2?'Limite atingido: já foram 2 noites nos últimos 7 dias.':`Alarme suave após 5 horas de sono, contando 20 minutos para adormecer. Usado ${u} de 2 vezes em 7 dias.`;
-  $('sonoVolBox').hidden=!db.cfg.sono; $('semdados').hidden=guardaOk;
+  const u=madrugadasNaSemana(); $('optMad').disabled=u>=2; if(u>=2) $('optMad').checked=false; $('madInfo').textContent=u>=2?'Limite atingido: já foram 2 noites nos últimos 7 dias.':`Alarme suave após ${db.cfg.madHoras} horas de sono, contando 20 minutos para adormecer. Usado ${u} de 2 vezes em 7 dias.`;
+  $('madMinBox').hidden=db.cfg.madTec==='ssild'; $('sonoVolBox').hidden=!db.cfg.sono;
+  $('lembranca').hidden=Object.entries(db.diario).filter(([d,n])=>n.texto&&Date.now()-new Date(d+'T12:00').getTime()<7.5*DIA).length>=3;
+  const A=Object.keys(db.diario).length>=14?analisar().repeticoes.filter(r=>!r.no).slice(0,4):[]; $('sugestoes').hidden=!A.length;
+  $('sugestoes').replaceChildren(el('small',{},'Do seu diário:'),...A.map(r=>el('button',{type:'button',onclick:()=>{ db.cfg.sinal=$('sinal').value=r.nome; salvar(); }},`${r.nome} (${r.n} noites)`))); $('semdados').hidden=guardaOk;
 }
 function pintarVozes(){ const ok=Voz.disponivel(); $('vozInfo').textContent=ok?'':'Este aparelho não tem voz em português. A guia aparece em texto.'; $('vozBox').hidden=!Voz.lista.length; $('voz').replaceChildren(...Voz.lista.map(v=>el('option',{value:v.name,selected:v===Voz.escolhida()},`${v.name} (${v.lang})`))); }
 
 const CAMPOS={lugares:'dLugares',seres:'dSeres',simbolos:'dSimbolos',palavras:'dPalavras',emocoes:'dEmocoes'};
 function carregarNoite(data){
-  const n=db.diario[data]; $('dData').value=data; $('dTexto').value=n?.texto||''; seg('dLucidez','luc',[0,1,2,3,4,5].map(x=>[x,String(x)]),n?.lucidez??0);
-  const sn=[['nao','Não'],['sim','Sim'],['incerto','Não sei']]; seg('dFlutuar','flu',sn,n?.flutuar||'nao'); seg('dCorpo','cor',sn,n?.corpo||'nao'); seg('dSono','son',[1,2,3,4,5].map(x=>[x,String(x)]),n?.sono??3);
+  const n=db.diario[data]; $('dData').value=data; $('dTexto').value=n?n.texto:db.rascunho?.noite===data?db.rascunho.texto:''; seg('dLucidez','luc',[0,1,2,3,4,5].map(x=>[x,String(x)]),n?.lucidez??0);
+  const sn=[['nao','Não'],['sim','Sim'],['incerto','Não sei']]; seg('dFlutuar','flu',sn,n?.flutuar||'nao'); seg('dCorpo','cor',sn,n?.corpo||'nao'); seg('dOuviu','ouv',sn,n?.ouviu||'nao'); seg('dSono','son',[1,2,3,4,5].map(x=>[x,String(x)]),n?.sono??3);
   for(const [k,id] of Object.entries(CAMPOS)) $(id).value=(n?.itens[k]||[]).join(', '); document.querySelectorAll('input[name=alerta]').forEach(c=>c.checked=!!n?.alertas?.includes(c.value));
   $('dSessao').textContent=comSessao(data)?'Noite com sessão.':'Noite sem sessão. Só conta com 9 minutos ou mais.';
 }
 function salvarDiario(e){
   e.preventDefault(); const data=$('dData').value; if(!data) return; const itens={}; for(const [k,id] of Object.entries(CAMPOS)) itens[k]=$(id).value.split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
   const alertas=[...document.querySelectorAll('input[name=alerta]:checked')].map(c=>c.value), antigos=db.diario[data]?.alertas||[];
-  db.diario[data]={texto:$('dTexto').value.trim(),lucidez:+valorSeg('luc'),flutuar:valorSeg('flu'),corpo:valorSeg('cor'),sono:+valorSeg('son'),itens,alertas}; salvar();
+  db.diario[data]={texto:$('dTexto').value.trim(),lucidez:+valorSeg('luc'),flutuar:valorSeg('flu'),corpo:valorSeg('cor'),ouviu:valorSeg('ouv'),sono:+valorSeg('son'),itens,alertas}; if(db.rascunho?.noite===data) db.rascunho=null; salvar();
   const novos=alertas.filter(a=>!antigos.includes(a));
   if(novos.length){ pausarTreino(novos.join(', ')); recado('Noite salva. Treinos em pausa por 2 semanas.'); } else if(!emPausa()&&sonoPiorou()&&Date.now()-db.pausaAte>7*DIA){ pausarTreino('o sono piorou nas últimas 3 noites'); recado('Noite salva. O sono piorou, e os treinos ficam em pausa por 2 semanas.'); } else recado('Noite salva.');
   pintarDiario(data);
 }
 function analisar(){
+  const mads=new Set(db.madrugadas.map(m=>diaLocal(new Date(m))));
   const datas=Object.keys(db.diario).sort(), rep=new Map(); for(const d of datas) for(const i of itensDaNoite(db.diario[d])){ const r=rep.get(i.chave)||{nome:i.nome,n:0,no:0}; r.n++; if(separar(d,{texto:'',itens:{x:[i.nome]}}).no.length) r.no++; rep.set(i.chave,r); }
-  const grupo=ds=>{ const m=f=>ds.length?ds.reduce((a,d)=>a+f(db.diario[d]),0)/ds.length:null; return {n:ds.length,lucidez:m(x=>x.lucidez),lucidas:m(x=>x.lucidez>0?1:0),flutuar:m(x=>x.flutuar==='sim'?1:0),corpo:m(x=>x.corpo==='sim'?1:0),sono:m(x=>x.sono)}; };
-  return {noites:datas.length,repeticoes:[...rep.values()].filter(r=>r.n>1).sort((a,b)=>b.n-a.n||a.nome.localeCompare(b.nome)),com:grupo(datas.filter(comSessao)),sem:grupo(datas.filter(d=>!comSessao(d)))};
+  const grupo=ds=>{ const m=f=>ds.length?ds.reduce((a,d)=>a+f(db.diario[d]),0)/ds.length:null; return {n:ds.length,lucidez:m(x=>x.lucidez),lucidas:m(x=>x.lucidez>0?1:0),flutuar:m(x=>x.flutuar==='sim'?1:0),corpo:m(x=>x.corpo==='sim'?1:0),ouviu:m(x=>x.ouviu==='sim'?1:0),sono:m(x=>x.sono)}; };
+  return {noites:datas.length,repeticoes:[...rep.values()].filter(r=>r.n>1).sort((a,b)=>b.n-a.n||a.nome.localeCompare(b.nome)),com:grupo(datas.filter(comSessao)),sem:grupo(datas.filter(d=>!comSessao(d))),
+    pares:[['sessão',comSessao],['modo madrugada',d=>mads.has(d)],['sinal durante o sono',d=>db.sessoes.some(s=>s.noite===d&&s.sono)]].map(([nome,f])=>({nome,com:grupo(datas.filter(f)),sem:grupo(datas.filter(d=>!f(d)))}))};
 }
 function pintarAnalise(){
   const a=analisar(), c=$('analise'); c.replaceChildren(el('h2',{},'Padrões')); if(a.noites<14){ c.append(el('p',{class:'fraco'},`Aparecem após 14 noites. Você tem ${a.noites}.`)); return; }
   c.append(el('h3',{},'O que se repetiu')); if(!a.repeticoes.length) c.append(el('p',{},'Nenhum item apareceu em mais de uma noite.'));
   else c.append(el('div',{class:'rolagem'},el('table',{},el('thead',{},el('tr',{},el('th',{},'Item'),el('th',{},'Noites'),el('th',{},'Já no vídeo'))),el('tbody',{},...a.repeticoes.slice(0,30).map(r=>el('tr',{},el('td',{},r.nome),el('td',{},String(r.n)),el('td',{},String(r.no))))))));
   const num=x=>x==null?'–':x.toFixed(1).replace('.',','), pc=x=>x==null?'–':Math.round(x*100)+'%';
-  const L=[['Noites',String(a.com.n),String(a.sem.n)],['Lucidez média (0 a 5)',num(a.com.lucidez),num(a.sem.lucidez)],['Noites com alguma lucidez',pc(a.com.lucidas),pc(a.sem.lucidas)],['Sensação de flutuar',pc(a.com.flutuar),pc(a.sem.flutuar)],['Visão do próprio corpo',pc(a.com.corpo),pc(a.sem.corpo)],['Sono médio (1 a 5)',num(a.com.sono),num(a.sem.sono)]];
-  c.append(el('h3',{},'Com e sem sessão'),el('div',{class:'rolagem'},el('table',{},el('thead',{},el('tr',{},el('th',{},''),el('th',{},'Com'),el('th',{},'Sem'))),el('tbody',{},...L.map(l=>el('tr',{},...l.map(x=>el('td',{},x))))))));
-  c.append(el('p',{class:'fraco'},a.com.n<5||a.sem.n<5?'Há poucas noites em um dos grupos. Ainda não dá para comparar.':'São médias simples. Diferenças pequenas podem ser acaso, e escolher em que noite treinar também influencia.'));
+  for(const {nome,com,sem} of a.pares){
+    if(!com.n) continue;
+    const L=[['Noites',String(com.n),String(sem.n)],['Lucidez média (0 a 5)',num(com.lucidez),num(sem.lucidez)],['Noites com alguma lucidez',pc(com.lucidas),pc(sem.lucidas)],['Sensação de flutuar',pc(com.flutuar),pc(sem.flutuar)],['Visão do próprio corpo',pc(com.corpo),pc(sem.corpo)],['Notas ouvidas no sonho',pc(com.ouviu),pc(sem.ouviu)],['Sono médio (1 a 5)',num(com.sono),num(sem.sono)]];
+    c.append(el('h3',{},'Com e sem '+nome),el('div',{class:'rolagem'},el('table',{},el('thead',{},el('tr',{},el('th',{},''),el('th',{},'Com'),el('th',{},'Sem'))),el('tbody',{},...L.map(l=>el('tr',{},...l.map(x=>el('td',{},x))))))));
+    if(com.n<5||sem.n<5) c.append(el('p',{class:'fraco'},'Há poucas noites em um dos grupos. Ainda não dá para comparar.'));
+  }
+  c.append(el('p',{class:'fraco'},'São médias simples. Diferenças pequenas podem ser acaso, e escolher em que noite treinar também influencia.'));
 }
 function pintarDiario(data){
   carregarNoite(data||$('dData').value||diaLocal()); pintarAnalise(); const c=$('noites'), ds=Object.keys(db.diario).sort().reverse(); if(!ds.length){ c.replaceChildren(el('p',{class:'fraco'},'Nenhuma noite ainda. A primeira pode ser hoje.')); return; }
@@ -957,9 +1041,10 @@ function iniciarApp(){
   carregar(); Tela.iniciar(); const c=db.cfg;
   $('intencao').value=c.intencao; $('intencao').oninput=e=>{ c.intencao=e.target.value; pintarNumero(); salvar(); }; $('sinal').value=c.sinal; $('sinal').oninput=e=>{ c.sinal=e.target.value; salvar(); };
   seg('foco','foco',[['lucido','Sonho lúcido'],['projecao','Projeção'],['ambos','Ambos']],c.foco,v=>{ c.foco=v; salvar(); }); seg('simbolo','simb',Object.entries(SIMBOLOS).map(([k,n])=>[k,n,svg(...ICONE[k])]),c.simbolo,v=>{ c.simbolo=v; salvar(); });
+  const op=(id,l)=>seg(id,'o'+id,l,c[id],v=>{ c[id]=v; salvar(); pintarNoite(); }); op('madHoras',[[5,'5 horas'],[6,'6 horas']]); op('madTec',[['mild','Intenção (MILD)'],['ssild','Sentidos (SSILD)']]); op('madMin',[[5,'5 min'],[10,'10 min'],[30,'30 min']]); op('sonoModo',[['discreto','Discreto, a cada 8 min'],['estudo','Como no estudo']]);
   for(const [id,k] of [['optMad','mad'],['optSono','sono'],['optBin','bin'],['optMov','mov'],['optVoz','voz'],['optLeg','leg']]){ $(id).checked=c[k]; $(id).onchange=e=>{ c[k]=e.target.checked; salvar(); pintarNoite(); }; }
   $('volume').value=c.volume; $('volume').oninput=e=>{ c.volume=+e.target.value; salvar(); }; $('sonoVol').value=c.sonoVol; $('sonoVol').oninput=e=>{ c.sonoVol=+e.target.value; salvar(); }; $('voz').onchange=e=>{ c.vozNome=e.target.value; salvar(); };
-  $('fases').replaceChildren(...FASES.map(f=>el('li',{},el('b',{},f.nome),el('small',{},f.dur/60+' min'),el('button',{onclick:()=>{ if(liberado()) iniciarSessao(f.id); },'aria-label':'Ver a fase '+f.nome},'Ver'))));
+  $('fases').replaceChildren(...FASES.map(f=>el('li',{},el('b',{},f.nome,el('br'),el('small',{},f.base)),el('small',{},f.dur/60+' min'),el('button',{onclick:()=>{ if(liberado()) iniciarSessao(f.id); },'aria-label':'Ver a fase '+f.nome},'Ver'))));
   $('tSinal').onclick=()=>pontual((c,g)=>tocarSinal(c,g,c.currentTime+.05,.2)); $('tAlarme').onclick=()=>pontual((c,g)=>tocarAlarme(c,g,c.currentTime+.05,.16)); $('tFundo').onclick=testarFundo; $('tVoz').onclick=()=>{ Voz.calar(); if(!Voz.dizer(PERGUNTAS[1],clamp(c.volume*1.7))) recado('Este aparelho não tem voz em português.'); };
   $('testeSono').onclick=()=>{ const x=somCtx(); tocarSinal(x,x.destination,x.currentTime+.05,c.sonoVol); };
   $('comecar').onclick=()=>{ if(!liberado()) return; $('antNoite').hidden=!(c.sono||(c.mad&&madrugadasNaSemana()<2)); $('antes').showModal(); }; $('antNao').onclick=()=>$('antes').close();
@@ -967,7 +1052,7 @@ function iniciarApp(){
   $('pausar').onclick=pausarSessao; $('parar').onclick=()=>encerrarSessao(false); addEventListener('keydown',e=>{ if(e.key==='Escape'&&S) encerrarSessao(false); }); addEventListener('popstate',()=>{ if(S) encerrarSessao(false); });
   $('noiteEscura').addEventListener('pointerup',toqueNoite);
   const fimNoite=a=>{ desligarNoite(); Mad.desde=0; sairTelaCheia(); abaAtual=a; voltarApp(); }; $('noiteAcordei').onclick=()=>fimNoite('noite'); $('noiteDiario').onclick=()=>{ $('dData').value=diaLocal(); fimNoite('diario'); };
-  $('madAgora').onclick=()=>{ if(liberado()){ Noite.plantao=null; abrirMadrugada(false); } }; $('madParar').onclick=fecharMadrugada;
+  $('madAgora').onclick=()=>{ if(liberado()){ Noite.plantao=null; abrirMadrugada(false); } }; $('madParar').onclick=fecharMadrugada; $('madProximo').onclick=proximoMad;
   $('nav').onclick=e=>{ const a=e.target.dataset?.aba; if(a) abrirAba(a); }; $('formDiario').onsubmit=salvarDiario; $('dData').onchange=e=>{ if(e.target.value) carregarNoite(e.target.value); }; $('dData').max=diaLocal();
   $('exportar').onclick=()=>{ const u=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'})); el('a',{href:u,download:`limiar-${diaLocal()}.json`}).click(); setTimeout(()=>URL.revokeObjectURL(u),5000); };
   $('importar').onclick=()=>$('arquivo').click(); $('arquivo').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; try{ const n=validar(JSON.parse(await f.text())); if(!confirm('Substituir os dados atuais pelos do arquivo?')) return; db=n; salvar(); location.reload(); }catch(x){ recado('Este arquivo não é uma cópia válida do Limiar.'); } };
