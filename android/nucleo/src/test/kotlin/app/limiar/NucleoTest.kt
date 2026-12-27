@@ -16,20 +16,20 @@ class NucleoTest {
         val r = (1..10).map { d.epoca(0.0, null) }; assertNotNull(r[8]); assertNull(r[9])
     }
     @Test fun `noite real toca só depois de 4 h e nunca logo após movimento`() {
-        val d = DetectorRem(); val m = Maestro(.02, .08); val tocou = ArrayList<Int>()
+        val d = DetectorRem(); val m = Maestro(); val tocou = ArrayList<Int>()
         noite.forEachIndexed { i, l -> val at = l[0].toDouble(); if (m.passo((i + 1) / 120.0, Leitura(at, d.epoca(at, l[1].toDoubleOrNull()))) != null) tocou += i }
         println("toques ${tocou.size}, em REM ${tocou.count { noite[it][3].trim() == "5" }}")
         assertTrue(tocou.isNotEmpty()); assertTrue(tocou.first() >= 479)
         tocou.forEach { i -> assertTrue((0..3).all { noite[i - it][0].toDouble() <= .10 }) }
     }
     @Test fun `sem relógio espera 6 h`() {
-        val m = Maestro(.02, .08); val i = (1..1300).first { m.passo(it / 120.0, Leitura(0.0, null)) != null }; assertEquals(720, i)
+        val m = Maestro(); val i = (1..1300).first { m.passo(it / 120.0, Leitura(0.0, null)) != null }; assertEquals(720, i)
         assertTrue((1201..1400).all { m.passo(it / 120.0, Leitura(0.0, null)) == null }, "para depois de 10 h")
     }
     @Test fun `volume sobe devagar, respeita o teto e recua se acordar`() {
-        val m = Maestro(.02, .05); val v = (1..60).map { m.passo(7.0, Leitura(0.0, .9))!! }
-        assertEquals(.02, v[0]); assertTrue(v.zipWithNext().all { (a, b) -> b >= a && b <= a * 1.061 }); assertEquals(.05, v.last(), 1e-9)
-        assertNull(m.passo(7.0, Leitura(.4, .9))); assertEquals(1, m.despertares); assertTrue(m.teto < .05)
+        val m = Maestro(tetoInicial = 2.5); val v = (1..60).map { m.passo(7.0, Leitura(0.0, .9))!! }
+        assertEquals(1.0, v[0]); assertTrue(v.zipWithNext().all { (a, b) -> b >= a && b <= a * 1.061 }); assertEquals(2.5, v.last(), 1e-9)
+        assertNull(m.passo(7.0, Leitura(.4, .9))); assertEquals(1, m.despertares); assertTrue(m.teto < 2.5)
         val silencio = generateSequence { m.passo(7.0, Leitura(0.0, .9)) ?: -1.0 }.takeWhile { it < 0 }.count(); assertEquals(19, silencio)
         repeat(80) { m.passo(7.0, Leitura(0.0, .9)) }; assertTrue(m.passo(7.0, Leitura(0.0, .9))!! <= m.teto + 1e-9)
     }
@@ -53,5 +53,35 @@ class NucleoTest {
     @Test fun `cuidado entre noites`() {
         assertTrue(Cuidado.pausar(true, listOf())); assertTrue(Cuidado.pausar(false, listOf(true, true, false, true))); assertFalse(Cuidado.pausar(false, listOf(true, true, false, false, true)))
         assertTrue(Cuidado.ajustar(.02, true, true) < .02); assertTrue(Cuidado.ajustar(.02, false, false) > .02); assertEquals(.02, Cuidado.ajustar(.02, false, true))
+    }
+
+    @Test fun `fases em Kotlin repetem o Python e geram resumo`() {
+        val n = recurso("fases_teste.csv").trim().lines().map { it.split(',') }; val at = n.map { it[0].toDouble() }; val fc = n.map { it[1].toDoubleOrNull() }
+        val p = Fases.probabilidades(at, fc)!!; var pior = 0.0; p.forEachIndexed { i, x -> for (k in 0..3) pior = maxOf(pior, abs(x[k] - n[i][2 + k].toDouble())) }
+        println("fases: maior diferença $pior"); assertTrue(pior < 1e-3)
+        val t = Fases.trechos(at, fc)!!; assertEquals(0, t.first().ini); assertEquals(n.size, t.last().fim); assertTrue(t.zipWithNext().all { (a, b) -> a.fim == b.ini && a.fase != b.fase })
+        val r = Resumo(t, listOf(10, 500)); println("REM ${r.minutos(Fase.REM)} min, real ${n.count { it[6].trim() == "5" } / 2} min; acordou ${r.despertares.size} vezes"); assertTrue(r.dormindo > 200)
+        assertNull(Fases.trechos(at, fc.map { null })); assertNull(Fases.trechos(at.take(5), fc.take(5)))
+        assertNotNull(Fases.trechos(at, fc.mapIndexed { i, v -> if (i < 30) null else v }))
+    }
+    @Test fun `acordar do sonho gera no máximo 3 frases, espaçadas`() {
+        val m = Maestro(); var v = 0; val quando = ArrayList<Double>()
+        for (i in 1..1200) { val l = Leitura(if (i % 20 == 0) .3 else 0.0, .9); val h = i / 120.0; m.passo(h, l); if (m.acordouDoSonho(h, l)) { v++; quando += h } }
+        assertEquals(3, v); assertTrue(quando.first() >= 4 && quando.zipWithNext().all { (a, b) -> b - a >= .65 })
+        val s = Maestro(); for (i in 1..1200) { val l = Leitura(if (i % 20 == 0) .3 else 0.0, .05); s.passo(i / 120.0, l); assertFalse(s.acordouDoSonho(i / 120.0, l)) }
+    }
+    @Test fun `rigor, início e silêncio pedido`() {
+        fun primeira(m: Maestro, rem: Double) = (1..1300).firstOrNull { m.passo(it / 120.0, Leitura(0.0, rem)) != null }
+        assertEquals(360, primeira(Maestro(3.0), .9)); assertEquals(600, primeira(Maestro(5.0), .9)); assertEquals(720, primeira(Maestro(), .3)); assertNull(primeira(Maestro(4.0, Rigor.MIRA), .44)); assertEquals(480, primeira(Maestro(4.0, Rigor.MAIS), .3))
+        val m = Maestro(); m.passo(7.0, Leitura(0.0, .9)); m.silenciar(15); assertEquals(29, (1..60).indexOfFirst { m.passo(7.0, Leitura(0.0, .9)) != null })
+    }
+    @Test fun `sons de fone sem estouro e com os dois lados`() {
+        for (p in listOf(Sinal.fone, Balanco.pcm)) { val e = p.filterIndexed { i, _ -> i % 2 == 0 }.maxOf { abs(it.toInt()) }; val d = p.filterIndexed { i, _ -> i % 2 == 1 }.maxOf { abs(it.toInt()) }; assertTrue(e in 3000..32000 && d in 3000..32000, "$e $d") }
+        val b = Balanco.pcm; val salto = abs(b[0] - b[b.size - 2]); assertTrue(salto < 1500, "emenda $salto")
+    }
+    @Test fun `padrões só comparam grupos com 3 noites`() {
+        fun n(f: String, s: String, l: Boolean) = NoiteContada(f, "", s, true, 50, l, false)
+        assertTrue(Padroes.comparar(listOf(n("a", "x", true), n("b", "y", false))).isEmpty())
+        val r = Padroes.comparar(List(3) { n("a", "x", it == 0) } + List(4) { n("b", "x", true) }); assertEquals(setOf("Treino"), r.keys); assertEquals(listOf(4, 1), r["Treino"]!!.map { it.lucido })
     }
 }

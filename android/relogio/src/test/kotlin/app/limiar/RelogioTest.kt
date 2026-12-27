@@ -28,7 +28,7 @@ class RelogioTest {
         c.destroy(); assertFalse(Vigia.ativo)
     }
     @Test fun `tela pede permissão e começa`() {
-        val t = Robolectric.buildActivity(TelaRelogio::class.java).setup().get(); val b = todos(t.window.decorView).filterIsInstance<Button>().first(); assertEquals("Começar", b.text)
+        val t = Robolectric.buildActivity(TelaRelogio::class.java).setup().get(); val b = todos(t.window.decorView).filterIsInstance<Button>().last(); assertEquals("Começar", b.text)
         b.performClick(); assertNull(Shadows.shadowOf(t).nextStartedService)
         Shadows.shadowOf(RuntimeEnvironment.getApplication() as Application).grantPermissions(Manifest.permission.BODY_SENSORS); b.performClick(); assertEquals(Vigia::class.java.name, Shadows.shadowOf(t).nextStartedService.component!!.className)
         val r = t.window.decorView.findViewById<ViewGroup>(android.R.id.content).getChildAt(0); val q = View.MeasureSpec.makeMeasureSpec(450, View.MeasureSpec.EXACTLY); r.measure(q, q); r.layout(0, 0, 450, 450)

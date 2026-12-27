@@ -40,6 +40,9 @@ Os números de 6 h e de 4 h 30 vêm de estudos separados, que mudaram mais de um
 - **O que mudou aqui.** O estudo tocava pelo horário. Os autores apontam como melhoria tocar só no REM. O relógio tenta fazer isso com movimento e batimento.
 - **Quanto o detector acerta.** Medido em 31 pessoas com sono registrado em laboratório [22], sempre em pessoas fora do treino. Só pelo horário, 37% dos sinais caem em REM. Com o detector, 60%, com 37% em sono leve, 3% acordado e quase nada em sono profundo. Em 6 das 31 pessoas, houve menos de 5 minutos de sinal em REM. Números em `detector/resultado.txt`.
 - **Limites.** Os dados vêm de um Apple Watch. Em Galaxy ou Pixel Watch, o acerto é desconhecido. Com batimento muito ruidoso, cai para 40%. Ninguém testou se este app causa sonhos lúcidos.
+- **Fases no resumo da manhã.** Outro modelo separa acordado, leve, profundo e REM usando a noite inteira. Em pessoas fora do treino, acerta 68% das épocas (kappa 0,43). Encontra 64 de 106 despertares de 2 minutos ou mais; dos 86 que aponta, 78 são reais. O erro mediano no total de REM é de 24 minutos. Números em `detector/fases_resultado.txt`.
+- **Samsung Health.** O app pode ler as fases gravadas por ele e comparar. As duas medidas são estimativas.
+- **Voz ao acordar de um sonho.** É opcional e experimental. Não encontrei teste desse uso com relógio.
 - **Sono profundo não é o alvo.** Os sonhos mais vívidos e a lucidez se concentram no REM. Por isso o app evita o sono profundo.
 - **Custo.** No estudo, os sons aumentaram a agitação do sono. O app para quando a pessoa se mexe, limita o volume, sugere descanso após 4 noites em 7 dias e pausa por 14 dias se houver irrealidade ou noites ruins seguidas.
 - **Volume.** O treino só diminui. Durante o sono, o sinal sobe devagar até um teto, como no estudo. É uma exceção à regra de volume sempre decrescente da versão visual.

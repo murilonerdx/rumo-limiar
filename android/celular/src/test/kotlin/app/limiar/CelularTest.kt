@@ -29,7 +29,7 @@ class CelularTest {
     private fun Tela.textos() = todos(window.decorView).filterIsInstance<TextView>().map { it.text.toString() }
     private fun Tela.toca(s: String) = todos(window.decorView).filterIsInstance<Button>().first { it.text.startsWith(s) }.performClick()
     private fun foto(t: Tela, nome: String) {
-        val r = (t.window.decorView.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ScrollView)
+        val r = todos(t.window.decorView).filterIsInstance<ScrollView>().first()
         r.measure(View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         val h = maxOf(1000, r.getChildAt(0).measuredHeight); r.measure(View.MeasureSpec.makeMeasureSpec(780, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); r.layout(0, 0, 780, h)
         val b = Bitmap.createBitmap(780, h, Bitmap.Config.ARGB_8888); r.draw(Canvas(b)); File("build/fotos").mkdirs(); File("build/fotos/$nome.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -40,15 +40,15 @@ class CelularTest {
 
     @Test fun `noite inteira com relógio que cai e volta`() {
         val c = Robolectric.buildService(Noite::class.java, Intent().setAction("noite")).create(); val s = c.get(); c.startCommand(0, 1)
-        assertEquals(Noite.Fase.TREINO, Noite.fase); assertTrue(d.ativa > 0); val id = d.ativa
-        s.avanca(24 * 60); assertEquals(Noite.Fase.SONO, Noite.fase)
+        assertEquals(Noite.Momento.TREINO, Noite.fase); assertTrue(d.ativa > 0); val id = d.ativa
+        s.avanca(24 * 60); assertEquals(Noite.Momento.SONO, Noite.fase)
         var antes4 = 0; var com = 0
         for (i in 1..1080) { // 9 h
             if (i !in 600..640) Noite.recebe(Epoca(i, 0.0, 58.0, if (i % 180 > 130) .8 else .05, 70)) // sem relógio das 5 h às 5h20
             s.avanca(30); if (i < 470) antes4 = Noite.toques; com = Noite.toques
         }
         println("sinais $com"); assertEquals(0, antes4); assertTrue(com > 50)
-        c.destroy(); assertEquals(Noite.Fase.NADA, Noite.fase); assertEquals(0, d.ativa)
+        c.destroy(); assertEquals(Noite.Momento.NADA, Noite.fase); assertEquals(0, d.ativa)
         val j = d.ler(id)!!; val l = j.getJSONArray("linha"); assertTrue(l.length() in 1070..1081, "${l.length()}")
         for (k in 0 until l.length()) { val a = l.getJSONArray(k); if (a.getDouble(4) > 0) assertTrue(a.getInt(0) >= 479 && (a.getDouble(1) > .25)) }
         assertEquals(com, j.getInt("toques"))
@@ -56,7 +56,7 @@ class CelularTest {
     @Test fun `sistema fecha o app e a noite continua`() {
         val a = Robolectric.buildService(Noite::class.java, Intent().setAction("noite")).create(); a.startCommand(0, 1); a.get().avanca(24 * 60 + 600); val id = d.ativa
         a.destroy(); d.ativa = id // simula queda sem encerramento
-        val s = Robolectric.buildService(Noite::class.java).create().get(); s.onStartCommand(null, 0, 2); assertEquals(Noite.Fase.SONO, Noite.fase); s.avanca(600); s.onDestroy()
+        val s = Robolectric.buildService(Noite::class.java).create().get(); s.onStartCommand(null, 0, 2); assertEquals(Noite.Momento.SONO, Noite.fase); s.avanca(600); s.onDestroy()
         assertTrue(d.ler(id)!!.getJSONArray("linha").length() >= 20)
     }
     @Test fun `parar no treino não cria noite`() {
@@ -66,17 +66,39 @@ class CelularTest {
         val t = Robolectric.buildActivity(Tela::class.java).setup().get(); assertTrue(t.textos().any { "epilepsia" in it }); foto(t, "1-cuidado"); t.toca("Entendi")
         assertTrue(t.textos().any { it == "Começar a noite" })
         val id = System.currentTimeMillis() - 9 * 3600_000L; val l = JSONArray(); val det = DetectorRem()
-        File("../nucleo/src/test/resources/noite_teste.csv").readLines().map { it.split(',') }.let { n -> val m = Maestro(.03, .12); n.forEachIndexed { i, x -> val p = det.epoca(x[0].toDouble(), x[1].toDoubleOrNull()); l.put(JSONArray().put(i).put(p ?: -1.0).put(x[0].toDouble()).put(58).put(m.passo(i / 120.0, Leitura(x[0].toDouble(), p)) ?: 0.0)) } }
+        File("../nucleo/src/test/resources/noite_teste.csv").readLines().map { it.split(',') }.let { n -> val m = Maestro(); n.forEachIndexed { i, x -> val p = det.epoca(x[0].toDouble(), x[1].toDoubleOrNull()); l.put(JSONArray().put(i).put(p ?: -1.0).put(x[0].toDouble()).put(x[1].toDoubleOrNull() ?: -1.0).put(m.passo(i / 120.0, Leitura(x[0].toDouble(), p)) ?: 0.0)) } }
         d.gravar(id, JSONObject().put("inicio", id).put("foco", "Sonho lúcido").put("lugar", "A cidade").put("toques", 205).put("comRelogio", 940).put("linha", l))
         t.inicio(); assertTrue(t.textos().any { it == "Contar como foi a noite" }); foto(t, "2-casa")
-        val v = d.volume; t.toca("Contar como"); foto(t, "3-relato")
+        val v = d.volume(false); t.toca("Contar como"); foto(t, "3-relato")
         todos(t.window.decorView).filterIsInstance<CheckBox>().filter { it.text.startsWith("Lembro") || it.text.startsWith("O sinal me") }.forEach { it.isChecked = true }
-        todos(t.window.decorView).filterIsInstance<EditText>().first().setText("Uma rua com duas luas"); t.toca("Guardar"); foto(t, "4-noite")
-        assertTrue(d.volume < v); assertTrue("duas luas" in d.resumo() && "O sinal me acordou" in d.resumo())
-        t.relato(id); todos(t.window.decorView).filterIsInstance<CheckBox>().last().isChecked = true; t.toca("Guardar"); assertTrue(t.textos().any { it == "Pausa" }); assertTrue(d.pausaAte > System.currentTimeMillis() + 13 * 86_400_000L)
+        todos(t.window.decorView).filterIsInstance<EditText>().first().setText("Uma rua com duas luas"); t.toca("Guardar"); val h = d.ler(id)!!; h.put("marcas", JSONArray().put(JSONObject().put("t", id + 5 * 3600_000L).put("tipo", "acordei")).put(JSONObject().put("t", id + 7 * 3600_000L).put("tipo", "lucido"))); h.put("samsung", JSONArray().put(JSONArray().put(id).put(id + 3600_000L).put(1)).put(JSONArray().put(id + 3600_000L).put(id + 5400_000L).put(3)).put(JSONArray().put(id + 5400_000L).put(id + 8 * 3600_000L).put(2))); d.gravar(id, h); t.detalhe(id); foto(t, "4-noite"); assertTrue(t.textos().any { it == "Períodos de REM" })
+        assertTrue(d.volume(false) < v); assertTrue("duas luas" in d.resumo() && "O sinal me acordou" in d.resumo())
+        t.relato(id); todos(t.window.decorView).filterIsInstance<CheckBox>().last().isChecked = true; t.toca("Guardar"); assertTrue(t.textos().any { it.startsWith("Pausa até") }); assertTrue(d.pausaAte > System.currentTimeMillis() + 13 * 86_400_000L)
         t.inicio(); assertFalse(t.textos().any { it == "Começar a noite" })
     }
     @Test fun `mensagem do relógio ida e volta`() {
         val e = Epoca(3, .1234, 57.5, null, 80); assertEquals(e, Epoca.ler(e.texto())); assertNull(Epoca.ler("lixo")); assertNull(Epoca.ler("a;b;c;d;e"))
+    }
+
+    private fun Tela.chave(s: String) = todos(window.decorView).filterIsInstance<Switch>().first { it.text.startsWith(s) }
+    @Test fun `abas, diário, busca e ajustes`() {
+        d.aceito = true; val t = Robolectric.buildActivity(Tela::class.java).setup().get(); foto(t, "5-inicio")
+        t.abrir(1); assertTrue(t.textos().any { "primeira noite" in it })
+        t.abrir(2); t.toca("Novo relato"); t.toca("Guardar"); assertTrue(d.relatos().isEmpty()) // vazio não guarda
+        todos(t.window.decorView).filterIsInstance<EditText>().first().setText("Voei sobre um lago"); t.toca("Guardar"); assertEquals(1, d.relatos().size)
+        assertTrue(t.textos().any { "Voei" in it }); val b = todos(t.window.decorView).filterIsInstance<EditText>().first(); b.setText("montanha"); assertFalse(t.textos().any { "Voei" in it }); b.setText("LAGO"); assertTrue(t.textos().any { "Voei" in it }); foto(t, "6-diario")
+        t.abrir(3); foto(t, "7-ajustes"); t.chave("Vibrar").isChecked = true; t.chave("Voz quando").isChecked = true; assertTrue(d.vibrar && d.vozAoAcordar); assertTrue("Voei" in d.resumo())
+    }
+    @Test fun `estatísticas aparecem com noites suficientes`() {
+        d.aceito = true; val base = System.currentTimeMillis()
+        for (i in 1..8) d.gravar(base - i * 86_400_000L, JSONObject().put("inicio", 0).put("foco", if (i % 2 == 0) "Sonho lúcido" else "Viagem astral").put("fone", i > 4).put("comRelogio", 900).put("toques", 60).put("relato", JSONObject().put("marcas", JSONArray(if (i % 4 == 0) listOf("lucido") else listOf("sonhei")))))
+        val t = Robolectric.buildActivity(Tela::class.java).setup().get(); t.abrir(1); foto(t, "8-noites"); assertTrue(t.textos().any { it == "lúcido 2 de 4, saída 0 de 4" })
+    }
+    @Test fun `toques do fone e botão do relógio marcam a noite e pedem silêncio`() {
+        val c = Robolectric.buildService(Noite::class.java, Intent().setAction("noite")).create(); val s = c.get(); c.startCommand(0, 1); val id = d.ativa; s.avanca(24 * 60)
+        fun corre(n: Int) { repeat(n) { Noite.recebe(Epoca(1, 0.0, 58.0, .9, 70)); s.avanca(30) } }
+        corre(500); val antes = Noite.toques; assertTrue(antes > 0); s.toqueDoFone(android.view.KeyEvent.KEYCODE_MEDIA_PAUSE); corre(28); assertEquals(antes, Noite.toques); corre(5); assertTrue(Noite.toques > antes)
+        s.toqueDoFone(android.view.KeyEvent.KEYCODE_MEDIA_NEXT); s.toqueDoFone(android.view.KeyEvent.KEYCODE_VOLUME_UP); s.toqueDoFone(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS); corre(3); c.destroy()
+        assertEquals(listOf("acordei", "lucido"), NoiteVista(d.ler(id)!!, id).marcas.map { it.tipo }.filter { it != "relogioVoltou" && it != "nota" })
     }
 }

@@ -1,0 +1,7 @@
+4 fases, pessoas fora do treino: acerto 68%, kappa 0.43
+  acordado: encontra 45% do que existe; quando diz, acerta 71%
+  leve: encontra 83% do que existe; quando diz, acerta 69%
+  profundo: encontra 39% do que existe; quando diz, acerta 57%
+  REM: encontra 55% do que existe; quando diz, acerta 68%
+  erro mediano no total de REM da noite: 24 min
+  despertares de 2 min ou mais: encontra 64 de 106; dos 86 que aponta, 78 são reais

@@ -1,6 +1,6 @@
 package app.limiar
 
-enum class Foco(val nome: String) { LUCIDO("Sonho lúcido"), PROJECAO("Projeção") }
+enum class Foco(val nome: String) { LUCIDO("Sonho lúcido"), PROJECAO("Viagem astral") }
 data class Lugar(val id: String, val nome: String, val frase: String, val ver: List<String>, val entrada: List<String>, val andar: List<String>) {
     companion object {
         val todos by lazy { recurso("lugares.tsv").trim().lines().map { l -> l.split('\t').let { Lugar(it[0], it[1], it[2], it[3].split('|'), it[4].split('|'), it[5].split('|')) } } }

@@ -1,12 +1,17 @@
 package app.limiar
 
+import android.Manifest
 import android.app.*
 import android.content.*
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.hardware.*
 import android.media.*
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.os.*
 import android.speech.tts.TextToSpeech
+import android.view.KeyEvent
 import com.google.android.gms.wearable.*
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,13 +19,16 @@ import java.util.Locale
 
 /** Conduz a noite: treino falado, espera, sinais durante o REM. Funciona com a tela apagada. */
 class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedListener {
-    enum class Fase { NADA, TREINO, SONO, TESTE }
+    enum class Momento { NADA, TREINO, SONO, TESTE }
     companion object {
         const val TESTE = "teste"
-        @Volatile var fase = Fase.NADA
+        const val ACORDEI = "acordei"
+        @Volatile var fase = Momento.NADA
         @Volatile var ultima: Epoca? = null
         @Volatile private var chegou = 0L
         @Volatile var toques = 0
+        /** Último toque recebido do fone, para a tela de teste. */
+        @Volatile var toqueFone = ""
         fun relogioOk() = ultima != null && SystemClock.elapsedRealtime() - chegou < 100_000
         fun recebe(e: Epoca) { ultima = e; chegou = SystemClock.elapsedRealtime() }
     }
@@ -34,75 +42,136 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     private var voz: TextToSpeech? = null
     private var vozPronta = false
     private var trilha: AudioTrack? = null
-    private var volumeAntes = -1
+    private var fundo: AudioTrack? = null
+    private var sessao: MediaSession? = null
+    private var gravador: MediaRecorder? = null
+    private val volumesAntes = HashMap<String, Int>()
+    private var saida = Saida(false, "Celular")
     private var id = 0L
     private var inicioSono = 0L
     private var proxima = 0L
     private var surdoAte = 0L
     private var falhas = 0
-    private lateinit var maestro: Maestro
+    private var tinhaRelogio = false
+    private var maestro = Maestro()
     private var j = JSONObject()
-    private val linhaDoTempo = JSONArray()
+    private var micLiberado = false
 
     override fun onBind(i: Intent?) = null
     override fun onStartCommand(i: Intent?, f: Int, n: Int): Int {
-        if (fase != Fase.NADA) return START_STICKY
+        if (fase != Momento.NADA) { if (i?.action == ACORDEI) mao.post { acordei() }; return START_STICKY }
+        if (i?.action == ACORDEI) { stopSelf(); return START_NOT_STICKY }
         val teste = i?.action == TESTE
         val retoma = i == null && diario.ativa > 0
         if (i == null && !retoma) { stopSelf(); return START_NOT_STICKY }
-        fase = if (teste) Fase.TESTE else if (retoma) Fase.SONO else Fase.TREINO
-        toques = 0; frente()
+        fase = if (teste) Momento.TESTE else if (retoma) Momento.SONO else Momento.TREINO
+        toques = 0; toqueFone = ""; frente(!retoma)
         trava = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "limiar:noite").apply { acquire(12 * 3600_000L) }
-        // Fixa o volume de mídia para o nível escolhido valer a noite toda. Devolve ao terminar.
-        volumeAntes = som.getStreamVolume(AudioManager.STREAM_MUSIC)
-        runCatching { som.setStreamVolume(AudioManager.STREAM_MUSIC, (som.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * .6).toInt(), 0) }
+        maestro = Maestro(diario.inicioH.toDouble(), diario.rigor)
         voz = TextToSpeech(this) { r -> if (r == TextToSpeech.SUCCESS) { voz?.language = Locale("pt", "BR"); voz?.setSpeechRate(.82f); voz?.setPitch(.95f); voz?.setAudioAttributes(ATR); vozPronta = true } }
         Wearable.getMessageClient(this).addListener(this)
-        maestro = Maestro(diario.volume, (diario.volume * 4).coerceAtMost(.8))
         when {
-            teste -> testar()
-            retoma -> { id = diario.ativa; j = diario.ler(id) ?: JSONObject(); toques = j.optInt("toques"); val passou = System.currentTimeMillis() - id - j.optLong("treinoMs"); inicioSono = SystemClock.elapsedRealtime() - passou; vigiar() }
+            teste -> { olharSaida(); testar() }
+            retoma -> { id = diario.ativa; j = diario.ler(id) ?: JSONObject().put("inicio", id); toques = j.optInt("toques"); falhas = j.optInt("falhas"); olharSaida(); inicioSono = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - id - j.optLong("treinoMs")); vigiar() }
             else -> treinar()
         }
+        som.registerAudioDeviceCallback(aparelhos, mao)
+        if (diario.toquesNoFone) ouvirToques()
         return if (teste) START_NOT_STICKY else START_STICKY
     }
-    private fun frente() {
+    private fun frente(daTela: Boolean) {
         val c = "noite"
         getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(c, "Noite", NotificationManager.IMPORTANCE_LOW))
         val abre = PendingIntent.getActivity(this, 0, Intent(this, Tela::class.java), PendingIntent.FLAG_IMMUTABLE)
         val a = Notification.Builder(this, c).setSmallIcon(R.drawable.icone).setContentTitle("Limiar").setContentText("Noite em andamento. Toque para parar ou contar.").setContentIntent(abre).setOngoing(true).build()
-        if (Build.VERSION.SDK_INT >= 29) startForeground(1, a, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK) else startForeground(1, a)
+        // O microfone só pode ser usado de madrugada se a noite começou pela tela do app.
+        micLiberado = daTela && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (Build.VERSION.SDK_INT >= 30) startForeground(1, a, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK or if (micLiberado) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0) else startForeground(1, a)
     }
 
     // ---- som ----
     private val ATR = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-    private fun tocar(v: Double) {
-        surdoAte = SystemClock.elapsedRealtime() + 4000 // o próprio som não pode contar como movimento
-        val p = Sinal.pcm
-        // Uma falha de áudio não pode derrubar a noite: tenta de novo no próximo sinal.
-        runCatching {
-            trilha?.release(); trilha = null
-            trilha = AudioTrack.Builder().setAudioAttributes(ATR)
-                .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(Sinal.TAXA).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                .setBufferSizeInBytes(p.size * 2).setTransferMode(AudioTrack.MODE_STATIC).build().apply { write(p, 0, p.size); setVolume(v.toFloat()); play() }
-        }.onFailure { falhas++ }
+    private val aparelhos = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(d: Array<out AudioDeviceInfo>?) = olharSaida()
+        override fun onAudioDevicesRemoved(d: Array<out AudioDeviceInfo>?) = olharSaida()
+    }
+    /** Fixa o volume de mídia de cada saída, para o nível escolhido valer a noite toda. Devolve ao terminar. */
+    private fun olharSaida() {
+        val nova = Saida.atual(this); val mudou = nova.fone != saida.fone; saida = nova
+        if (volumesAntes[nova.nome] == null) volumesAntes[nova.nome] = som.getStreamVolume(AudioManager.STREAM_MUSIC)
+        runCatching { som.setStreamVolume(AudioManager.STREAM_MUSIC, (som.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * if (nova.fone) .4 else .6).toInt(), 0) }
+        if (mudou && id > 0) marcar(if (nova.fone) "foneEntrou" else "foneSaiu")
+        if (!nova.fone) { runCatching { fundo?.release() }; fundo = null }
+        if (id > 0 && nova.fone) j.put("fone", true).put("saida", nova.nome)
+    }
+    private fun faixa(p: ShortArray, taxa: Int, canais: Int) = AudioTrack.Builder().setAudioAttributes(ATR)
+        .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(taxa).setChannelMask(if (canais == 2) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO).build())
+        .setBufferSizeInBytes(p.size * 2).setTransferMode(AudioTrack.MODE_STATIC).build().apply { write(p, 0, p.size) }
+    /** Toca o sinal. Uma falha de áudio não pode derrubar a noite: tenta de novo no próximo. */
+    private fun tocar(forca: Double, minimo: Double = 0.0) {
+        surdoAte = SystemClock.elapsedRealtime() + 5000 // o próprio som não pode contar como movimento
+        val v = maxOf(diario.volume(saida.fone) * forca, minimo).coerceAtMost(if (saida.fone) .4 else .8)
+        runCatching { trilha?.release(); trilha = null; trilha = (if (saida.fone) faixa(Sinal.fone, Sinal.TAXA, 2) else faixa(Sinal.pcm, Sinal.TAXA, 1)).apply { setVolume(v.toFloat()); play() } }.onFailure { falhas++ }
     }
     private fun falar(s: String, v: Double) { if (vozPronta) voz?.speak(s, TextToSpeech.QUEUE_ADD, Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, v.toFloat()) }, "f") }
 
+    // ---- toques no fone ----
+    private fun ouvirToques() {
+        sessao = MediaSession(this, "Limiar").apply {
+            setMetadata(MediaMetadata.Builder().putString(MediaMetadata.METADATA_KEY_TITLE, "Limiar").build())
+            setPlaybackState(PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS).setState(PlaybackState.STATE_PLAYING, 0, 1f).build())
+            setCallback(object : MediaSession.Callback() {
+                override fun onMediaButtonEvent(i: Intent): Boolean {
+                    @Suppress("DEPRECATION") val e = i.getParcelableExtra<KeyEvent>(Intent.EXTRA_KEY_EVENT) ?: return false
+                    if (e.action != KeyEvent.ACTION_DOWN || e.repeatCount > 0) return true
+                    toqueDoFone(e.keyCode); return true
+                }
+            }, mao); isActive = true
+        }
+    }
+    /** 1 toque: acordei. 2 toques: tive lucidez. 3 toques: gravar uma nota. */
+    internal fun toqueDoFone(tecla: Int) {
+        val t = when (tecla) { KeyEvent.KEYCODE_MEDIA_NEXT -> 2; KeyEvent.KEYCODE_MEDIA_PREVIOUS -> 3; KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> 1; else -> return }
+        toqueFone = "$t ${if (t == 1) "toque" else "toques"}"
+        if (fase != Momento.SONO) return
+        when (t) { 1 -> acordei(); 2 -> { marcar("lucido"); maestro.silenciar(15); falar("Marcado.", .12) }; 3 -> nota() }
+    }
+    private fun acordei() { if (fase == Momento.SONO) { marcar("acordei"); maestro.silenciar(15) } }
+    private fun nota() {
+        if (gravador != null) { fimDaNota(); return }
+        maestro.silenciar(20)
+        if (!micLiberado) { falar("Sem acesso ao microfone.", .15); return }
+        falar("Pode contar.", .15)
+        mao.postDelayed({
+            @Suppress("DEPRECATION") val g = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(this) else MediaRecorder()
+            val agora = System.currentTimeMillis()
+            runCatching { g.setAudioSource(MediaRecorder.AudioSource.MIC); g.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4); g.setAudioEncoder(MediaRecorder.AudioEncoder.AAC); g.setAudioEncodingBitRate(64000); g.setAudioSamplingRate(44100); g.setOutputFile(diario.audio(id, "-$agora")); g.prepare(); g.start(); gravador = g; marcar("nota", agora); mao.postDelayed(fimNota, 120_000) }
+                .onFailure { g.release(); falar("Não consegui gravar.", .15) }
+        }, 1800)
+    }
+    private val fimNota = Runnable { fimDaNota() }
+    private fun fimDaNota() { mao.removeCallbacks(fimNota); gravador?.let { g -> runCatching { g.stop() }; g.release(); falar("Guardado.", .12) }; gravador = null }
+    private fun marcar(tipo: String, t: Long = System.currentTimeMillis()) { val a = j.optJSONArray("marcas") ?: JSONArray().also { j.put("marcas", it) }; a.put(JSONObject().put("t", t).put("tipo", tipo)); salvar() }
+
     // ---- treino ----
     private fun treinar() {
-        id = System.currentTimeMillis(); val lugar = diario.lugarDaNoite(); val completo = diario.noites().size < 2
+        id = System.currentTimeMillis(); val lugar = diario.lugarDaNoite(); val completo = when (diario.treino) { 1 -> true; 2 -> false; else -> diario.noites().size < 2 }
         val r = Roteiro.montar(diario.foco, lugar, completo); val total = Roteiro.duracao(r)
-        diario.ativa = id
-        j.put("inicio", id).put("foco", diario.foco.nome).put("lugar", lugar?.nome ?: "").put("treinoMs", total * 1000L).put("volume", diario.volume); diario.gravar(id, j)
+        diario.ativa = id; saida = Saida.atual(this)
+        j.put("inicio", id).put("foco", diario.foco.nome).put("lugar", lugar?.nome ?: "").put("treinoMs", total * 1000L).put("fone", saida.fone).put("saida", saida.nome).put("rigor", diario.rigor.nome).put("inicioH", diario.inicioH); olharSaida(); salvar()
         val t0 = SystemClock.elapsedRealtime()
-        for (m in r) mao.postAtTime({ if (m.texto == null) tocar(maxOf(diario.volume, .12 * m.volume)) else falar(m.texto!!, .7 * m.volume) }, SystemClock.uptimeMillis() + m.t * 1000L)
+        for (m in r) mao.postDelayed({ if (m.texto == null) tocar(1.0, (if (saida.fone) .05 else .12) * m.volume) else falar(m.texto!!, (if (saida.fone) .4 else .7) * m.volume) }, m.t * 1000L)
+        if (saida.fone && diario.fundo) {
+            runCatching { fundo = faixa(Balanco.pcm, Balanco.TAXA, 2).apply { setLoopPoints(0, Balanco.pcm.size / 2, -1); setVolume(0f); play() } }.onFailure { fundo = null }
+            // Entra em 20 s, depois só diminui até sumir antes do fim.
+            for (s in 0..total step 2) mao.postDelayed({ runCatching { fundo?.setVolume((.10 * minOf(1.0, s / 20.0) * (1 - s / (total * .85)).coerceAtLeast(0.0)).toFloat()) } }, s * 1000L)
+        }
         mao.postDelayed({ inicioSono = t0 + total * 1000L; vigiar() }, total * 1000L)
     }
 
     // ---- sono ----
     private fun vigiar() {
-        fase = Fase.SONO; voz?.stop()
+        fase = Momento.SONO; runCatching { fundo?.release() }; fundo = null; voz?.stop(); coletor.fechar(); tinhaRelogio = relogioOk()
         getSystemService(SensorManager::class.java).let { s -> s.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { s.registerListener(this, it, 40_000, mao) } }
         proxima = SystemClock.elapsedRealtime() + 30_000; mao.postDelayed(::epoca, 30_000)
     }
@@ -110,44 +179,42 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         val h = (SystemClock.elapsedRealtime() - inicioSono) / 3_600_000.0
         val (colchao, _) = coletor.fechar()
         val e = ultima.takeIf { relogioOk() }
-        val v = maestro.passo(h, Leitura(e?.atividade ?: colchao, e?.rem))
+        if ((e != null) != tinhaRelogio) { tinhaRelogio = e != null; marcar(if (tinhaRelogio) "relogioVoltou" else "relogioSaiu") }
+        val l = Leitura(e?.atividade ?: colchao, e?.rem)
+        val v = maestro.passo(h, l)
         if (v != null) { tocar(v); toques++; if (diario.vibrar) manda(Recado.TOQUE) }
-        linhaDoTempo.put(JSONArray().put((h * 120).toInt()).put(e?.rem ?: -1.0).put(e?.atividade ?: colchao).put(e?.batimento ?: -1.0).put(v ?: 0.0))
-        if (linhaDoTempo.length() % 10 == 0) salvar()
+        if (maestro.acordouDoSonho(h, l) && diario.vozAoAcordar) { marcar("voz"); mao.postDelayed({ falar(VOLTAR.getValue(diario.foco), if (saida.fone) .1 else .2) }, 12_000) }
+        val a = j.optJSONArray("linha") ?: JSONArray().also { j.put("linha", it) }
+        if (e != null) j.put("comRelogio", j.optInt("comRelogio") + 1)
+        a.put(JSONArray().put(Math.round(h * 120).toInt() - 1).put(e?.rem ?: -1.0).put(l.atividade).put(e?.batimento ?: -1.0).put(v ?: 0.0))
+        if (a.length() % 10 == 0) salvar()
         if (h > 10.5) { stopSelf(); return }
         proxima += 30_000; mao.postDelayed(::epoca, maxOf(1L, proxima - SystemClock.elapsedRealtime()))
     }
-    private fun salvar() {
-        val k = diario.ler(id) ?: j; val velha = k.optJSONArray("linha") ?: JSONArray(); val ja = if (velha.length() > 0) velha.getJSONArray(velha.length() - 1).getInt(0) else -1
-        for (x in 0 until linhaDoTempo.length()) if (linhaDoTempo.getJSONArray(x).getInt(0) > ja) velha.put(linhaDoTempo.getJSONArray(x))
-        k.put("linha", velha).put("toques", toques).put("despertares", maestro.despertares).put("falhas", falhas)
-            .put("comRelogio", (0 until velha.length()).count { velha.getJSONArray(it).getDouble(1) >= 0 }); diario.gravar(id, k)
-    }
+    private val VOLTAR = mapOf(Foco.LUCIDO to "Fique parado. Lembre do sonho e volte para ele. Agora você sabe que é um sonho.", Foco.PROJECAO to "Fique parado. Sem mexer o corpo, sinta que você rola para o lado e flutua.")
+    private fun salvar() { if (id > 0) diario.gravar(id, j.put("toques", toques).put("despertares", maestro.despertares).put("falhas", falhas)) }
 
     // ---- teste rápido ----
-    private fun testar() {
-        mao.postDelayed({ falar("Teste. Ouça o sinal no volume da noite.", .6) }, 2500)
-        mao.postDelayed(::repetir, 7500)
-        mao.postDelayed({ stopSelf() }, 180_000)
-    }
+    private fun testar() { mao.postDelayed({ falar("Teste. Ouça o sinal.", .5) }, 2500); mao.postDelayed(::repetir, 6500); mao.postDelayed({ stopSelf() }, 300_000) }
+    private fun repetir() { tocar(1.0); manda(Recado.TOQUE); mao.postDelayed(::repetir, 9000) }
 
-    private fun repetir() { tocar(diario.volume); manda(Recado.TOQUE); mao.postDelayed(::repetir, 9000) }
-
-    override fun onMessageReceived(m: MessageEvent) { if (m.path == Recado.EPOCA) Epoca.ler(String(m.data))?.let(::recebe) }
+    override fun onMessageReceived(m: MessageEvent) { when (m.path) { Recado.EPOCA -> Epoca.ler(String(m.data))?.let(::recebe); Recado.MARCA -> mao.post { acordei() } } }
     private fun manda(p: String) = Wearable.getNodeClient(this).connectedNodes.addOnSuccessListener { it.forEach { n -> Wearable.getMessageClient(this).sendMessage(n.id, p, ByteArray(0)) } }
     override fun onSensorChanged(e: SensorEvent) { if (SystemClock.elapsedRealtime() < surdoAte) return; val g = SensorManager.GRAVITY_EARTH.toDouble(); coletor.aceleracao(e.timestamp / 1_000_000, e.values[0] / g, e.values[1] / g, e.values[2] / g) }
     override fun onAccuracyChanged(s: Sensor?, a: Int) = Unit
 
     override fun onDestroy() {
         val era = fase
-        mao.removeCallbacksAndMessages(null)
-        if (era == Fase.SONO) salvar()
-        if (era == Fase.TREINO) diario.arquivo(id).delete() // parou antes de dormir: não conta como noite
-        if (era == Fase.SONO || era == Fase.TREINO) { diario.ativa = 0; manda(Recado.FIM) }
-        fase = Fase.NADA; ultima = null
+        som.unregisterAudioDeviceCallback(aparelhos)
+        mao.removeCallbacksAndMessages(null); linha.quitSafely(); runCatching { linha.join(800) }
+        gravador?.let { runCatching { it.stop() }; it.release() }
+        if (era == Momento.SONO) { j.put("fim", System.currentTimeMillis()); salvar() }
+        if (era == Momento.TREINO) diario.arquivo(id).delete() // parou antes de dormir: não conta como noite
+        if (era == Momento.SONO || era == Momento.TREINO) { diario.ativa = 0; manda(Recado.FIM) }
+        fase = Momento.NADA; ultima = null
         getSystemService(SensorManager::class.java).unregisterListener(this); Wearable.getMessageClient(this).removeListener(this)
-        voz?.shutdown(); trilha?.release(); linha.quitSafely()
-        if (volumeAntes >= 0) runCatching { som.setStreamVolume(AudioManager.STREAM_MUSIC, volumeAntes, 0) }
+        sessao?.release(); voz?.shutdown(); runCatching { trilha?.release(); fundo?.release() }
+        volumesAntes[saida.nome]?.let { v -> runCatching { som.setStreamVolume(AudioManager.STREAM_MUSIC, v, 0) } }
         trava?.let { if (it.isHeld) it.release() }
         super.onDestroy()
     }

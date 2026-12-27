@@ -5,39 +5,55 @@ import kotlin.math.min
 /** O que chegou na última época. [rem] é null quando o relógio não está informando. */
 data class Leitura(val atividade: Double, val rem: Double?)
 
+enum class Rigor(val nome: String, val cedo: Double, val tarde: Double) {
+    MAIS("Mais sinais", .28, .18), EQUILIBRIO("Equilíbrio", .40, .25), MIRA("Só quando o REM parece forte", .55, .45)
+}
+
 /**
- * Decide, a cada 30 s, se o sinal toca e com que volume.
- * Com relógio: a partir de 4 h, se a chance de REM for alta. Depois de 6 h, exige menos.
+ * Decide, a cada 30 s, se o sinal toca e com que força (1 = volume escolhido pela pessoa).
+ * Com relógio: a partir de [inicioH], se a chance de REM for alta. Depois de 6 h, exige menos.
  * Sem relógio: a partir de 6 h, como no estudo de Konkoly e colegas (2024).
  */
-class Maestro(private val volumeInicial: Double, tetoInicial: Double) {
+class Maestro(private val inicioH: Double = 4.0, private val rigor: Rigor = Rigor.EQUILIBRIO, tetoInicial: Double = 4.0) {
     var teto = tetoInicial; private set
     var toques = 0; private set
     var despertares = 0; private set
-    private var volume = volumeInicial
+    private var forca = 1.0
     private var pausa = 0
     private var tocouAntes = false
+    private val rem = ArrayDeque<Double>()
+    private var vozes = 0
+    private var ultimaVoz = -1.0
 
-    /** Devolve o volume do sinal (0 a 1) ou null para silêncio. */
     fun passo(horas: Double, l: Leitura): Double? {
         val mexeu = l.atividade > .10
         if (mexeu) {
-            if (tocouAntes) { despertares++; teto = maxOf(volumeInicial, min(teto, volume * .85)); volume = volumeInicial; pausa = maxOf(pausa, 20) }
+            if (tocouAntes) { despertares++; teto = maxOf(1.0, min(teto, forca * .85)); forca = 1.0; pausa = maxOf(pausa, 20) }
             else pausa = maxOf(pausa, 4)
         } else if (pausa > 0) pausa--
         tocouAntes = false
+        rem.addLast(l.rem ?: 0.0); if (rem.size > 10) rem.removeFirst()
         if (horas > 10 || pausa > 0) return null
         val pode = when {
             l.rem == null -> horas >= 6
-            horas >= 6 -> l.rem > .25
-            horas >= 4 -> l.rem > .40
+            horas >= maxOf(6.0, inicioH) -> l.rem > rigor.tarde
+            horas >= inicioH -> l.rem > rigor.cedo
             else -> false
         }
         if (!pode) return null
         toques++; tocouAntes = true
-        val v = volume
-        volume = min(teto, volume * 1.06)
+        val v = forca
+        forca = min(teto, forca * 1.06)
         return v
+    }
+    /** A pessoa avisou que acordou: silêncio por [minutos]. */
+    fun silenciar(minutos: Int) { pausa = maxOf(pausa, minutos * 2); forca = 1.0 }
+
+    /** Mexeu logo depois de um REM provável: momento de uma frase curta para voltar ao sonho. No máximo 3 por noite. */
+    fun acordouDoSonho(horas: Double, l: Leitura): Boolean {
+        if (l.atividade <= .10 || l.atividade > .6 || horas < 4 || horas > 10 || vozes >= 3 || (ultimaVoz >= 0 && horas - ultimaVoz < .66)) return false
+        if (rem.count { it > .5 } < 5) return false
+        vozes++; ultimaVoz = horas; return true
     }
 }
 

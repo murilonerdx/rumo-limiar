@@ -5,6 +5,7 @@ object Recado {
     const val EPOCA = "/limiar/epoca"
     const val TOQUE = "/limiar/toque"
     const val FIM = "/limiar/fim"
+    const val MARCA = "/limiar/marca"
 }
 data class Epoca(val n: Int, val atividade: Double, val batimento: Double?, val rem: Double?, val bateria: Int) {
     fun texto() = listOf(n, "%.4f".format(java.util.Locale.ROOT, atividade), batimento?.let { "%.1f".format(java.util.Locale.ROOT, it) } ?: "", rem?.let { "%.4f".format(java.util.Locale.ROOT, it) } ?: "", bateria).joinToString(";")
