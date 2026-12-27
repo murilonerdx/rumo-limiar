@@ -34,6 +34,16 @@ O resultado principal foi favorável: o som treinado superou os dois controles j
 
 Os números de 6 h e de 4 h 30 vêm de estudos separados, que mudaram mais de uma coisa ao mesmo tempo. Eles sugerem que 6 h é melhor, mas não provam.
 
+## App com relógio: sinais durante o REM
+
+- **Base.** Konkoly e colegas testaram um app de celular em casa [21]. Antes de dormir, a pessoa associa um som a um estado de atenção. O som volta a partir de 6 horas de sono. Com 19 pessoas, os sonhos lúcidos subiram de 0,74 para 2,11 por semana. Um segundo experimento, com controle às cegas, também achou efeito. Muitos participantes já tinham interesse no tema e vários desistiram.
+- **O que mudou aqui.** O estudo tocava pelo horário. Os autores apontam como melhoria tocar só no REM. O relógio tenta fazer isso com movimento e batimento.
+- **Quanto o detector acerta.** Medido em 31 pessoas com sono registrado em laboratório [22], sempre em pessoas fora do treino. Só pelo horário, 37% dos sinais caem em REM. Com o detector, 60%, com 37% em sono leve, 3% acordado e quase nada em sono profundo. Em 6 das 31 pessoas, houve menos de 5 minutos de sinal em REM. Números em `detector/resultado.txt`.
+- **Limites.** Os dados vêm de um Apple Watch. Em Galaxy ou Pixel Watch, o acerto é desconhecido. Com batimento muito ruidoso, cai para 40%. Ninguém testou se este app causa sonhos lúcidos.
+- **Sono profundo não é o alvo.** Os sonhos mais vívidos e a lucidez se concentram no REM. Por isso o app evita o sono profundo.
+- **Custo.** No estudo, os sons aumentaram a agitação do sono. O app para quando a pessoa se mexe, limita o volume, sugere descanso após 4 noites em 7 dias e pausa por 14 dias se houver irrealidade ou noites ruins seguidas.
+- **Volume.** O treino só diminui. Durante o sono, o sinal sobe devagar até um teto, como no estudo. É uma exceção à regra de volume sempre decrescente da versão visual.
+
 ## Cenários de projeção mental
 
 Este trecho não conta os significados, para não estragar a experiência. Eles aparecem no app depois de cada relato.
@@ -95,6 +105,8 @@ Este trecho não conta os significados, para não estragar a experiência. Eles 
 18. Cheyne, 2002. https://doi.org/10.1046/j.1365-2869.2002.00297.x
 19. Leuner, 1969, só a referência. https://doi.org/10.1176/appi.psychotherapy.1969.23.1.4
 20. Haar Horowitz, 2020, resumo. https://doi.org/10.1016/j.concog.2020.102938
+21. Konkoly, 2024, texto completo. https://doi.org/10.1016/j.concog.2024.103759
+22. Walch, 2019, resumo e dados. https://doi.org/10.1093/sleep/zsz180
 
 Tradição e história:
 

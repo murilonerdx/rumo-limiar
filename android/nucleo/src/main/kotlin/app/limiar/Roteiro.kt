@@ -1,0 +1,53 @@
+package app.limiar
+
+enum class Foco(val nome: String) { LUCIDO("Sonho lúcido"), PROJECAO("Projeção") }
+data class Lugar(val id: String, val nome: String, val frase: String, val ver: List<String>, val entrada: List<String>, val andar: List<String>) {
+    companion object {
+        val todos by lazy { recurso("lugares.tsv").trim().lines().map { l -> l.split('\t').let { Lugar(it[0], it[1], it[2], it[3].split('|'), it[4].split('|'), it[5].split('|')) } } }
+    }
+}
+
+/** Um momento do treino. Sem [texto], toca o sinal. */
+data class Momento(val t: Int, val texto: String?, val volume: Double)
+
+/** Treino falado, todo de olhos fechados. Os intervalos do fim são os do estudo de Konkoly e colegas (2024). */
+object Roteiro {
+    private val INTERVALOS = listOf(45, 70, 55, 65, 70, 80, 65, 60, 75, 75, 90, 120)
+    private val MENTE = mapOf(
+        Foco.LUCIDO to listOf(
+            "Ao ouvir este som, você desperta por dentro.",
+            "Repare onde está a sua atenção. O que é diferente do normal agora?",
+            "Sinta o corpo, a respiração, as imagens. Pergunte: isto é um sonho?",
+            "Fique lúcido e curioso, até o próximo som."),
+        Foco.PROJECAO to listOf(
+            "Ao ouvir este som, o corpo dorme e a mente desperta.",
+            "Sinta um balanço leve, como na água.",
+            "Sem mexer o corpo, imagine que você rola para o lado e sai da cama.",
+            "Fique atento e calmo, até o próximo som."))
+
+    fun montar(foco: Foco, lugar: Lugar?, completo: Boolean): List<Momento> {
+        val r = ArrayList<Momento>(); var t = 4
+        fun diz(s: String, pausa: Int) { r += Momento(t, s, 0.0); t += 2 + s.length / 12 + pausa }
+        fun som(depois: Int) { r += Momento(t, null, 0.0); t += depois }
+        diz("Feche os olhos. Daqui em diante, você só escuta.", 5)
+        diz("O celular fica ao lado do travesseiro. O relógio, no pulso.", 5)
+        diz("Solte a testa. Solte a mandíbula.", 9)
+        diz("Os ombros descem. Os braços ficam pesados.", 9)
+        diz("Solte a barriga, as pernas e os pés.", 9)
+        diz("Respire sem esforço. Cada saída de ar afunda mais o corpo.", 16)
+        if (lugar != null) {
+            lugar.ver.forEach { diz(it, 7) }
+            lugar.entrada.forEach { diz(it, 9) }
+            lugar.andar.forEach { diz(it, 18) }
+        }
+        diz("Agora, o seu sinal. Ele vai voltar durante os seus sonhos.", 3)
+        val mente = MENTE.getValue(foco)
+        repeat(if (completo) 4 else 1) { som(6); mente.forEach { diz(it, 7) } }
+        lugar?.let { diz(it.frase, 6) }
+        diz("O som volta mais algumas vezes, sem instruções. Desperte por dentro a cada som e deixe o sono vir.", 8)
+        INTERVALOS.forEach { som(it) }
+        // Voz e sinal só diminuem ao longo do treino.
+        return r.map { it.copy(volume = 1 - .6 * it.t / t) }
+    }
+    fun duracao(r: List<Momento>) = r.last().t + 120
+}

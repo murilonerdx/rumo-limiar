@@ -1,0 +1,16 @@
+Pessoas fora do treino: AUC 0.878, após 4 h 0.858
+  só horário, a partir de 6 h: REM 37%, leve 56%, profundo 1%, acordado 5%; pessoa mediana 34% em REM; 37 min de som em REM; 24 de 31 pessoas com 5 min ou mais
+  detector + horário: REM 60%, leve 37%, profundo 0%, acordado 3%; pessoa mediana 63% em REM; 37 min de som em REM; 25 de 31 pessoas com 5 min ou mais
+Relógio 50% mais sensível a movimento: AUC 0.865, após 4 h 0.837
+  só horário, a partir de 6 h: REM 37%, leve 56%, profundo 1%, acordado 5%; pessoa mediana 34% em REM; 37 min de som em REM; 24 de 31 pessoas com 5 min ou mais
+  detector + horário: REM 64%, leve 34%, profundo 0%, acordado 2%; pessoa mediana 72% em REM; 30 min de som em REM; 25 de 31 pessoas com 5 min ou mais
+Relógio menos sensível (metade): AUC 0.875, após 4 h 0.854
+  só horário, a partir de 6 h: REM 37%, leve 56%, profundo 1%, acordado 5%; pessoa mediana 34% em REM; 37 min de som em REM; 24 de 31 pessoas com 5 min ou mais
+  detector + horário: REM 57%, leve 39%, profundo 0%, acordado 4%; pessoa mediana 60% em REM; 46 min de som em REM; 25 de 31 pessoas com 5 min ou mais
+Batimento com ruído de 2 bpm: AUC 0.801, após 4 h 0.756
+  só horário, a partir de 6 h: REM 37%, leve 56%, profundo 1%, acordado 5%; pessoa mediana 34% em REM; 37 min de som em REM; 24 de 31 pessoas com 5 min ou mais
+  detector + horário: REM 40%, leve 54%, profundo 4%, acordado 2%; pessoa mediana 40% em REM; 50 min de som em REM; 25 de 31 pessoas com 5 min ou mais
+Batimento mais suave (média de 1 min): AUC 0.865, após 4 h 0.836
+  só horário, a partir de 6 h: REM 37%, leve 56%, profundo 1%, acordado 5%; pessoa mediana 34% em REM; 37 min de som em REM; 24 de 31 pessoas com 5 min ou mais
+  detector + horário: REM 68%, leve 30%, profundo 0%, acordado 3%; pessoa mediana 70% em REM; 32 min de som em REM; 25 de 31 pessoas com 5 min ou mais
+exportação confere: True

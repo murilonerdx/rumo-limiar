@@ -1,5 +1,32 @@
 # Limiar
 
+O projeto tem duas partes:
+
+- **`android/`**: app de celular e de relógio Wear OS. Treino de olhos fechados e sinais sonoros quando o relógio estima sono REM.
+- **`index.html`**: versão visual, com cenários, diário e teste de cartas.
+
+## App Android
+
+```
+cd android && gradle :nucleo:test :celular:testReleaseUnitTest :relogio:testReleaseUnitTest
+gradle :celular:assembleRelease :relogio:assembleRelease
+```
+
+Precisa do Android SDK 35. Os passos de instalação estão em `android/instalar/LEIA-ME.txt`.
+A chave `android/limiar.keystore` é só para uso pessoal. Troque-a antes de publicar o app ou abrir o repositório.
+
+O detector foi treinado em 31 noites do conjunto [sleep-accel](https://physionet.org/content/sleep-accel/1.0.0/) (Walch e colegas, licença ODC-By). Para refazer:
+
+```
+pip install numpy scikit-learn
+python detector/baixar.py dados && python detector/treinar.py dados
+node detector/lugares.js   # leva os cenários do index.html para o app
+```
+
+`treinar.py` grava `modelo_rem.txt` e `noite_teste.csv`. Copie os dois para `android/nucleo/src/main/resources` e `src/test/resources`.
+
+## Versão visual
+
 Treino audiovisual de sonho lúcido e projeção, em um único arquivo: `index.html`.
 Sem dependências e sem servidor. Os dados ficam no navegador.
 

@@ -1,0 +1,22 @@
+LIMIAR: COMO INSTALAR
+
+Você precisa de um computador com Windows, um cabo USB e o relógio no mesmo Wi-Fi do computador.
+
+1. No celular: Configurações > Sobre o telefone > Informações do software.
+   Toque 7 vezes em "Número da versão". Volte e, em Opções do desenvolvedor, ligue "Depuração USB".
+2. No relógio: Configurações > Sobre o relógio > Informações do software.
+   Toque 7 vezes em "Versão do software". Em Opções do desenvolvedor, ligue "Depuração ADB" e "Depuração sem fio".
+   No Pixel Watch, o caminho é Configurações > Sistema > Sobre > Versões.
+3. Extraia este ZIP e abra instalar.bat. Ele guia o resto.
+
+PRIMEIRO TESTE (de dia, 3 minutos)
+1. No celular, abra o Limiar e toque em "Testar som e relógio".
+2. No relógio, abra o Limiar, toque em Começar e permita os sensores.
+3. Em até um minuto, seus batimentos aparecem no celular.
+4. Ajuste o volume até quase não ouvir, com a cabeça no travesseiro.
+5. Toque em "Permitir que rode a noite toda".
+
+TODA NOITE
+1. Relógio com mais de 60% de bateria, pulseira justa. Celular na tomada, ao lado do travesseiro.
+2. Relógio: Começar. Celular: Começar a noite. Feche os olhos.
+3. De manhã: "Acordei. Quero contar".
