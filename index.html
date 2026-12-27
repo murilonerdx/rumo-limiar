@@ -243,7 +243,7 @@ dialog h2{margin-top:0}
     <p>Pisque forte e decida acordar. Se demorar, solte o corpo: o sonho termina sozinho.</p>
     <h2>Cenários</h2>
     <p>O app descreve um lugar e faz perguntas abertas. Você completa. Depois conta o que viu, e só então vê o que estava guardado e o que autores escreveram sobre aquele símbolo.</p>
-    <ul class="lista"><li>Uma visita por noite basta. Volte aos mesmos lugares: o que muda e o que se repete é o que interessa.</li><li>“Levar para o sono” termina no escuro, com o lugar virando seu sinal de sonho. Conte de manhã.</li><li>O significado que vale mais é o seu. O app guarda, compara e não interpreta.</li><li>Se algo incomodar, abra os olhos. Você pode ir embora de qualquer cenário.</li></ul>
+    <ul class="lista"><li>Uma visita por noite basta. Volte aos mesmos lugares: o que muda e o que se repete é o que interessa.</li><li>“Levar para o sono” termina no escuro, com o lugar virando seu sinal de sonho. Conte de manhã.</li><li>O quarto e as nuvens treinam a sensação de sair e voar. A cidade treina notar o impossível, que é o gatilho do sonho lúcido.</li><li>O significado que vale mais é o seu. O app guarda, compara e não interpreta.</li><li>Se algo incomodar, abra os olhos. Você pode ir embora de qualquer cenário.</li></ul>
     <p class="fraco">A técnica vem da imaginação guiada de Hanscarl Leuner, usada em terapia. Aqui é exercício, não tratamento. Repetir um tema ao adormecer pode levá-lo para os sonhos. <a href="https://doi.org/10.1016/j.concog.2020.102938" target="_blank" rel="noopener">Estudo de 2020</a></p>
     <h2>Se acordar sem conseguir se mexer</h2>
     <p>É a paralisia do sono. Assusta, mas passa sozinha em segundos ou poucos minutos. Podem surgir vibrações, sons, pressão no peito ou a sensação de alguém no quarto. São parte do sonho entrando na vigília.</p>
@@ -455,6 +455,49 @@ const CENARIOS={
     andar:['Pise na primeira tábua. Ela é firme?','Segure a corda. O que você sente nas mãos?','Vá até o meio, se quiser. O que se vê daí?','O que ficou do lado de onde você veio?','Como é o outro lado, visto de perto?'],
     guardado:'Do outro lado, perto da luz, há algo guardado.',perguntas:['A ponte era firme?','O que ficou para trás?','Como era o outro lado?'],
     lido:[['Gustavus Miller, livro popular de sonhos','Atravessar uma ponte com segurança seria superar de vez uma dificuldade. Uma ponte em ruínas, perda e tristeza.',F_MILLER]]},
+  quarto:{nome:'O quarto',tipo:'Para projeção',o:'no quarto',termos:'quarto cama corpo janela cortina porta lua céu luz contorno armário chão',frase:'Quando eu me vir flutuando no quarto, vou lembrar que estou sonhando.',
+    entrada:['Sinta a sua cama de verdade. O apoio das costas e das pernas.','Imagine um balanço leve, como na água.'],
+    ver:['Um quarto em silêncio. A lua entra pela janela.','Um corpo descansa na cama, em segurança.','Acima dele há um contorno leve, de luz.'],
+    andar:['O balanço aumenta um pouco e para. Você está um palmo acima da cama. O que sente?','Suba devagar até o teto. O que se vê daí?','Compare com o seu quarto de verdade. O que está diferente?','Vá até a porta. O que há do outro lado?','Siga até onde quiser. Aonde você foi?'],
+    guardado:'Volte ao quarto e olhe de cima. Sobre o armário há algo guardado.',perguntas:['Como foi sair da cama?','O que estava diferente no quarto?','Aonde você foi?'],
+    lido:[['Cheyne e Girard, pesquisadores do sono','Em relatos de paralisia do sono, as sensações de movimento e de flutuar vinham ligadas à experiência de sair do corpo, e antes de ver o próprio corpo.','https://doi.org/10.1016/j.cortex.2007.05.002'],['Gustavus Miller, livro popular de sonhos','Uma cama limpa e branca indicaria o fim tranquilo de preocupações.',F_MILLER],['Freud','Dizia que um quarto, nos sonhos, costuma representar uma mulher.',F_FREUD]]},
+  nuvens:{nome:'As nuvens',tipo:'Para projeção',o:'nas nuvens',termos:'nuvem lua céu estrela voar ar vento',frase:'Quando eu voar, vou lembrar que estou sonhando.',
+    entrada:['Agora entre na cena. O ar sustenta você.','Abra os braços. Repare nas suas mãos.'],
+    ver:['Um mar de nuvens, visto de cima.','A lua é grande e ilumina tudo.','Aqui não existe chão nem pressa.'],
+    andar:['Incline o corpo para a frente. Como você se move?','Mude a altura, para cima ou para baixo. O que muda no corpo?','As nuvens se abrem. O que há lá embaixo?','Existe um lugar aonde você quer ir. Qual é?','Chegue perto dele. O que acontece?'],
+    guardado:'Dentro de uma nuvem clara há algo guardado. Vá até ela.',perguntas:['Como você se movia no ar?','O que havia lá embaixo?','Aonde você quis ir?'],
+    lido:[['Gustavus Miller, livro popular de sonhos','Nuvens com estrelas brilhando seriam alegrias passageiras e pequenos avanços. Voar muito alto, problemas no casamento.',F_MILLER],['Freud','Interpretava os sonhos de voar como desejo sexual.',F_FREUD]]},
+  cidade:{nome:'A cidade',tipo:'Para sonho lúcido',o:'na cidade',termos:'cidade rua prédio janela poste luz lua luas céu estrela calçada',frase:'Quando eu notar algo impossível, vou lembrar que estou sonhando.',
+    entrada:['Agora entre na cena. Sinta a calçada sob os pés.','Olhe suas mãos. Conte os dedos, sem pressa.'],
+    ver:['Uma rua comprida, com janelas acesas.','Há duas luas no céu.','No alto, outra cidade aponta para baixo.'],
+    andar:['Ande pela rua. O que mais é impossível aqui?','Leia uma placa. Desvie o olhar e leia de novo. O que mudou?','Escolha uma janela. Quem ou o que está lá dentro?','Diga em silêncio: isto pode ser um sonho. O que muda à sua volta?','Peça uma coisa a esta cidade. O que ela mostra?'],
+    guardado:'Numa das portas da rua há algo guardado para você.',perguntas:['O que era impossível?','O que dizia a placa?','O que a cidade mostrou?'],
+    lido:[['Jung','Via a cidade como símbolo materno, uma mulher que cuida dos habitantes como filhos.',F_JUNG],['Gustavus Miller, livro popular de sonhos','Estar numa cidade estranha anunciaria mudar de casa ou de modo de vida, com pesar.',F_MILLER]]},
+  torre:{nome:'A torre',o:'na torre',termos:'torre pedra escada degrau janela luz nuvem névoa montanha lua céu estrela alto subir',
+    ver:['Uma torre de pedra acima da névoa.','Uma escada dá voltas por fora dela.','Lá em cima há uma luz acesa.'],
+    andar:['Encoste a mão na pedra. Como ela é?','Suba a escada, no seu ritmo. O que você sente no corpo?','Passe por uma janela. O que há dentro?','Alguém construiu esta torre. Para quê?','Chegue ao alto. O que se vê daí?'],
+    guardado:'No alto, perto da luz, há algo guardado.',perguntas:['Como foi subir?','O que havia dentro da torre?','Para que ela servia?'],
+    lido:[['Gustavus Miller, livro popular de sonhos','Ver uma torre indicaria grandes ambições. Subir nela, desejos realizados. Se ela desmorona na descida, decepção.',F_MILLER]]},
+  jardim:{nome:'O jardim',o:'no jardim',termos:'jardim flor flores muro portão fonte água pedra caminho árvore pinheiro planta lua céu estrela luz',
+    ver:['Um jardim cercado por um muro antigo.','No centro, uma fonte faz pouco barulho.','No fundo há um portão, com luz do outro lado.'],
+    andar:['Respire. Que cheiro tem este jardim?','Repare nas plantas. Alguém cuida delas?','Uma delas chama a sua atenção. Como ela é?','Sente-se perto da fonte. Quem se senta com você, se alguém vier?','Olhe para o portão. O que há do outro lado?'],
+    guardado:'Dentro da fonte, sob a água, há algo guardado.',perguntas:['Quem cuidava do jardim?','Que planta chamou a sua atenção?','O que havia depois do portão?'],
+    lido:[['Gustavus Miller, livro popular de sonhos','Um jardim florido indicaria grande paz e conforto.',F_MILLER],['Jung','Tratava como bem conhecido o sentido erótico do jardim.',F_JUNG]]},
+  caverna:{nome:'A caverna',o:'na caverna',termos:'caverna pedra rocha luz caminho túnel fundo',
+    ver:['Uma caverna larga e seca.','No fundo dela brilha uma luz morna.','A saída está logo atrás de você, sempre aberta.'],
+    andar:['Pare na entrada. Como é o ar aqui?','Passe a mão na parede. O que você sente?','Fique em silêncio. O que se ouve lá de dentro?','Alguém pode vir da luz. Se vier, quem é?','Se quiser, chegue mais perto da luz. De onde ela vem?'],
+    guardado:'Perto da luz, sobre uma pedra lisa, há algo guardado.',perguntas:['Como você se sentiu lá dentro?','Quem veio da luz?','De onde vinha a luz?'],
+    lido:[['Hanscarl Leuner, psiquiatra','Uma de suas cenas era esperar uma figura sair de uma caverna.','https://psychosynthesisresources.com/NieuweBestanden/Guidedimagery.pdf',1],['Jung','Via a caverna como o ventre da Mãe Terra, lugar de renascer.',F_JUNG],['Gustavus Miller, livro popular de sonhos','Estar numa caverna anunciaria mudança e possível distância de pessoas queridas.',F_MILLER]]},
+  deserto:{nome:'O deserto',o:'no deserto',termos:'deserto areia duna tenda pegada lua céu estrela luz',
+    ver:['Dunas até onde a vista alcança.','Pegadas atravessam a areia.','Elas vão até uma tenda pequena.'],
+    andar:['Sinta a areia. Está quente ou fria?','Olhe as pegadas. De quem são?','Pare no alto de uma duna. O que o silêncio traz?','Do que você precisa neste lugar?','Vá até a tenda. Quem mora nela?'],
+    guardado:'Dentro da tenda, sob um pano, há algo guardado.',perguntas:['De quem eram as pegadas?','Do que você precisava?','Quem morava na tenda?'],
+    lido:[['Gustavus Miller, livro popular de sonhos','Um deserto sombrio anunciaria escassez e perdas.',F_MILLER]]},
+  encruzilhada:{nome:'A encruzilhada',o:'na encruzilhada',termos:'encruzilhada estrada caminho placa madeira campo grama árvore pinheiro lampião luz lua céu estrela',
+    ver:['Uma estrada se divide em três.','Uma placa de madeira aponta os caminhos, sem nada escrito.','Cada lado tem uma luz diferente.'],
+    andar:['Pare no meio. De onde você veio?','Olhe cada caminho. O que cada um faz você sentir?','A placa ganha uma palavra. Qual é?','Escolha um caminho e ande. O que o fez escolher?','O que aparece na estrada?'],
+    guardado:'Na beira do caminho que você escolheu há algo guardado.',perguntas:['Que caminho você escolheu?','O que dizia a placa?','O que apareceu na estrada?'],
+    lido:[['Gustavus Miller, livro popular de sonhos','Uma encruzilhada indicaria perder uma boa oportunidade. Decidir o caminho melhoraria a sorte.',F_MILLER]]},
   ilha:{nome:'A ilha',o:'na ilha',termos:'ilha farol luz mar água onda caminho árvore pinheiro lua céu estrela torre',
     ver:['Uma ilha pequena, no mar calmo.','Um farol aceso, com luz parada.','Um caminho sobe da praia até ele.'],
     andar:['Você já está na praia. Como chegou até aqui?','Pise na areia. O que você sente nos pés?','Dê a volta na ilha. O que existe do outro lado?','Alguém mora aqui?','Olhe para o mar. O que você espera ver chegar?'],
@@ -462,13 +505,13 @@ const CENARIOS={
     lido:[['Gustavus Miller, livro popular de sonhos','Ver uma ilha anunciaria conforto depois de muito esforço. Um farol visto de um mar calmo, alegrias tranquilas e bons amigos.',F_MILLER]]}
 };
 for(const [k,c] of Object.entries(CENARIOS)) TERMOS['l_'+k]=c.termos;
-const FRASE_LUGAR=c=>`Quando eu voltar ${c.o.replace(/^n/,'a').replace(/^aa/,'à')}, vou lembrar que estou sonhando.`;
+const FRASE_LUGAR=c=>c.frase||`Quando eu voltar ${c.o.replace(/^n/,'a').replace(/^aa/,'à')}, vou lembrar que estou sonhando.`;
 /* Sete minutos: chegada, imagem, olhos fechados, o que está guardado e a volta (ou o sono). */
 function montarViagem(id,modo){
   const c=CENARIOS[id], segs=[], falas=[], diz=(t,texto)=>falas.push({t,tipo:'voz',texto}), dorme=modo==='dormir', total=dorme?460:430;
   segs.push({cena:'respiro',t0:0,t1:48,ent:2.5,sai:4,forca:.38},{cena:'l_'+id,t0:48,t1:168,ent:8,sai:16,forca:1},{cena:'vazio',t0:168,t1:total,som:'l_'+id});
   diz(3,'Deixe o corpo pesar.'); diz(10,'Acompanhe a respiração. Ela pode ficar mais lenta.'); diz(27,'Não existe imagem certa. O que vier serve, mesmo que seja só uma sensação.');
-  c.ver.forEach((x,i)=>diz(54+i*17,x)); diz(110,'Agora entre na cena. Sinta o chão sob os pés.'); diz(128,'Olhe suas mãos neste lugar.'); diz(146,'Feche os olhos e continue vendo.');
+  c.ver.forEach((x,i)=>diz(54+i*17,x)); const e=c.entrada||['Agora entre na cena. Sinta o chão sob os pés.','Olhe suas mãos neste lugar.']; diz(110,e[0]); diz(128,e[1]); diz(146,'Feche os olhos e continue vendo.');
   c.andar.forEach((x,i)=>diz(172+i*27,x));
   diz(307,c.guardado); diz(327,'Descubra o que é. Repare na forma, na cor e no peso.'); diz(352,'O que você sente ao segurar isso?');
   if(dorme){ diz(376,'Deixe como está e fique por aqui. Não precisa guardar nada agora.'); falas.push({t:396,tipo:'sinal'}); for(const t of [398,415,432]) diz(t,FRASE_LUGAR(c)); }
@@ -693,6 +736,70 @@ vec3 cena(vec2 p){ vec2 q=perto(p,vec2(.0,.1)); float hz=-.12; vec3 luz=vec3(1.,
   vec2 t=q-vec2(.10,.15); float w=.075-.045*clamp(t.y/.5,0.,1.); float to=max(abs(t.x)-w,max(-t.y,t.y-.48)); float fx=smoothstep(.45,.55,fract(t.y*5.)); c=mix(c,mix(vec3(.42,.27,.19),vec3(.27,.07,.045),fx)*(.45+.6*smoothstep(-w,w,-t.x)),so(to));
   c=mix(c,vec3(.10,.05,.04),so(caixa(t-vec2(0.,.485),vec2(.05,.012)))); c=mix(c,luz*1.2,so(caixa(q-fa,vec2(.026,.036)))); c=mix(c,vec3(.12,.05,.04),so(max(abs(q.x-.10)-.04+(q.y-.74)*.9,.74-q.y))*step(q.y,.79)); c+=luz*.55*exp(-length(q-fa)*13.);
   return c; }`,
+l_quarto:GLSL_LUGAR+`
+float corpo(vec2 q){ float c=length((q-vec2(-.50,.035))/vec2(1.12,1.))-.088; float t=length(q-vec2(clamp(q.x,-.33,.06),.015))-.095+.05*smoothstep(-.2,.1,q.x); float l=length(q-vec2(clamp(q.x,.0,.58),-.005))-.058; float e=length((q-vec2(.62,.03))/vec2(.6,1.))-.055; return min(min(c,t),min(l,e)); }
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(0.,-.15)); vec3 c=mix(vec3(.10,.055,.075),vec3(.055,.035,.06),smoothstep(-.6,1.6,q.y))*(.85+.25*fbm(q*vec2(3.,1.2)));
+  vec2 j=q-vec2(-.36,.80); float jn=caixa(j,vec2(.27,.38)); c+=vec3(.30,.20,.30)*.16*exp(-max(jn,0.)*3.5); vec3 fora=ceu(vec2(q.x,q.y),.40)+lua(q,vec2(-.27,.93),.085); float gr=step(.012,min(abs(j.x),abs(j.y-.05))); c=mix(c,fora*1.25*gr+vec3(.05,.03,.025)*(1.-gr),so(jn)); c=mix(c,vec3(.16,.09,.06),so(abs(jn-.022)-.022));
+  for(int i=0;i<2;i++){ float g=i==0?-1.:1.; vec2 k=j-vec2(g*(.35+.02*sin(j.y*5.+uT*.15)),-.03); float cu=caixa(k,vec2(.085+.03*smoothstep(.4,-.5,j.y),.50)); c=mix(c,vec3(.26,.085,.07)*(.45+.55*abs(sin(k.x*52.))),so(cu)); }
+  vec2 d=q-vec2(.60,.24); float po=caixa(d,vec2(.19,.60)); c=mix(c,vec3(.13,.07,.05),so(abs(po-.02)-.022)); c=mix(c,vec3(.085,.05,.045)*(1.-.35*so(abs(caixa(d-vec2(0.,.22),vec2(.11,.20)))-.006)-.35*so(abs(caixa(d+vec2(0.,.27),vec2(.11,.20)))-.006)),so(po)); float fr=exp(-pow((d.x+.185)*75.,2.))*step(abs(d.y),.60); c+=vec3(1.,.62,.26)*(.95*fr+.16*exp(-length(vec2(d.x+.18,max(abs(d.y)-.5,0.)))*5.));
+  if(q.y<-.38){ float z=.6/(-.20-q.y+.02); c=vec3(.105,.062,.045)*(.6+.55*ruido(vec2(q.x*z*7.,1.+z*.35)))*(.55+.45*smoothstep(-1.9,-.5,q.y)); c+=vec3(.40,.28,.34)*.22*exp(-dot((q-vec2(-.30,-1.15))*vec2(1.7,2.2),(q-vec2(-.30,-1.15))*vec2(1.7,2.2))); c+=vec3(1.,.6,.25)*.12*exp(-length((q-vec2(.42,-.5))*vec2(2.5,1.5))*2.5); }
+  vec2 b=q-vec2(0.,-.62); c=mix(c,vec3(.02,.014,.016),.8*smoothstep(.12,-.1,caixa(b-vec2(0.,-.27),vec2(.74,.03)))); c=mix(c,vec3(.15,.08,.05),so(min(caixa(b-vec2(-.80,.12),vec2(.03,.34)),caixa(b-vec2(.80,-.02),vec2(.03,.20))))); c=mix(c,vec3(.12,.065,.045),so(caixa(b-vec2(0.,-.13),vec2(.80,.055)))); c=mix(c,vec3(.30,.21,.19)*(.8+.25*smoothstep(-.08,.08,b.y)),so(caixa(b,vec2(.76,.055))-.02)); c=mix(c,vec3(.42,.30,.26),so(length((b-vec2(-.55,.10))/vec2(1.9,.65))-.088));
+  vec2 h=b-vec2(0.,.15); float co=corpo(h); c=mix(c,vec3(.17,.085,.075)*(.6+.8*smoothstep(-.08,.10,h.y)),so(co)); float ma=max(co-.026,-(h.x+.30)); c=mix(c,vec3(.36,.11,.085)*(.45+.7*smoothstep(-.10,.11,h.y))*(.85+.3*fbm(h*vec2(9.,14.))),so(ma));
+  vec2 f=h-vec2(0.,.20+.34*uP+.010*sin(uT*.35)); float du=corpo(f); vec3 lz=vec3(1.,.66,.34); c+=lz*(.42*traco(du,.012)+.15*smoothstep(.02,-.07,du)+.17*exp(-max(du,0.)*8.)); c+=lz*.05*exp(-abs(f.x)*3.)*smoothstep(-.42,-.05,f.y)*step(f.y,0.); return c; }`,
+l_nuvens:GLSL_LUGAR+`
+float fofo(vec2 v,float s){ float m=-1.; for(int j=-1;j<2;j++) for(int k=0;k<2;k++){ float kk=float(k), e=1.+kk*.8; float id=floor(v.x*e)+float(j); float cx=(id+.5+(h1(id+s+kk*9.)-.5)*.5)/e, ra=(.42+.34*h1(id*1.3+s+kk*5.))/e; m=max(m,ra-length(v-vec2(cx,.10*kk))); } return max(m,-v.y); }
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(.10,.35)); vec2 m=vec2(.16,.66); vec3 c=ceu(q,-.25)+lua(q,m,.24)+vec3(.9,.55,.3)*.16*exp(-length(q-m)*1.6);
+  float ve=fbm(vec2(q.x*1.5+uT*.01,q.y*5.)); c+=vec3(.42,.20,.16)*.35*smoothstep(.50,.80,ve)*exp(-abs(q.y-.42)*3.);
+  for(int i=0;i<6;i++){ float k=float(i); float e=3.4-k*.42; vec2 v=vec2(q.x*e+k*7.3+uT*(.010+.012*k),(q.y+.12+.23*k+.035*k*k)*e); float te=fbm(v*2.3+k*4.), fi=fbm(v*6.+k); float d=fofo(v,k*11.)+.22*(te-.5)+.10*(fi-.5);
+    vec3 so1=mix(vec3(.34,.15,.14),vec3(.10,.06,.12),k/5.), lu=mix(vec3(.95,.56,.34),vec3(.50,.31,.32),k/5.); vec3 nu=mix(so1*(.55+.8*te),lu*(.60+.55*te),exp(-max(d,0.)*4.2)*smoothstep(-.35,.45,v.y)*.85); c=mix(c,nu,smoothstep(-.03,.12,d)); }
+  return c; }`,
+l_cidade:GLSL_LUGAR+`
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(0.,-.05)); vec2 v=q-vec2(0.,-.05); vec3 c=ceu(q,-.05)+lua(q,vec2(-.035,.50),.095)+lua(q,vec2(.055,.86),.060); c+=vec3(.9,.42,.16)*.35*exp(-length(v*vec2(1.6,1.))*3.);
+  float ax=max(abs(v.x),.012), z=.86/ax, lado=sign(v.x), yw=v.y*z; vec3 luz=vec3(1.,.62,.26);
+  float u=z*1.15+lado*.35, id=floor(u)+lado*50., f=fract(u); float H=1.45+1.7*h1(id*1.3+2.); float nev=exp(-(z-1.)*.16);
+  float inv=4.3+1.3*h1(id*2.1+7.);
+  if(yw>-.52&&z<15.){ bool pr=yw<H, ci=yw>inv&&z>1.6&&z<5.4; if(pr||ci){ float yy=pr?yw:(inv*2.+1.-yw); vec3 w=mix(vec3(.26,.10,.085),vec3(.085,.05,.06)*(.75+.5*h1(id)),nev)*(.8+.3*fbm(vec2(u*5.,yw*3.)));
+      vec2 g=vec2(f*4.,yy*3.2); vec2 gi=floor(g), gf=fract(g)-.5; float ac=step(.52,h2(gi+id*3.7)); float ja=smoothstep(.31,.27,abs(gf.x))*smoothstep(.34,.30,abs(gf.y))*step(.0,yy); w=mix(w,luz*(.30+.55*h2(gi+id))*ac+vec3(.03,.022,.03)*(1.-ac),ja*mix(.55,1.,nev)); w*=1.-.6*smoothstep(.06,.0,min(f,1.-f)); if(ci) w*=.62; c=mix(c,w,pr?1.:smoothstep(inv,inv+.12,yw)); } }
+  if(v.y<0.&&(yw<-.52||z>=15.)){ float zz=.52/max(-v.y,.01); vec2 g=vec2(v.x*zz,zz); float pe=ruido(g*vec2(9.,7.)); c=vec3(.085,.052,.058)*(.55+.7*pe); c+=luz*.24*exp(-abs(g.x)*2.2)*exp(-zz*.05)*(.35+.9*smoothstep(.45,.9,pe)); c+=luz*.30*exp(-abs(abs(g.x)-.72)*9.)*smoothstep(.45,.95,ruido(vec2(g.x*7.,g.y*2.)))*smoothstep(8.,1.,zz); c=mix(c,vec3(.16,.09,.075)*(.7+.5*pe),smoothstep(.68,.71,abs(g.x))*.8); c+=vec3(.7,.33,.14)*.35*exp(v.y*9.); }
+  for(int i=0;i<4;i++){ float k=float(i), zz=1.55*pow(1.75,k); float x=.62/zz; vec2 l=vec2(abs(v.x)-x,v.y); float bs=-.52/zz, tp=.42/zz; c=mix(c,vec3(.03,.02,.022),so(caixa(l-vec2(0.,(bs+tp)*.5),vec2(.011/zz+.0015,(tp-bs)*.5)))); float d=length(l-vec2(0.,tp)); c+=luz*(smoothstep(.052/zz,.030/zz,d)*.9+.20*exp(-d*zz*4.5)); }
+  return c; }`,
+l_torre:GLSL_LUGAR+`
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(0.,.35)); vec3 c=ceu(q,-.35)+lua(q,vec2(-.55,1.0),.12); c=mix(c,vec3(.24,.095,.10),so(q.y+.22-.55*(crista(q.x*1.5+12.,3.)-.5))); vec3 luz=vec3(1.,.64,.28);
+  float y0=-1.02, y1=.98; float u=clamp((q.y-y0)/(y1-y0),0.,1.); float w=mix(.40,.235,u); float x=q.x/w; vec3 pd=vec3(0.);
+  c+=luz*.20*exp(-length(q-vec2(0.,1.13))*3.);
+  if(abs(x)<1.&&q.y>y0&&q.y<y1){ float a=asin(clamp(x,-1.,1.)); float fi=q.y*13.; float row=floor(fi); float col=a*3.2+mod(row,2.)*.5; float jt=min(smoothstep(0.,.10,fract(fi))*smoothstep(1.,.9,fract(fi)),smoothstep(0.,.07,fract(col))*smoothstep(1.,.93,fract(col))); float lz=.22+.85*pow(max(cos(a+.75),0.),1.2); pd=vec3(.33,.20,.155)*lz*(.62+.5*h2(vec2(floor(col),row)))*(.55+.45*jt);
+    for(int i=0;i<5;i++){ float k=float(i); vec2 e=vec2(a-(mod(k*1.9,2.2)-1.1)*.55,(q.y-(-.62+.35*k))); float ar=max(abs(e.x)-.13,max(-e.y-.075,length(vec2(e.x,max(e.y-.02,0.)))-.13+.05)); pd=mix(pd,luz*.85,smoothstep(.02,-.01,ar)); pd+=luz*.12*exp(-max(ar,0.)*9.); } c=pd; }
+  float esp=q.y*2.05; float a0=asin(clamp(x/1.16,-1.,1.))/3.14159; float fr=fract(esp-a0*.95+.25); float dg=fract((a0*.95)*15.); if(abs(x)<1.16&&q.y>y0+.02&&q.y<y1-.10){ float al=.10+.018*step(.5,dg); float sb=step(fr,al); float ab=smoothstep(al+.13,al,fr)*step(al,fr); c*=1.-.45*smoothstep(-.12,0.,fr-1.)*step(abs(x),1.); c=mix(c,mix(vec3(.46,.28,.19),vec3(.16,.095,.08),smoothstep(al,al-.075,fr))*(.45+.7*cos(a0*2.2+.7)),sb); }
+  float co=max(abs(q.x)-.30,abs(q.y-1.02)-.055); c=mix(c,vec3(.27,.165,.13)*(.5+.6*smoothstep(.3,-.3,q.x)),so(co)); float am=max(max(abs(q.x)-.30,abs(q.y-1.10)-.035),.28-abs(fract(q.x*8.3+.5)-.5)*1.); c=mix(c,vec3(.25,.15,.12)*(.5+.6*smoothstep(.3,-.3,q.x)),so(am)); c+=luz*(1.1*exp(-length((q-vec2(0.,1.16))*vec2(1.,1.4))*22.)+.28*exp(-length(q-vec2(0.,1.16))*7.));
+  float nb=fbm(vec2(q.x*2.2+uT*.012,q.y*3.2)); c=mix(c,vec3(.30,.155,.14)*(.55+.8*nb),smoothstep(-.35,-1.15,q.y+.55*(nb-.5))); c=mix(c,vec3(.075,.05,.075)*(.6+.8*nb),smoothstep(-1.0,-1.9,q.y)); return c; }`,
+l_jardim:GLSL_LUGAR+`
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(0.,.05)); float hz=-.04; vec3 c=ceu(q,.2)+lua(q,vec2(.44,1.12),.11); c=mix(c,vec3(.085,.045,.045),mata(q-vec2(0.,.40),.42,11.)); vec3 luz=vec3(1.,.64,.30);
+  float mu=q.y-.42-.012*sin(q.x*30.)*0.; if(mu<0.&&q.y>hz-.03){ float ro=floor(q.y*15.); vec2 t=vec2(fract(q.x*6.+mod(ro,2.)*.5),fract(q.y*15.)); float jt=smoothstep(0.,.08,t.x)*smoothstep(0.,.13,t.y); c=vec3(.21,.125,.095)*(.45+.5*jt)*(.65+.5*h2(vec2(floor(q.x*6.+mod(ro,2.)*.5),ro))); float he=fbm(q*vec2(7.,6.)); c=mix(c,vec3(.075,.075,.035)*(.5+1.1*ruido(q*38.)),smoothstep(.52,.60,he+.25*(q.y-.1))); }
+  vec2 g=q-vec2(0.,.10); float arq=max(abs(g.x)-.17,max(-g.y-.17,length(vec2(g.x,max(g.y-.12,0.)))-.17)); c=mix(c,vec3(.34,.21,.15)*(.6+.4*step(.12,fract(atan(g.y-.12,g.x)*3.))),so(arq-.045)); vec3 dt=luz*(.30+.55*exp(-length(g-vec2(0.,-.05))*5.)); float gd=max(step(abs(fract(g.x*15.)-.5),.11),step(abs(g.y-.10),.010)); dt=mix(dt,vec3(.035,.022,.02),gd); c=mix(c,dt,so(arq)); c+=luz*.14*exp(-max(arq,0.)*5.);
+  if(q.y<hz){ float d=hz-q.y,z=.32/(d+.07); float n=ruido(vec2(q.x*z*18.,z*22.)); vec3 gr=mix(vec3(.13,.115,.045),vec3(.05,.05,.025),smoothstep(0.,1.4,d))*(.55+.8*n); float w=.075+.30*d; float ax=abs(q.x); vec3 pe=vec3(.33,.215,.15)*(.55+.55*h2(vec2(floor(q.x*z*6.+mod(floor(z*5.),2.)*.5),floor(z*5.))))*smoothstep(0.,.09,fract(z*5.))*(.45+.55*exp(-d*.7)); c=mix(gr,pe,smoothstep(w,w*.96,ax)); c+=luz*.16*exp(-ax*6.)*exp(-d*3.5);
+    c=mix(c,vec3(.045,.05,.022)*(.5+1.3*ruido(vec2(q.x*z*40.,z*44.))),smoothstep(w*1.02,w*1.10,ax)*smoothstep(w*2.9+.1,w*2.6+.1,ax));
+    for(int i=0;i<2;i++){ float k=float(i); vec2 h=vec2(q.x*z*(6.5+k*2.),z*(8.+k*3.)); vec2 hi=floor(h), hf=fract(h)-.5-(vec2(h2(hi+k),h2(hi+4.+k))-.5)*.55; hf.y*=.8; float a=atan(hf.y,hf.x), rr=length(hf); float pt=.17*(.72+.28*cos(a*5.+h2(hi)*6.)); float on=step(.30,h2(hi+9.+k))*smoothstep(w*1.12,w*1.22,ax)*smoothstep(w*2.8+.1,w*2.5+.1,ax); float s1=h2(hi+2.+k); vec3 co=s1<.4?vec3(.78,.16,.09):s1<.7?vec3(.92,.55,.17):vec3(.48,.27,.55); c=mix(c,co*(.55+.35*exp(-d))*(1.-.45*smoothstep(.06,.0,rr)),on*smoothstep(pt,pt*.75,rr)); } }
+  vec2 o=q-vec2(0.,-.40); float bc=length((o-vec2(0.,-.02))/vec2(1.,.30))-.25; float bo=max(abs(o.x)-.25+.25*clamp(-(o.y+.02),0.,.13),max(o.y+.02,-o.y-.13-.05*(1.-o.x*o.x*16.))); c=mix(c,vec3(.29,.19,.145)*(.45+.6*smoothstep(.25,-.25,o.x)),so(min(bo,bc))); float ag=length((o-vec2(0.,-.015))/vec2(1.,.27))-.215; float on=sin(length((o-vec2(0.,-.015))/vec2(1.,.27))*70.-uT*.9); c=mix(c,vec3(.15,.12,.20)+luz*.13*on*on,so(ag)); c=mix(c,vec3(.31,.20,.15)*(.5+.6*smoothstep(.04,-.04,o.x)),so(caixa(o-vec2(0.,.085),vec2(.026,.10)))); c=mix(c,vec3(.33,.215,.16),so(length((o-vec2(0.,.19))/vec2(1.,.28))-.10)); float jx=abs(o.x); c+=vec3(.75,.55,.45)*.38*traco(o.y-.30+pow(jx/.115,2.)*.13,.013)*step(jx,.115); c+=vec3(.75,.55,.45)*.35*exp(-pow(o.x*70.,2.))*step(.19,o.y)*step(o.y,.30); return c; }`,
+l_caverna:GLSL_LUGAR+`
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(.05,-.05)); vec2 o=q-vec2(.05,.02); vec3 luz=vec3(1.,.58,.24); vec3 c=luz*(.20+.75*exp(-length(o*vec2(1.,.8))*4.2))*(.8+.35*fbm(q*4.));
+  for(int i=0;i<6;i++){ float k=float(i); float R=.20+.165*k+.035*k*k*.55; float a=atan(o.y*.78,o.x); vec2 ci=vec2(cos(a),sin(a)); float bor=R*(1.+.55*(fbm(ci*1.7+k*5.3)-.5)+.20*(fbm(ci*6.+k*9.)-.5)); float r0=length(o*vec2(1.,.78)); float te=0.; float cx=q.x*(9.-k*1.05)+k*2.7, id=floor(cx), fx=abs(fract(cx)-.5)*2.; float len=(.05+.040*k)*(.3+h1(id+k*8.)); if(o.y>0.) te=len*pow(max(1.-fx,0.),1.6)*smoothstep(0.,.30,o.y); float d=r0-bor+te; vec3 ro=mix(vec3(.46,.20,.10),vec3(.028,.018,.020),pow(k/5.,.62)); float f=fbm(q*vec2(7.,9.)+k*4.); ro*=.45+1.*f; ro+=luz*.32*exp(-max(d,0.)*(17.-k*1.4))*(1.-k*.145); c=mix(c,ro,smoothstep(-.006,.006,d)); }
+  float d=-.24-q.y; if(d>0.){ float w=.055+.24*d; float px=.05+.13*sin(d*2.6); float n=ruido(vec2(q.x*9./(d+.3),7./(d+.2)+uT*.05)); c=mix(c,mix(vec3(.13,.075,.075),luz*.55,exp(-d*2.1))*(.35+.85*n),smoothstep(w,w*.82,abs(q.x-px+.03*(n-.5)))*.92); }
+  return c; }`,
+l_deserto:GLSL_LUGAR+`
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(.22,-.02)); vec3 c=ceu(q,-.08)+lua(q,vec2(-.34,.86),.17); vec3 luz=vec3(1.,.62,.27);
+  for(int i=0;i<6;i++){ float k=float(i); float f=1.55-.17*k; float x=q.x*f+k*2.37; float cr=ruido(vec2(x,k*3.)); float base=.02-.20*k-.012*k*k; float y=base+(.17+.05*k)*(cr-.35)+.012*sin(q.x*7.+k*4.); float d=y-q.y; if(k>1.5&&k<2.5){ vec2 t=q-vec2(.30,-.235); float te=max(abs(t.x)*1.15+t.y-.17,-t.y); c+=luz*.20*exp(-length(t-vec2(0.,.05))*6.); c=mix(c,mix(vec3(.30,.13,.07),luz*.62,exp(-abs(t.x+.0)*9.)*smoothstep(.17,.0,t.y))*(.8+.3*step(.5,fract(t.x*19.))),so(te)); c=mix(c,vec3(.07,.03,.025),so(max(abs(t.x)*2.6+t.y-.095,-t.y))); c+=vec3(.2,.1,.06)*so(caixa(t-vec2(0.,.185),vec2(.004,.025))); }
+    if(d>0.){ float inc=ruido(vec2(x+.05,k*3.))-cr; float so1=smoothstep(-.035,.03,-inc); float rp=.5+.5*sin((d*48./(1.+.35*k)+ruido(vec2(x*4.,d*5.))*5.)); vec3 cl=mix(vec3(.60,.29,.13),vec3(.30,.155,.085),k/5.), es=mix(vec3(.27,.115,.085),vec3(.065,.04,.05),k/5.); vec3 a=mix(es,cl,so1*exp(-d*.7))*(.86+.13*rp); a+=vec3(.8,.42,.2)*.22*exp(-d*55.); c=a; } }
+  for(int i=0;i<13;i++){ float k=float(i); float d=.16*pow(1.19,k)-.10; vec2 pt=vec2(.24-.40*sin(d*1.5)+(mod(k,2.)-.5)*(.02+.05*d),-.30-d); vec2 e=(q-pt)/vec2(.45,.28); float r1=.018+.035*d; c*=1.-.62*smoothstep(r1,r1*.4,length(e)); }
+  return c; }`,
+l_encruzilhada:GLSL_LUGAR+`
+float via(vec2 q,float d,float b){ float s=smoothstep(.62,.0,d); float cx=b*(.10*s+.95*s*s)*.80; float w=(.012+.13*d)*(1.+abs(b)*.8*s); return smoothstep(w,w*.72,abs(q.x-cx-.05*sin(d*2.2)*(1.-s))); }
+vec3 cena(vec2 p){ vec2 q=perto(p,vec2(0.,.0)); float hz=.06; vec3 luz=vec3(1.,.62,.27); vec3 c=ceu(q,hz)+lua(q,vec2(.36,1.05),.11);
+  c+=vec3(1.,.50,.18)*.30*exp(-length((q-vec2(-.85,hz+.02))*vec2(1.,1.8))*3.)+vec3(.45,.28,.62)*.36*exp(-length((q-vec2(.85,hz+.02))*vec2(1.,1.8))*3.);
+  c=mix(c,vec3(.22,.09,.11),so(q.y-hz-.12-.34*(crista(q.x*1.3+15.,2.)-.5))); c=mix(c,vec3(.085,.05,.045),mata(q-vec2(0.,hz-.01),.15,12.)*smoothstep(.05,.30,abs(q.x))*step(.10,ruido(vec2(q.x*5.,3.))));
+  if(q.y<hz){ float d=hz-q.y,z=.3/(d+.07); float n=ruido(vec2(q.x*z*16.,z*21.)); vec3 g=mix(vec3(.22,.145,.055),vec3(.07,.055,.025),smoothstep(0.,1.5,d))*(.55+.75*n); float v=max(max(via(q,d,-1.),via(q,d,1.)),via(q,d,0.)); g=mix(g,vec3(.48,.29,.15)*(.65+.5*n)*(.35+.65*exp(-d*.55)),v*.88); c=g; }
+  vec2 t=q-vec2(.20,-.62); c*=1.-.45*exp(-length((t-vec2(.02,-.01))*vec2(5.,16.))*2.); c=mix(c,vec3(.17,.095,.06)*(.6+.7*smoothstep(.03,-.03,t.x))*(.7+.5*ruido(vec2(t.x*60.,t.y*7.))),so(caixa(t-vec2(0.,.37),vec2(.022,.38))));
+  for(int i=0;i<3;i++){ float k=float(i), g=i==1?-1.:1.; vec2 b=t-vec2(g*.10,.66-.155*k); b.x*=g; b.y+=b.x*(k-1.)*.10; float pl=max(caixa(b,vec2(.20,.052)),(b.x+abs(b.y)*.95)-.20); c=mix(c,vec3(.31,.185,.115)*(.62+.55*ruido(vec2(b.x*7.+k*9.,b.y*48.))),so(pl)); c+=vec3(.6,.33,.17)*.22*traco(pl,.006); }
+  c+=luz*(.9*exp(-length(t-vec2(0.,.80))*38.)+.17*exp(-length(t-vec2(0.,.80))*6.)); return c; }`,
 mandala:`vec3 cena(vec2 p){ float m=mandala(p*1.05); float r=length(p); vec3 c=mix(uC1,uC2,smoothstep(.2,1.,r)); return c*m*(.75+.12*sin(uT*.5))+uC3*.22*exp(-r*r*2.5); }`,
 respiro:`vec3 cena(vec2 p){ float r=length(p),a=atan(p.y,p.x); float R=mix(.24,.72,uA);
   float d=r-R*(1.+.018*cos(uSim*a)); return uC1*(traco(d,.02)*1.1+.35*exp(-abs(d)*11.))+uC2*.32*smoothstep(.02,-.4,d); }`,
@@ -934,7 +1041,7 @@ class Mesa{
   vai(param,v,tau,t=this.ctx.currentTime){ param.setTargetAtTime(v,t,tau); }
   /* Ajusta a mistura à cena */
   ajustar(q,cfg,t,teto,em){
-    const c=q.som||q.cena, M={l_campo:[.8,.09,420],l_riacho:[.6,.24,900],l_montanha:[.8,.14,260],l_casa:[.8,.07,240],l_floresta:[.7,.13,520],l_lago:[.8,.11,300],l_ponte:[.7,.16,300],l_ilha:[.6,.22,420],respiro:[.7,.10+.10*(q.a||0),500],tattva:[.8,.08,300],vazio:[.45,.06,220],escada:[1,.08,400],sois:[1,.16,350],agua:[.7,.2,420+180*(q.p||0)],porta:[1,.08,300],texto:[.8,.1,500],ssild:[.3,.05,260],pontos:[.7,.14,600],elevador:[.12,.03,160],tunel:[.7,.2,450],externa:[.4,.06,240],lotus:[.8,.06,260]}[c]||[.5,.05,300];
+    const c=q.som||q.cena, M={l_campo:[.8,.09,420],l_riacho:[.6,.24,900],l_montanha:[.8,.14,260],l_casa:[.8,.07,240],l_floresta:[.7,.13,520],l_lago:[.8,.11,300],l_ponte:[.7,.16,300],l_ilha:[.6,.22,420],l_quarto:[.8,.05,220],l_nuvens:[.8,.18,520],l_cidade:[.8,.10,280],l_torre:[.8,.15,300],l_jardim:[.7,.12,800],l_caverna:[.8,.09,180],l_deserto:[.6,.16,360],l_encruzilhada:[.8,.10,420],respiro:[.7,.10+.10*(q.a||0),500],tattva:[.8,.08,300],vazio:[.45,.06,220],escada:[1,.08,400],sois:[1,.16,350],agua:[.7,.2,420+180*(q.p||0)],porta:[1,.08,300],texto:[.8,.1,500],ssild:[.3,.05,260],pontos:[.7,.14,600],elevador:[.12,.03,160],tunel:[.7,.2,450],externa:[.4,.06,240],lotus:[.8,.06,260]}[c]||[.5,.05,300];
     this.vai(this.fundo.gain,M[0],2,em); this.vai(this.ar.gain,M[1],1.2,em); this.vai(this.filtro.frequency,M[2],2,em);
     const sobe=c==='pontos'||c==='tunel'; this.vai(this.sobe.gain,sobe?1:0,2.5,em); this.vai(this.bin.gain,cfg.bin?.03:0,3,em);
     if(t>=658&&t<905){ const pos=percurso(t-660)/30; this.sh.forEach((s,i)=>{ const o=(i+pos)%5, f=110*2**o; if(o<s.oit-1) s.o.frequency.setValueAtTime(f,em??this.ctx.currentTime); else this.vai(s.o.frequency,f,.15,em); s.oit=o; this.vai(s.g.gain,.035*Math.sin(Math.PI*o/5)**2,.2,em); }); }
@@ -1221,8 +1328,10 @@ const SENSACOES=['leveza','peso','flutuar','balançar ou girar','vibração','ca
 const ONDE={meditacao:'Na meditação',adormecer:'Ao adormecer',sonho:'Num sonho'};
 const viagemAberta=()=>db.viagens.find(v=>!v.fim);
 const lugarDaNoite=(ag=Date.now())=>{ const v=db.viagens[db.viagens.length-1]; return v&&v.modo==='dormir'&&ag-v.criada<14*H?CENARIOS[v.lugar]:null; };
+/* Objetos possíveis num lugar: fora os que a imagem ou a voz já mostram. */
+function alvosDe(lugar){ const c=CENARIOS[lugar], dito=new Set(palavras([c.termos,...c.perguntas,...montarViagem(lugar,'dormir').falas.map(f=>f.texto||'')].join(' '))); return Object.keys(ALVOS).filter(k=>!dito.has(raiz(ALVOS[k][0]))); }
 async function novaViagem(lugar,modo){
-  const n=Object.keys(ALVOS), a=crypto.getRandomValues(new Uint32Array(n.length)); for(let i=n.length-1;i>0;i--){ const j=a[i]%(i+1); [n[i],n[j]]=[n[j],n[i]]; }
+  const n=alvosDe(lugar), a=crypto.getRandomValues(new Uint32Array(n.length)); for(let i=n.length-1;i>0;i--){ const j=a[i]%(i+1); [n[i],n[j]]=[n[j],n[i]]; }
   const opcoes=n.slice(0,4); return {lugar,modo,criada:Date.now(),opcoes,...await selar(opcoes[a[0]&3]),termos:[],relato:null,palpite:null,fim:0};
 }
 /* Sugestão do dia: o lugar menos visitado; empate decidido pela data. */
@@ -1254,7 +1363,7 @@ function telaEscolha(){
   const k=lugarEscolhido||lugarDoDia(), ok=!!liberado(), g=el('details',{},el('summary',{},'Escolher outro lugar'));
   g.addEventListener('toggle',()=>{ if(!g.open||g.children.length>1) return; g.append(el('div',{class:'lugares'},...Object.keys(CENARIOS).map(x=>{ const f=Tela.foto('l_'+x,160,200); f.setAttribute('aria-hidden','true'); return el('button',{'aria-pressed':String(x===k),onclick:()=>{ lugarEscolhido=x; pintarCenarios(); scrollTo(0,0); }},f,el('span',{},CENARIOS[x].nome.replace(/^. /,''))); }))); });
   const ir=modo=>async()=>{ if(!liberado()) return; const v=await novaViagem(k,modo); preparar=v; $('antNoite').hidden=!(modo==='dormir'&&(db.cfg.sono||(db.cfg.mad&&madrugadasNaSemana()<2))); $('antes').showModal(); };
-  return [el('p',{},'Um lugar para você completar. Sete minutos de imagem e voz, depois o seu relato.'),vista(k),el('h2',{style:'margin-top:0'},CENARIOS[k].nome),el('p',{},'Há algo guardado lá. O que é, e o que já se escreveu sobre este símbolo, você só descobre depois de contar o que viu.'),
+  return [el('p',{},'Um lugar para você completar. Sete minutos de imagem e voz, depois o seu relato.'),vista(k),el('h2',{style:'margin-top:0'},CENARIOS[k].nome),CENARIOS[k].tipo?el('small',{},CENARIOS[k].tipo):null,el('p',{},'Há algo guardado lá. O que é, e o que já se escreveu sobre este símbolo, você só descobre depois de contar o que viu.'),
     el('div',{style:'display:grid;gap:.6rem;margin:1.2rem 0'},el('button',{class:'forte',disabled:!ok,onclick:ir('dormir')},'Levar para o sono'),el('button',{disabled:!ok,onclick:ir('meditar')},'Só meditar agora')),
     ok?null:el('p',{class:'fraco'},'Os cenários estão bloqueados pelo mesmo motivo dos treinos. Veja a aba Noite.'),g].filter(Boolean);
 }

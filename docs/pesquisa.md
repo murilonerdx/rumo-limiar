@@ -38,10 +38,11 @@ Os números de 6 h e de 4 h 30 vêm de estudos separados, que mudaram mais de um
 
 Este trecho não conta os significados, para não estragar a experiência. Eles aparecem no app depois de cada relato.
 
-- **Método.** Vem da imaginação guiada de Hanscarl Leuner, psiquiatra que partia de cenas fixas, como campo, montanha, riacho e casa [H, 19]. As perguntas são abertas para não sugerir a resposta. Lago, ponte e ilha não são dele: escolhi por serem símbolos comuns. A floresta também entra por minha conta.
+- **Método.** Vem da imaginação guiada de Hanscarl Leuner, psiquiatra que partia de cenas fixas, como campo, montanha, riacho e casa [H, 19]. As perguntas são abertas para não sugerir a resposta. A caverna também é dele. Os outros são escolha minha, por serem símbolos comuns.
 - **Significados.** Cada um traz o autor. Freud, Jung e Miller foram lidos no original, em domínio público. O texto de Leuner não abriu, e o que se atribui a ele vem de resumos; o app avisa isso. O livro de Miller é folclore.
-- **Resposta guardada.** Quatro de doze objetos são sorteados por visita, e um é o certo. O selo SHA-256 prova que ele foi escolhido antes do relato. Por acaso, acerta-se 25%. O formato de escolher entre quatro imagens vem dos testes ganzfeld, cujos resultados seguem em disputa [I].
+- **Resposta guardada.** Quatro objetos, de uma lista de até doze, são sorteados por visita, sem os que a cena mostra, e um é o certo. O selo SHA-256 prova que ele foi escolhido antes do relato. Por acaso, acerta-se 25%. O formato de escolher entre quatro imagens vem dos testes ganzfeld, cujos resultados seguem em disputa [I].
 - **Levar para o sono.** Um aparelho que repete um tema ao adormecer conseguiu colocá-lo nos sonhos [20]. Aqui a repetição acontece só antes de dormir, o que é mais fraco e não foi testado.
+- **Lugares com função.** O quarto e as nuvens treinam sensação de movimento e voo, o que tem só apoio indireto [7, 9]. A cidade treina notar detalhes impossíveis e a frase de intenção.
 - **Mapa pessoal.** Conta palavras que voltam em dias diferentes e exclui o que o app disse ou mostrou. É contagem, não interpretação.
 - **Cautela.** Jung alertava que um método parecido, a imaginação ativa, pode afastar a pessoa da realidade [J]. Valem a mesma triagem e a mesma pausa dos treinos.
 
