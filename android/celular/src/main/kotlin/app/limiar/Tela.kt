@@ -36,9 +36,11 @@ class Tela : Activity() {
 
     override fun onCreate(s: Bundle?) { super.onCreate(s); aba = s?.getInt("aba") ?: 0; inicio() }
     override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putInt("aba", aba) }
-    override fun onResume() { super.onResume(); if (Noite.fase != fase || Noite.fase != Noite.Momento.NADA) inicio(); laco() }
+    override fun onResume() { super.onResume(); if (Noite.fase != fase || Noite.fase != Noite.Momento.NADA) inicio(); laco(); copiar() }
     override fun onPause() { mao.removeCallbacksAndMessages(null); super.onPause() }
-    override fun onStop() { pararAudio(); super.onStop() }
+    override fun onStop() { pararAudio(); copiar(); super.onStop() }
+    /** Atualiza a cópia ao abrir e ao sair, se ela estiver ligada. */
+    private fun copiar() { val n = Nuvem(applicationContext); if (n.ligada) Nuvem.fazer(n::sincronizar) }
     @Deprecated("Basta para esta tela") override fun onBackPressed() { if (dentro) { pararAudio(); inicio() } else @Suppress("DEPRECATION") super.onBackPressed() }
     private fun laco() {
         if (Noite.fase != fase || Noite.etapa != etapa) inicio()
@@ -101,7 +103,7 @@ class Tela : Activity() {
         texto("Não dirija logo após uma sessão ou uma noite ruim.")
         texto("Nunca faça algo perigoso para testar se é um sonho.")
         texto("Se houver sensação de irrealidade, medo frequente ou noites ruins seguidas, o app faz uma pausa de 14 dias.")
-        texto("Sono, voz e relatos ficam só neste celular. O app não acessa a internet.")
+        texto("Sono, voz e relatos ficam só neste celular. O app só usa a internet se você ligar a cópia na nuvem.")
         botao("Entendi e posso usar") { d.aceito = true; pedir(); inicio() }
     }
 
@@ -460,7 +462,34 @@ class Tela : Activity() {
         nota("1 toque: acordei. 2 toques: tive lucidez. 3 toques: gravar nota de voz.")
         nota("Desligue o cancelamento de ruído. Se o travesseiro apertar o fone, bloqueie os toques no Galaxy Wearable.")
         if (Saude.existe) { secao("Samsung Health"); nota("No Samsung Health, ligue a sincronização do sono com o Conexão Saúde."); botao(if (Saude.liberado(this)) "Leitura do sono permitida" else "Permitir leitura do sono", false, 8) { if (!Saude.liberado(this)) requestPermissions(arrayOf(Saude.PERMISSAO), 3) } }
+        secao("Cópia na nuvem"); nota(if (Nuvem(this).ligada) "Ligada." else "Desligada. Se perder o celular, você perde as noites e o diário."); botao("Cópia na nuvem", false, 8) { nuvem() }
         secao("Cuidado"); botao("Rever os avisos", false, 8) { caixa().setTitle("Avisos").setMessage("Sons durante o sono podem deixá-lo mais agitado.\n\nNão use sem orientação profissional se tem epilepsia, psicose, mania ou dissociação.\n\nNão dirija logo após uma sessão ou uma noite ruim.\n\nNunca faça algo perigoso para testar se é um sonho.").setPositiveButton("Fechar", null).show() }
+    }
+
+    /** Cópia de segurança: ligar, recuperar, ver o código e apagar. */
+    fun nuvem(n: Nuvem = Nuvem(applicationContext)) {
+        nova(); titulo("Cópia na nuvem"); val livre = Noite.fase == Noite.Momento.NADA
+        var ocupado = false
+        fun roda(f: () -> Unit, ok: String?) { if (ocupado) return; if (!livre) { avisa("Espere a noite terminar."); return }; ocupado = true; avisa("Um momento..."); Nuvem.fazer(f) { e -> if (isDestroyed) return@fazer; (e ?: ok)?.let(::avisa); nuvem(n) } }
+        if (!n.ligada) {
+            texto("Guarda noites, diário e ajustes para você recuperar em outro celular. Não precisa de conta nem de e-mail.")
+            secao("Como protege"); texto("Tudo é cifrado neste celular antes de sair. Nem quem administra a nuvem consegue ler seus sonhos.")
+            texto("A nuvem vê só o tamanho dos dados, quando mudaram e o endereço de internet do celular.")
+            texto("Os áudios não vão. Eles ficam só neste celular.")
+            secao("O seu código"); texto("Você recebe um código. Sem ele, ninguém recupera a cópia, nem você. Guarde fora do celular.")
+            botao("Ligar a cópia") { roda({ n.criar() }, null) }
+            secao("Já tenho um código"); val c = linha("", "Digite ou cole o código"); nota("Traz os seus dados e os ajustes da nuvem. As noites deste celular continuam aqui.")
+            botao("Recuperar meus dados", false) { roda({ n.entrar(c.text.toString()) }, "Seus dados voltaram.") }
+        } else {
+            texto(if (n.ultima == 0L) "Ligada. Ainda não terminou a primeira cópia." else "Ligada. Última cópia: ${d.data(n.ultima)}, ${d.hora(n.ultima)}."); n.erro?.let { texto(Nuvem.texto(it), 16f, OURO) }
+            secao("Seu código de recuperação"); texto(n.codigo!!, 17f).setTextIsSelectable(true); nota("Guarde fora deste celular, num papel ou gerenciador de senhas. Quem tiver o código lê tudo. Se você o perder junto com o celular, não há como recuperar.")
+            botao("Copiar o código", false) { getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Código do Limiar", n.codigo).apply { description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) } }); avisa("Código copiado.") }
+            botao("Copiar para a nuvem agora", false) { roda(n::sincronizar, "Cópia em dia.") }
+            nota("O app também copia sozinho ao abrir e ao sair.")
+            secao("Parar"); botao("Desligar neste celular", false, 8) { caixa().setTitle("Desligar a cópia?").setMessage("O que já está na nuvem continua lá. Para usar de novo, você precisa do código. Já guardou?").setPositiveButton("Desligar") { _, _ -> roda(n::desligar, "Cópia desligada.") }.setNegativeButton("Cancelar", null).show() }
+            botao("Apagar tudo da nuvem", false) { caixa().setTitle("Apagar a cópia da nuvem?").setMessage("A cópia some de vez e o código deixa de funcionar. Os dados deste celular continuam.").setPositiveButton("Apagar") { _, _ -> roda(n::apagarTudo, "Cópia apagada da nuvem.") }.setNegativeButton("Cancelar", null).show() }
+        }
+        botao("Voltar", true, 24) { abrir(3) }
     }
 
     // ---- áudio e permissões ----

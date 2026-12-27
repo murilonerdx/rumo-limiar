@@ -167,4 +167,13 @@ class NucleoTest {
         val (a, b) = Perfil.erro(n)!!; println("erro comum $a, pessoal $b"); assertTrue(b < a * .7); assertNull(Perfil.erro(n.take(4)))
         val meio = Perfil.padrao(n.map { it.copy(peso = .5) }.take(1)); assertTrue(meio.primeiro < Perfil.padrao(n.take(1)).primeiro)
     }
+
+    @Test fun `código abre só a própria cópia e acusa erros`() {
+        repeat(300) { val c = Cofre.novo(); assertTrue(Regex("([0-9A-Z]{4}-){6}[0-9A-Z]{4}").matches(c.codigo)); val l = Cofre.ler(" " + c.codigo.lowercase().replace('-', ' ').replace('0', 'o').replace('1', 'l'))!!; assertEquals(c.codigo, l.codigo); assertEquals(c.acesso, l.acesso) }
+        val a = Cofre.novo(); val b = Cofre.novo(); val d = "sonhei que voava, ção".repeat(50).toByteArray(); val f = a.fecha("noite/1", d); val h = a.nome("noite/1")
+        val (n, v) = a.abre(h, f)!!; assertEquals("noite/1", n); assertContentEquals(d, v); assertNotEquals(Cofre.hex(f), Cofre.hex(a.fecha("noite/1", d))); assertTrue(f.size < d.size)
+        assertNull(b.abre(h, f)); assertNull(a.abre(a.nome("noite/2"), f)); assertNull(a.abre(h, f.copyOf().also { it[30] = (it[30] + 1).toByte() })); assertNull(a.abre(h, ByteArray(3))); assertFalse(String(f, Charsets.ISO_8859_1).contains("noite"))
+        assertNull(Cofre.ler("")); assertNull(Cofre.ler("ZZZZ".repeat(7))); val erros = (0 until 27).count { i -> val s = a.codigo.replace("-", ""); Cofre.ler(s.substring(0, i) + (if (s[i] == '7') '8' else '7') + s.substring(i + 1)) == null }; assertTrue(erros >= 25, "$erros")
+        assertEquals(3, setOf(a.acesso, a.nome("acesso"), h).size)
+    }
 }

@@ -53,3 +53,12 @@ node testes/cenarios.js pasta # cenários: roteiros, resposta lacrada, relato, m
 node testes/sessao.js 30     # sessão completa acelerada 30 vezes (1 = tempo real)
 node testes/fumaca.js pasta  # capturas de cada cena
 ```
+
+## Cópia na nuvem
+Opcional e desligada por padrão. O celular cifra noites, diário e ajustes (AES-256-GCM) com um código de recuperação que só a pessoa tem. Os áudios não vão.
+
+- `supabase/limiar.sql`: as duas tabelas e as cinco funções no Supabase. Tudo começa com `limiar_`, porque o projeto é dividido com outros apps. Ninguém acessa as tabelas direto.
+- `supabase/testar.sh`: confere o SQL num Postgres temporário.
+- `android/nucleo/.../Cofre.kt` cifra; `android/celular/.../Nuvem.kt` sincroniza.
+- `LIMIAR_NUVEM=1 gradle :celular:testReleaseUnitTest --tests '*NuvemTest*'`: testa na nuvem de verdade e apaga o que criou.
+- Limites: 10 MB por pessoa, 100 MB no total e 100 cópias novas por dia. Eles protegem o espaço dos outros apps.

@@ -22,7 +22,7 @@ data class Saida(val fone: Boolean, val nome: String) {
 data class Config(val modo: Modo, val inicioH: Int, val som: Som, val mudo: Boolean = false, val teste: Pair<Long, Int>? = null)
 data class Manha(val t: Long, val sonhos: Int, val lucidos: Int, val comApp: Boolean)
 
-/** Guarda ajustes, noites e relatos só neste aparelho. */
+/** Guarda ajustes, noites e relatos neste aparelho. A cópia opcional fica em [Nuvem]. */
 class Diario(private val c: Context) {
     val prefs = c.getSharedPreferences("limiar", 0)!!
     private val pasta = File(c.filesDir, "noites").apply { mkdirs() }
