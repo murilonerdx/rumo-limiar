@@ -16,7 +16,13 @@ FIRST, ON THE WATCH
 INSTALL
 1. Extract the whole ZIP to a folder.
 2. Open install.bat and answer the questions. If Windows warns you, click "More info" and "Run anyway".
-3. Already have an earlier version? Install over it. Your nights are kept.
+3. Already have version 6.6 or later? Install over it. Your nights are kept.
+
+COMING FROM VERSION 6.5 OR EARLIER
+The signing key changed, so Android asks you to uninstall first. That deletes your nights from the phone.
+1. Settings > Cloud backup: turn it on, wait for it to finish and write down the code.
+2. Uninstall Limiar from the phone and the watch.
+3. Install the new version and enter the code in Settings > Cloud backup.
 
 LANGUAGE
 The app follows the phone language. To change it: Settings > Language. The watch follows the phone.

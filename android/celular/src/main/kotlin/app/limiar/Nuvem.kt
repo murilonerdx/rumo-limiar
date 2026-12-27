@@ -112,9 +112,9 @@ class Nuvem(c: Context, private val rede: (String, JSONObject) -> Any? = ::chama
     }
 
     companion object {
-        /** Endereço e chave pública do projeto. A chave só abre as funções limiar_, e nada sai delas sem o código. */
-        private const val URL_BASE = "https://example.supabase.co/rest/v1/rpc/"
-        private const val CHAVE = "REMOVED"
+        /** Endereço e chave pública do projeto, postos na montagem (veja o README). A chave só abre as funções limiar_, e nada sai delas sem o código. */
+        private val URL_BASE = BuildConfig.NUVEM_URL + "/rest/v1/rpc/"
+        private val CHAVE = BuildConfig.NUVEM_CHAVE
         private val FICAM = setOf("mascara", "ativa", "aceito")
         private val NOME = Regex("(noite|relato)/\\d{1,16}")
         private val TRAVA = Any()
@@ -123,6 +123,7 @@ class Nuvem(c: Context, private val rede: (String, JSONObject) -> Any? = ::chama
         /** Roda [f] fora da tela e devolve null se deu certo, ou o texto do erro. */
         fun fazer(f: () -> Unit, fim: (String?) -> Unit = {}) { fila.execute { val e = try { f(); null } catch (e: Falha) { texto(e.motivo) } catch (e: Exception) { texto("") }; mao.post { fim(e) } } }
         fun texto(m: String) = when (m) {
+            "sem_nuvem" -> tr("Esta versão do app foi montada sem a nuvem.", "This version of the app was built without the cloud.")
             "rede" -> tr("Sem conexão com a nuvem agora. Seus dados continuam neste celular.", "Cannot reach the cloud right now. Your data is still on this phone.")
             "codigo" -> tr("Esse código tem algum erro. Confira letra por letra.", "There is a mistake in that code. Check it letter by letter.")
             "sem_cofre" -> tr("Não há cópia na nuvem com esse código. Ela pode ter sido apagada.", "There is no cloud backup with that code. It may have been deleted.")
@@ -132,6 +133,7 @@ class Nuvem(c: Context, private val rede: (String, JSONObject) -> Any? = ::chama
             else -> tr("Não consegui sincronizar. Seus dados continuam neste celular.", "I could not sync. Your data is still on this phone.")
         }
         fun chamar(funcao: String, corpo: JSONObject): Any? {
+            if (BuildConfig.NUVEM_URL.isEmpty() || BuildConfig.NUVEM_CHAVE.isEmpty()) throw Falha("sem_nuvem")
             val (cod, s) = try { (URL(URL_BASE + funcao).openConnection() as HttpURLConnection).run { try { requestMethod = "POST"; connectTimeout = 15_000; readTimeout = 30_000; doOutput = true
                 setRequestProperty("apikey", CHAVE); setRequestProperty("Content-Type", "application/json"); outputStream.use { it.write(corpo.toString().toByteArray()) }
                 responseCode to ((if (responseCode < 400) inputStream else errorStream)?.use { String(it.readBytes()) } ?: "") } finally { disconnect() } } } catch (e: java.io.IOException) { throw Falha("rede") }

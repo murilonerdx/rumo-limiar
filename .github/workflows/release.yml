@@ -1,0 +1,46 @@
+name: Release
+# Started by hand: Actions > Release > Run workflow. Creates the version tag and publishes the installer.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.9 }
+      - name: Test
+        run: gradle --continue :nucleo:test :celular:testReleaseUnitTest :relogio:testReleaseUnitTest
+        working-directory: android
+      - name: Build
+        working-directory: android
+        env:
+          LIMIAR_KEYSTORE_BASE64: ${{ secrets.LIMIAR_KEYSTORE_BASE64 }}
+          LIMIAR_KEYSTORE_PASSWORD: ${{ secrets.LIMIAR_KEYSTORE_PASSWORD }}
+          LIMIAR_SUPABASE_URL: ${{ secrets.LIMIAR_SUPABASE_URL }}
+          LIMIAR_SUPABASE_KEY: ${{ secrets.LIMIAR_SUPABASE_KEY }}
+        run: |
+          for s in LIMIAR_KEYSTORE_BASE64 LIMIAR_KEYSTORE_PASSWORD LIMIAR_SUPABASE_URL LIMIAR_SUPABASE_KEY; do
+            [ -n "${!s}" ] || { echo "::error::Missing secret: $s"; exit 1; }
+          done
+          trap 'rm -f limiar.keystore' EXIT
+          echo "$LIMIAR_KEYSTORE_BASE64" | base64 -d > limiar.keystore
+          gradle --no-configuration-cache :celular:assembleRelease :relogio:assembleRelease
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(grep -oP 'versionName = "\K[^"]+' android/celular/build.gradle.kts)
+          mkdir limiar
+          cp android/install/* limiar/
+          cp android/celular/build/outputs/apk/release/celular-release.apk limiar/limiar-phone.apk
+          cp android/relogio/build/outputs/apk/release/relogio-release.apk limiar/limiar-watch.apk
+          cp -r mask limiar/
+          zip -qr limiar-app.zip limiar
+          gh release create "v$version" limiar-app.zip limiar/limiar-phone.apk limiar/limiar-watch.apk --target "$GITHUB_SHA" --title "Limiar $version" --generate-notes

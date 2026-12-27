@@ -54,7 +54,19 @@ gradle :nucleo:test :celular:testReleaseUnitTest :relogio:testReleaseUnitTest
 gradle :celular:assembleRelease :relogio:assembleRelease
 ```
 
-`android/limiar.keystore` is for personal use only. Replace it before publishing the app or opening the repository.
+No passwords or keys are stored in this repository. Without them, the app builds with your local debug key and without the cloud.
+
+| Secret | Use |
+|---|---|
+| `LIMIAR_KEYSTORE_BASE64` | Signing key file, in base64 (GitHub Actions only) |
+| `LIMIAR_KEYSTORE_PASSWORD` | Password of the signing key, alias `limiar` |
+| `LIMIAR_SUPABASE_URL` | Supabase project address |
+| `LIMIAR_SUPABASE_KEY` | Supabase **publishable** key. Never use the secret key |
+
+- **On GitHub:** Settings > Secrets and variables > Actions. Running the **Release** workflow tests, signs and publishes the app.
+- **On your computer:** copy `android/secrets.example.properties` to `android/secrets.properties` and put the key in `android/limiar.keystore`. Git ignores both.
+
+The Supabase address and publishable key end up inside the published app, where anyone can read them. The database rules are what protect the data.
 
 Every text is written as `tr("Portuguese", "English")`, side by side. Saved nights always keep the Portuguese names, so changing the language does not affect old data.
 
