@@ -43,6 +43,11 @@ Os números de 6 h e de 4 h 30 vêm de estudos separados, que mudaram mais de um
 - **Fases no resumo da manhã.** Outro modelo separa acordado, leve, profundo e REM usando a noite inteira. Em pessoas fora do treino, acerta 68% das épocas (kappa 0,43). Encontra 64 de 106 despertares de 2 minutos ou mais; dos 86 que aponta, 78 são reais. O erro mediano no total de REM é de 24 minutos. Números em `detector/fases_resultado.txt`.
 - **Samsung Health.** O app pode ler as fases gravadas por ele e comparar. As duas medidas são estimativas.
 - **Voz ao acordar de um sonho.** É opcional e experimental. Não encontrei teste desse uso com relógio.
+- **Madrugada.** Em laboratório, com 6 horas de sono antes, 36% a 54% tiveram sonho lúcido [2]. Com 4 h 30, caiu para 26% ou menos, e acordar as pessoas por horário, sem esperar o REM, não deu nenhum caso em 20 [3]. Por isso o app espera um REM provável terminar, entre 5 h 30 e 6 h 45 de sono. Em 24 noites de laboratório, em pessoas fora do treino do detector, isso acertou logo depois de REM em 13; com hora fixa às 5 h 30, em 7. Uma segunda interrupção não acontece na mesma noite, e o limite é de 2 por semana.
+- **Tempo acordado.** Começa em 10 minutos. O laboratório usou de 30 a 60 [2]; em casa, a média foi de 9 [4]. Dormir de novo em até 10 minutos previu sucesso [4], por isso o app encurta o treino de quem demora a dormir.
+- **Cochilo.** O detector foi treinado em noites inteiras. Em trechos de 90 minutos do fim da noite, começando do zero, quase não apontava REM. Com o relógio interno adiantado para 6 h, 64% a 67% dos minutos escolhidos eram REM. São trechos de noites, não cochilos reais: em cochilo, o acerto é desconhecido. Números em `detector/sessoes_resultado.txt`.
+- **Ajuste automático.** São regras fixas e visíveis (`Refino.kt`), não aprendizado de máquina. Muda no máximo um ajuste por vez, além do volume. Com poucas noites, a melhora pode ser acaso.
+- **Viagem astral.** Numa pesquisa pela internet com 329 pessoas, algumas relataram induzir a saída do corpo, muitas vezes perto da paralisia do sono, com emoções mais positivas [23]. É relato, não teste de um método.
 - **Sono profundo não é o alvo.** Os sonhos mais vívidos e a lucidez se concentram no REM. Por isso o app evita o sono profundo.
 - **Custo.** No estudo, os sons aumentaram a agitação do sono. O app para quando a pessoa se mexe, limita o volume, sugere descanso após 4 noites em 7 dias e pausa por 14 dias se houver irrealidade ou noites ruins seguidas.
 - **Volume.** O treino só diminui. Durante o sono, o sinal sobe devagar até um teto, como no estudo. É uma exceção à regra de volume sempre decrescente da versão visual.
@@ -110,6 +115,7 @@ Este trecho não conta os significados, para não estragar a experiência. Eles 
 20. Haar Horowitz, 2020, resumo. https://doi.org/10.1016/j.concog.2020.102938
 21. Konkoly, 2024, texto completo. https://doi.org/10.1016/j.concog.2024.103759
 22. Walch, 2019, resumo e dados. https://doi.org/10.1093/sleep/zsz180
+23. Herrero, 2023, resumo. https://doi.org/10.1111/jsr.13703
 
 Tradição e história:
 

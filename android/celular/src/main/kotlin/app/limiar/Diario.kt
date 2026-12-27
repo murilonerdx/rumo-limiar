@@ -32,6 +32,14 @@ class Diario(private val c: Context) {
     var lugar: Int get() = num("lugar", -1); set(v) = num("lugar", v, Unit)
     var inicioH: Int get() = num("inicioH", 4); set(v) = num("inicioH", v, Unit)
     var rigor: Rigor get() = Rigor.entries[num("rigor", 1)]; set(v) = num("rigor", v.ordinal, Unit)
+    var modo: Modo get() = Modo.entries[num("modo", 0)]; set(v) = num("modo", v.ordinal, Unit)
+    var vigilia: Int get() = num("vigilia", 10); set(v) = num("vigilia", v, Unit)
+    var janelaH: Double get() = num("janelaMin", 330) / 60.0; set(v) = num("janelaMin", (v * 60).toInt(), Unit)
+    var aviso: Int get() = num("aviso", 1); set(v) = num("aviso", v, Unit)
+    var refinar: Boolean get() = prefs.getBoolean("refinar", true); set(v) = sim("refinar", v)
+    var ajuste: Ajuste get() = Ajuste(inicioH, rigor, vigilia, janelaH, aviso); set(a) { inicioH = a.inicioH; rigor = a.rigor; vigilia = a.vigilia; janelaH = a.janelaH; aviso = a.aviso }
+    /** Mudanças feitas pelo app, da mais nova para a mais velha: noite e motivo. */
+    val mudancas: List<Pair<Long, String>> get() = JSONArray(prefs.getString("mudancas", "[]")).let { a -> (a.length() - 1 downTo 0).map { i -> a.getJSONArray(i).let { it.getLong(0) to it.getString(1) } } }
     /** 0 decide sozinho, 1 sempre completo, 2 sempre curto. */
     var treino: Int get() = num("treino", 0); set(v) = num("treino", v, Unit)
     var vibrar: Boolean get() = prefs.getBoolean("vibrar", false); set(v) = sim("vibrar", v)
@@ -55,7 +63,12 @@ class Diario(private val c: Context) {
     fun ler(id: Long) = ler(arquivo(id))
     fun gravar(id: Long, j: JSONObject) = gravar(arquivo(id), j)
     fun noites(): List<Long> = ids(pasta)
-    fun recentes(dias: Int = 7) = noites().count { System.currentTimeMillis() - it < dias * 86_400_000L }
+    /** Noites nos últimos 7 dias. Cochilos não contam. */
+    fun recentes(so: Modo? = null) = noites().takeWhile { System.currentTimeMillis() - it < 7 * 86_400_000L }.count { id -> ler(id)?.let(::modoDe).let { it != null && if (so == null) it != Modo.COCHILO else it == so } }
+    fun sessoes(ate: Long = Long.MAX_VALUE): List<Pair<Long, Sessao>> = noites().filter { it <= ate }.mapNotNull { id ->
+        val j = ler(id) ?: return@mapNotNull null; val r = j.optJSONObject("relato") ?: return@mapNotNull null
+        id to Sessao(modoDe(j), Foco.entries.firstOrNull { it.nome == j.optString("foco") } ?: Foco.LUCIDO, r.optInt("certo", -1), r.optJSONArray("marcas").lista().toSet(), j.optInt("toques")) }
+    fun sugestao() = Refino.sugerir(foco, sessoes().map { it.second }, recentes(), recentes(Modo.MADRUGADA))
     fun lugarDaNoite(): Lugar? = when (val l = lugar) { -2 -> null; -1 -> Lugar.todos.let { it[noites().size % it.size] }; else -> Lugar.todos.getOrNull(l) }
 
     /** Relato da manhã. Devolve true se for hora de pausar. */
@@ -65,14 +78,22 @@ class Diario(private val c: Context) {
         j.put("relato", r); gravar(id, j)
         val marcas = r.optJSONArray("marcas").lista()
         // Mudar um relato antigo não mexe de novo no volume.
-        if (primeira && j.optInt("toques") > 0) { val f = j.optBoolean("fone"); volume(f, Cuidado.ajustar(volume(f), "acordou" in marcas, "ouvi" in marcas || "acordou" in marcas)) }
+        if (primeira && refinar && r.optInt("certo", -1) != 2 && j.optInt("toques") > 0) { val f = j.optBoolean("fone"); volume(f, Cuidado.ajustar(volume(f), "acordou" in marcas, "ouvi" in marcas || "acordou" in marcas)) }
         val ruins = noites().mapNotNull { ler(it)?.optJSONObject("relato") }.map { it.optJSONArray("marcas").lista().any { m -> m == "mal" || m == "medo" } }
         val p = Cuidado.pausar("irreal" in marcas, ruins)
         if (p) pausaAte = System.currentTimeMillis() + Cuidado.PAUSA_DIAS * 86_400_000L
+        if (primeira && refinar && !p) {
+            val s = sessoes(id); val desde = prefs.getLong("ajustadoEm", 0)
+            Refino.proximo(ajuste, s.map { it.second }, s.count { it.first > desde })?.let { m ->
+                ajuste = m.ajuste
+                prefs.edit().putLong("ajustadoEm", id).putString("mudancas", JSONArray(prefs.getString("mudancas", "[]")).put(JSONArray().put(id).put(m.texto)).toString()).apply()
+                gravar(id, j.put("mudanca", m.texto))
+            }
+        }
         return p
     }
     fun contadas(): List<NoiteContada> = noites().mapNotNull { id -> val j = ler(id) ?: return@mapNotNull null; val m = j.optJSONObject("relato")?.optJSONArray("marcas")?.lista() ?: return@mapNotNull null
-        NoiteContada(j.optString("foco"), j.optString("lugar"), if (j.optBoolean("fone")) "Com fone" else "Alto-falante", j.optInt("comRelogio") > 60, j.optInt("toques"), "lucido" in m, "saida" in m) }
+        NoiteContada(j.optString("foco"), j.optString("lugar"), if (j.optBoolean("fone")) "Com fone" else "Alto-falante", j.optInt("comRelogio") > 60, j.optInt("toques"), "lucido" in m, "saida" in m, modoDe(j).nome) }
 
     // ---- relatos soltos ----
     fun relatos(): List<Long> = ids(soltos)
@@ -85,19 +106,24 @@ class Diario(private val c: Context) {
     fun hora(t: Long) = SimpleDateFormat("H:mm", Locale("pt", "BR")).format(Date(t))!!
 
     fun resumo(): String = (noites().take(30).mapNotNull { id -> ler(id)?.let { j -> id to texto(id, j) } } +
-        relatos().take(30).mapNotNull { id -> relato(id)?.let { id to "${data(id)}, ${hora(id)}. ${it.optString("tipo")}\n${it.optString("texto")}" } }).sortedByDescending { it.first }.joinToString("\n\n") { it.second }
+        relatos().take(30).mapNotNull { id -> relato(id)?.let { id to "${data(id)}, ${hora(id)}. ${it.optString("tipo")}${CERTO[it.optInt("certo", -1)]?.let { c -> ". Deu certo? $c" } ?: ""}\n${it.optString("texto")}" } }).sortedByDescending { it.first }.joinToString("\n\n") { it.second }
     private fun texto(id: Long, j: JSONObject): String {
         val v = NoiteVista(j, id); val r = j.optJSONObject("relato"); val m = r?.optJSONArray("marcas").lista()
-        return listOfNotNull("${data(id)}: ${j.optString("foco")}, ${j.optString("lugar").ifEmpty { "sem lugar" }}, som por ${j.optString("saida").ifEmpty { "Celular" }}",
+        return listOfNotNull("${data(id)}: ${modoDe(j).nome}, ${j.optString("foco")}, ${j.optString("lugar").ifEmpty { "sem lugar" }}, som por ${j.optString("saida").ifEmpty { "Celular" }}",
             v.resumo?.let { s -> "Dormiu ${s.adormeceu?.let { hora(v.quando(it)) } ?: "?"}, acordou ${s.ultimaDormindo?.let { hora(v.quando(it)) } ?: "?"}. REM ${tempo(s.minutos(Fase.REM))}. Despertares: ${s.despertares.joinToString { hora(v.quando(it.ini)) }.ifEmpty { "nenhum" }}" },
             "Sinais: ${v.sinais.size}" + (if (v.sinais.isNotEmpty()) ", das ${hora(v.quando(v.sinais.first()))} às ${hora(v.quando(v.sinais.last()))}" else ""),
             v.marcas.joinToString { "${hora(it.t)} ${it.nome}" }.ifEmpty { null },
-            if (r == null) "Sem relato" else "Marquei: ${m.joinToString { MARCAS[it] ?: it }.ifEmpty { "nada" }}", r?.optString("texto")?.ifEmpty { null }).joinToString("\n")
+            if (r == null) "Sem relato" else "Deu certo? ${CERTO[r.optInt("certo", -1)] ?: "Não respondi"}. Marquei: ${m.joinToString { nomeDaMarca(it) }.ifEmpty { "nada" }}", j.optString("mudanca").ifEmpty { null }?.let { "Ajuste automático: $it" }, r?.optString("texto")?.ifEmpty { null }).joinToString("\n")
     }
 
     companion object {
         val MARCAS = linkedMapOf("sonhei" to "Lembro de um sonho", "ouvi" to "Ouvi o sinal no sonho", "lucido" to "Percebi que era sonho", "saida" to "Senti sair do corpo",
             "acordou" to "O sinal me acordou", "mal" to "Dormi mal", "medo" to "Tive medo", "irreal" to "Senti irrealidade ou confusão, já acordado")
+        /** Perguntas que só fazem sentido em cada jeito de praticar. */
+        val EXTRAS = mapOf(Modo.MADRUGADA to linkedMapOf("naoAcordei" to "Não acordei com o aviso", "semSonho" to "Acordei sem lembrar de sonho", "semDormir" to "Demorei muito a dormir de novo"), Modo.COCHILO to linkedMapOf("semCochilo" to "Não consegui dormir"))
+        fun nomeDaMarca(k: String) = MARCAS[k] ?: EXTRAS.values.firstNotNullOfOrNull { it[k] } ?: k
+        val CERTO = linkedMapOf(2 to "Sim", 1 to "Em parte", 0 to "Não")
+        fun modoDe(j: JSONObject) = Modo.entries.firstOrNull { it.name == j.optString("modo") } ?: Modo.SINAIS
         val TIPOS = listOf("Sonho", "Sonho lúcido", "Viagem astral", "Meditação")
         fun tempo(min: Double) = min.toInt().let { if (it >= 60) "${it / 60} h ${it % 60} min" else "$it min" }
     }
@@ -120,10 +146,13 @@ class NoiteVista(j: JSONObject, id: Long) {
     init {
         val at = MutableList(epocas) { 0.0 }; val fc = MutableList<Double?>(epocas) { null }
         for (i in 0 until linha.length()) { val a = linha.getJSONArray(i); val e = a.getInt(0); if (e < 0) continue; at[e] = a.getDouble(2); rem[e] = a.getDouble(1).takeIf { it >= 0 }; fc[e] = a.getDouble(3).takeIf { it > 0 }; if (a.getDouble(4) > 0) sinais += e }
-        trechos = Fases.trechos(at, fc); resumo = trechos?.let { Resumo(it, sinais) }
+        // O modelo de fases foi feito com noites inteiras; num cochilo ele não vale.
+        trechos = if (Diario.modoDe(j) == Modo.COCHILO) null else Fases.trechos(at, fc); resumo = trechos?.let { Resumo(it, sinais) }
     }
+    /** Minutos em que o detector do momento apontou REM. */
+    val remProvavel get() = rem.count { it != null && it > .4 } / 2.0
     fun quando(e: Int) = zero + e * 30_000L
     fun samsungMin(f: Fase) = samsung.filter { it.third == f }.sumOf { (it.second - it.first) / 60000.0 }
     fun sinaisNoRemSamsung() = sinais.count { s -> val t = quando(s); samsung.any { it.third == Fase.REM && t >= it.first && t < it.second } }
-    companion object { val NOMES = mapOf("acordei" to "Você marcou que acordou", "lucido" to "Você marcou lucidez", "nota" to "Nota de voz", "foneSaiu" to "Fone desconectou", "foneEntrou" to "Fone conectou", "voz" to "Voz para voltar ao sonho", "relogioSaiu" to "Relógio sem contato", "relogioVoltou" to "Relógio de volta") }
+    companion object { val NOMES = mapOf("acordei" to "Você marcou que acordou", "lucido" to "Você marcou lucidez", "nota" to "Nota de voz", "foneSaiu" to "Fone desconectou", "foneEntrou" to "Fone conectou", "voz" to "Voz para voltar ao sonho", "chamou" to "Aviso para acordar", "desperto" to "Você respondeu ao aviso", "voltou" to "Hora de dormir de novo", "semResposta" to "Sem resposta ao aviso", "relogioSaiu" to "Relógio sem contato", "relogioVoltou" to "Relógio de volta") }
 }

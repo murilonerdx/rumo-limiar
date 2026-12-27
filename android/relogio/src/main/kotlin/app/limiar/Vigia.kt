@@ -19,6 +19,7 @@ class Vigia : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     private var trava: PowerManager.WakeLock? = null
     private var n = 0
     private var inicio = 0L
+    private var surdoAte = 0L
 
     override fun onBind(i: Intent?) = null
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int {
@@ -38,7 +39,7 @@ class Vigia : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     }
     override fun onSensorChanged(e: SensorEvent) {
         if (e.sensor.type == Sensor.TYPE_HEART_RATE) { if (e.accuracy != SensorManager.SENSOR_STATUS_NO_CONTACT && e.accuracy != SensorManager.SENSOR_STATUS_UNRELIABLE) coletor.batimento(e.values[0].toDouble()) }
-        else { val g = SensorManager.GRAVITY_EARTH.toDouble(); coletor.aceleracao(e.timestamp / 1_000_000, e.values[0] / g, e.values[1] / g, e.values[2] / g) }
+        else if (SystemClock.elapsedRealtime() >= surdoAte) { val g = SensorManager.GRAVITY_EARTH.toDouble(); coletor.aceleracao(e.timestamp / 1_000_000, e.values[0] / g, e.values[1] / g, e.values[2] / g) }
     }
     override fun onAccuracyChanged(s: Sensor?, a: Int) = Unit
 
@@ -55,9 +56,15 @@ class Vigia : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     }
     override fun onMessageReceived(m: MessageEvent) {
         when (m.path) {
-            Recado.TOQUE -> getSystemService(Vibrator::class.java).vibrate(VibrationEffect.createWaveform(longArrayOf(0, 90, 520, 90, 520, 90), intArrayOf(0, 45, 0, 60, 0, 75), -1))
+            Recado.ACORDA -> acorda(String(m.data).toIntOrNull() ?: 1)
+            Recado.TOQUE -> { surdoAte = SystemClock.elapsedRealtime() + 2000; getSystemService(Vibrator::class.java).vibrate(VibrationEffect.createWaveform(longArrayOf(0, 90, 520, 90, 520, 90), intArrayOf(0, 45, 0, 60, 0, 75), -1)) }
             Recado.FIM -> stopSelf()
         }
+    }
+    /** Pulsos longos e suaves. Tipo alarme, para o modo dormir não bloquear. A própria vibração não conta como movimento. */
+    @Suppress("DEPRECATION") internal fun acorda(forca: Int) {
+        surdoAte = SystemClock.elapsedRealtime() + 5000; val f = listOf(80, 150, 255)[forca.coerceIn(1, 3) - 1]
+        getSystemService(Vibrator::class.java).vibrate(VibrationEffect.createWaveform(longArrayOf(0, 500, 500, 500, 500, 700), intArrayOf(0, f, 0, f, 0, f), -1), android.media.AudioAttributes.Builder().setUsage(android.media.AudioAttributes.USAGE_ALARM).build())
     }
     override fun onDestroy() {
         ativo = false; ultima = null; entregue = false

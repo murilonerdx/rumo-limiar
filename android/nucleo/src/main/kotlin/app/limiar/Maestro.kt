@@ -14,7 +14,8 @@ enum class Rigor(val nome: String, val cedo: Double, val tarde: Double) {
  * Com relógio: a partir de [inicioH], se a chance de REM for alta. Depois de 6 h, exige menos.
  * Sem relógio: a partir de 6 h, como no estudo de Konkoly e colegas (2024).
  */
-class Maestro(private val inicioH: Double = 4.0, private val rigor: Rigor = Rigor.EQUILIBRIO, tetoInicial: Double = 4.0) {
+class Maestro(private val inicioH: Double = 4.0, private val rigor: Rigor = Rigor.EQUILIBRIO, tetoInicial: Double = 4.0,
+              private val semRelogioH: Double = 6.0, private val tardeH: Double = 6.0) {
     var teto = tetoInicial; private set
     var toques = 0; private set
     var despertares = 0; private set
@@ -35,8 +36,8 @@ class Maestro(private val inicioH: Double = 4.0, private val rigor: Rigor = Rigo
         rem.addLast(l.rem ?: 0.0); if (rem.size > 10) rem.removeFirst()
         if (horas > 10 || pausa > 0) return null
         val pode = when {
-            l.rem == null -> horas >= 6
-            horas >= maxOf(6.0, inicioH) -> l.rem > rigor.tarde
+            l.rem == null -> horas >= semRelogioH
+            horas >= maxOf(tardeH, inicioH) -> l.rem > rigor.tarde
             horas >= inicioH -> l.rem > rigor.cedo
             else -> false
         }
@@ -54,6 +55,20 @@ class Maestro(private val inicioH: Double = 4.0, private val rigor: Rigor = Rigo
         if (l.atividade <= .10 || l.atividade > .6 || horas < 4 || horas > 10 || vozes >= 3 || (ultimaVoz >= 0 && horas - ultimaVoz < .66)) return false
         if (rem.count { it > .5 } < 5) return false
         vozes++; ultimaVoz = horas; return true
+    }
+}
+
+/**
+ * Escolhe a hora de acordar a pessoa: quando um REM provável termina, entre [deH] e [ateH].
+ * Se nenhum terminar, acorda em [ateH]. Mesma regra de detector/sessoes.py.
+ */
+class Despertador(private val deH: Double, private val ateH: Double) {
+    private val rem = ArrayDeque<Double>()
+    fun passo(horas: Double, l: Leitura): Boolean {
+        rem.addLast(l.rem ?: 0.0); if (rem.size > 24) rem.removeFirst()
+        if (horas < deH) return false
+        if (horas >= ateH) return true
+        return rem.count { it > .40 } >= 10 && (l.atividade > .10 || rem.takeLast(2).all { it < .40 })
     }
 }
 

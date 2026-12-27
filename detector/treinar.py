@@ -24,7 +24,7 @@ def noite(i):
         if len(v): fc[j]=np.median(v)
     return T,lab[:,1],at,fc,tem
 
-def feats(at,fc):
+def feats(at,fc,inicio=0.):
     """Mesma conta que DetectorRem.kt."""
     F=[]; par=0; v=[]; ult=np.nan
     for j in range(len(at)):
@@ -34,7 +34,7 @@ def feats(at,fc):
         m=lambda q:float(np.mean(at[max(0,j-q+1):j+1]))
         a=np.array(v[-240:]); a=a[~np.isnan(a)]
         w=lambda q:np.array([x for x in v[-q:] if x==x])
-        h=(j+1)*EP/3600
+        h=inicio+(j+1)*EP/3600
         if len(a)<10: f=[0,0,0,0]
         else:
             base=np.median(a); f=[(np.mean(w(4))-base)/5, np.std(w(10))/3, np.std(w(30))/3, (np.mean(w(4))-np.mean(w(30)))/5]

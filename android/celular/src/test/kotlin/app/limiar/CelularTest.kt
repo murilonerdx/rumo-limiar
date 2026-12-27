@@ -101,4 +101,40 @@ class CelularTest {
         s.toqueDoFone(android.view.KeyEvent.KEYCODE_MEDIA_NEXT); s.toqueDoFone(android.view.KeyEvent.KEYCODE_VOLUME_UP); s.toqueDoFone(android.view.KeyEvent.KEYCODE_MEDIA_PREVIOUS); corre(3); c.destroy()
         assertEquals(listOf("acordei", "lucido"), NoiteVista(d.ler(id)!!, id).marcas.map { it.tipo }.filter { it != "relogioVoltou" && it != "nota" })
     }
+
+    private fun corre(s: Noite, n: Int, at: Double = 0.0, fc: Double = 58.0, rem: Double = .05) = repeat(n) { Noite.recebe(Epoca(1, at, fc, rem, 70)); s.avanca(30) }
+    private fun marcas(id: Long) = NoiteVista(d.ler(id)!!, id).marcas.map { it.tipo }.filter { !it.startsWith("relogio") }
+    private fun comeca(m: Modo): Pair<org.robolectric.android.controller.ServiceController<Noite>, Long> { d.modo = m; val c = Robolectric.buildService(Noite::class.java, Intent().setAction("noite")).create(); c.startCommand(0, 1); val id = d.ativa; c.get().avanca(d.ler(id)!!.getLong("treinoMs") / 1000 + 1); assertEquals(Noite.Momento.SONO, Noite.fase); return c to id }
+
+    @Test fun `madrugada acorda no fim do REM, treina e só depois toca sinais`() {
+        val (c, id) = comeca(Modo.MADRUGADA); val s = c.get()
+        corre(s, 650); corre(s, 60, rem = .9); assertEquals(Noite.Etapa.DORMINDO, Noite.etapa); assertEquals(0, Noite.toques, "sem sinais antes de acordar")
+        corre(s, 2, rem = .1); assertEquals(Noite.Etapa.CHAMANDO, Noite.etapa); corre(s, 2); corre(s, 1, at = .3); assertEquals(Noite.Etapa.DESPERTO, Noite.etapa)
+        corre(s, 10, rem = .9); assertEquals(Noite.Etapa.DESPERTO, Noite.etapa); assertEquals(0, Noite.toques); corre(s, 16, rem = .9); assertEquals(Noite.Etapa.DORMINDO, Noite.etapa)
+        corre(s, 60, rem = .9); assertTrue(Noite.toques in 1..45, "${Noite.toques}"); c.destroy(); assertEquals(listOf("chamou", "desperto", "voltou"), marcas(id)); assertEquals(Modo.MADRUGADA, Diario.modoDe(d.ler(id)!!))
+    }
+    @Test fun `madrugada sem resposta, toque para dormir e despertar espontâneo`() {
+        comeca(Modo.MADRUGADA).let { (c, id) -> val s = c.get(); repeat(810) { s.avanca(30) }; assertEquals(Noite.Etapa.CHAMANDO, Noite.etapa, "sem relógio acorda no limite"); s.avanca(300); assertEquals(Noite.Etapa.DORMINDO, Noite.etapa); c.destroy(); assertEquals(listOf("chamou", "semResposta", "voltou"), marcas(id)) }
+        SystemClockAvanca()
+        comeca(Modo.MADRUGADA).let { (c, id) -> val s = c.get(); val um = android.view.KeyEvent.KEYCODE_MEDIA_PLAY; corre(s, 200); s.toqueDoFone(um); assertEquals(Noite.Etapa.DORMINDO, Noite.etapa, "cedo demais só marca"); corre(s, 345); s.toqueDoFone(um); assertEquals(Noite.Etapa.DESPERTO, Noite.etapa); s.avanca(20); s.toqueDoFone(um); assertEquals(Noite.Etapa.DORMINDO, Noite.etapa)
+            corre(s, 300, rem = .9); assertEquals(Noite.Etapa.DORMINDO, Noite.etapa, "não acorda duas vezes"); assertTrue(Noite.toques > 0); val n = d.ler(id)!!.getDouble("voltouH")
+            c.destroy(); d.ativa = id; val r = Robolectric.buildService(Noite::class.java).create().get(); r.onStartCommand(null, 0, 2); assertEquals(Modo.MADRUGADA, Noite.modo); corre(r, 40, rem = .05); assertEquals(Noite.Etapa.DORMINDO, Noite.etapa); assertEquals(n, d.ler(id)!!.getDouble("voltouH")); r.onDestroy() }
+    }
+    private fun SystemClockAvanca() = android.os.SystemClock.sleep(60_000)
+    @Test fun `cochilo usa detector próprio e termina sozinho`() {
+        val (c, id) = comeca(Modo.COCHILO); val s = c.get(); val n = File("../nucleo/src/test/resources/noite_teste.csv").readLines().map { it.split(',') }.drop(660)
+        var i = 0; while (Noite.etapa == Noite.Etapa.DORMINDO && i < 230) { n[i].let { Noite.recebe(Epoca(1, it[0].toDouble(), it[1].toDoubleOrNull(), 0.0, 70)) }; s.avanca(30); i++ }
+        println("cochilo: fim em ${i / 2} min, ${Noite.toques} sinais"); assertTrue(i in 160..220); assertTrue(Noite.toques > 0); s.toqueDoFone(android.view.KeyEvent.KEYCODE_MEDIA_PAUSE); s.avanca(16); assertTrue(Shadows.shadowOf(s).isStoppedBySelf); c.destroy()
+        assertEquals(0, d.recentes(), "cochilo não conta como noite"); d.aceito = true; val t = Robolectric.buildActivity(Tela::class.java).setup().get(); t.detalhe(id); assertTrue(t.textos().any { it == "REM provável" }); foto(t, "9-cochilo")
+    }
+    @Test fun `deu certo no diário refina, explica e pode ser desligado`() {
+        d.aceito = true; val base = System.currentTimeMillis(); val t = Robolectric.buildActivity(Tela::class.java).setup().get()
+        fun sessao(dias: Int, m: Modo, certo: String, vararg k: String): Long { val id = base - dias * 86_400_000L; d.gravar(id, JSONObject().put("inicio", id).put("modo", m.name).put("foco", "Sonho lúcido").put("toques", 40)); t.relato(id)
+            todos(t.window.decorView).filterIsInstance<RadioButton>().first { it.text == certo }.isChecked = true; todos(t.window.decorView).filterIsInstance<CheckBox>().filter { b -> k.any { b.text.startsWith(it) } }.also { assertEquals(k.size, it.size) }.forEach { it.isChecked = true }; if (dias == 5) foto(t, "10-relato"); t.toca("Guardar"); return id }
+        val v = d.volume(false); sessao(9, Modo.SINAIS, "Sim"); assertEquals(v, d.volume(false), "deu certo: nada muda"); assertTrue(d.mudancas.isEmpty())
+        val id = sessao(5, Modo.MADRUGADA, "Não", "Demorei muito"); assertEquals(5, d.vigilia); assertTrue(t.textos().any { it == "Ajuste para a próxima" }); assertEquals(1, d.mudancas.size); foto(t, "11-ajuste")
+        t.relato(id); t.toca("Guardar"); assertEquals(1, d.mudancas.size, "editar não refina de novo"); assertEquals(0, d.ler(id)!!.getJSONObject("relato").getInt("certo"))
+        t.abrir(3); foto(t, "12-ajustes"); t.chave("Ajustar pelo").isChecked = false; sessao(3, Modo.MADRUGADA, "Não", "Não acordei com"); assertEquals(1, d.aviso); assertTrue("Deu certo? Não" in d.resumo())
+        d.modo = Modo.MADRUGADA; t.abrir(0); assertFalse(t.textos().any { it == "Começar a noite" }, "limite de 2 por semana"); foto(t, "13-limite"); d.modo = Modo.COCHILO; t.abrir(0); assertTrue(t.textos().any { it == "Começar o cochilo" }); foto(t, "14-casa")
+    }
 }

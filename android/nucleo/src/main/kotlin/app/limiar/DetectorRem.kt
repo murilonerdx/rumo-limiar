@@ -9,8 +9,9 @@ import kotlin.math.sqrt
 /**
  * Estima, a cada 30 s, a chance de a pessoa estar em sono REM.
  * Mesmas contas de detector/treinar.py. Só usa o que já aconteceu.
+ * [inicioH] adianta o relógio interno. No cochilo vale 6, medido em detector/sessoes.py.
  */
-class DetectorRem(private val modelo: Modelo = Modelo.padrao) {
+class DetectorRem(private val modelo: Modelo = Modelo.padrao, private val inicioH: Double = 0.0) {
     private val at = ArrayList<Double>()
     private val fc = ArrayList<Double>()
     private var parado = 0
@@ -33,7 +34,7 @@ class DetectorRem(private val modelo: Modelo = Modelo.padrao) {
     private fun janela(q: Int) = fc.subList(maxOf(0, fc.size - q), fc.size).filter { !it.isNaN() }
     private fun corta(x: Double) = x.coerceIn(-3.0, 3.0)
     private fun atributos(): DoubleArray {
-        val h = at.size * 30 / 3600.0
+        val h = inicioH + at.size * 30 / 3600.0
         val a = janela(240)
         val f = if (a.size < 10) doubleArrayOf(0.0, 0.0, 0.0, 0.0) else {
             val m4 = janela(4).average()

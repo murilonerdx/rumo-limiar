@@ -34,4 +34,9 @@ class RelogioTest {
         val r = t.window.decorView.findViewById<ViewGroup>(android.R.id.content).getChildAt(0); val q = View.MeasureSpec.makeMeasureSpec(450, View.MeasureSpec.EXACTLY); r.measure(q, q); r.layout(0, 0, 450, 450)
         val m = Bitmap.createBitmap(450, 450, Bitmap.Config.ARGB_8888); Canvas(m).apply { drawColor(Color.BLACK) }.let { r.draw(it) }; File("build/fotos").mkdirs(); File("build/fotos/relogio.png").outputStream().use { m.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
+
+    @Test fun `aviso vibra na força pedida e não conta como movimento`() {
+        val c = Robolectric.buildService(Vigia::class.java, Intent()).create(); val s = c.get(); c.startCommand(0, 1); val v = Shadows.shadowOf(s.getSystemService(android.os.Vibrator::class.java)); s.acorda(9); assertTrue(v.isVibrating)
+        val surdo = Vigia::class.java.getDeclaredField("surdoAte").apply { isAccessible = true }.getLong(s); assertTrue(surdo > android.os.SystemClock.elapsedRealtime()); c.destroy()
+    }
 }

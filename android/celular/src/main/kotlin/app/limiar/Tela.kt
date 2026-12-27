@@ -27,6 +27,7 @@ class Tela : Activity() {
     private var gravador: MediaRecorder? = null
     private var tocador: MediaPlayer? = null
     private var fase = Noite.Momento.NADA
+    private var etapa = Noite.Etapa.DORMINDO
     private var aba = 0
     /** Tela aberta por cima da aba; o botão voltar do sistema fecha. */
     private var dentro = false
@@ -40,7 +41,7 @@ class Tela : Activity() {
     override fun onStop() { pararAudio(); super.onStop() }
     @Deprecated("Basta para esta tela") override fun onBackPressed() { if (dentro) { pararAudio(); inicio() } else @Suppress("DEPRECATION") super.onBackPressed() }
     private fun laco() {
-        if (Noite.fase != fase) inicio()
+        if (Noite.fase != fase || Noite.etapa != etapa) inicio()
         estado?.text = situacao()
         mao.postDelayed(::laco, 1500)
     }
@@ -48,7 +49,7 @@ class Tela : Activity() {
     // ---- peças ----
     private fun nova(abas: Boolean = false) {
         col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(px(22), px(24), px(22), px(40)) }
-        estado = null; fase = Noite.fase; dentro = !abas
+        estado = null; fase = Noite.fase; etapa = Noite.etapa; dentro = !abas
         val rola = ScrollView(this).apply { isFillViewport = true; addView(col) }
         setContentView(LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; setBackgroundColor(Color.BLACK); fitsSystemWindows = true
@@ -112,10 +113,16 @@ class Tela : Activity() {
         if (d.pausaAte > System.currentTimeMillis()) { texto("Pausa até ${d.data(d.pausaAte)}", 21f); texto("Pelo que você contou, é melhor descansar. Se o mal-estar continuar, procure um profissional de saúde."); return }
         val s = Saida.atual(this)
         texto("Deite, toque em começar e feche os olhos. O resto é por voz e som.")
+        val g = d.sugestao(); val livre = d.recentes(Modo.MADRUGADA) < Refino.MADRUGADAS_SEMANA
+        texto((g.modo?.let { "Para hoje: ${it.nome}. " } ?: "") + g.motivo, 16f, OURO, 14)
+        escolha("Jeito", Modo.entries.map { it.nome }, d.modo.ordinal) { d.modo = Modo.entries[it]; inicio() }
+        nota(d.modo.explica)
         escolha("Treino", Foco.entries.map { it.nome }, d.foco.ordinal) { d.foco = Foco.entries[it] }
         val l = listOf("Um por noite", "Nenhum") + Lugar.todos.map { it.nome }
         escolha("Lugar", l, when (d.lugar) { -1 -> 0; -2 -> 1; else -> d.lugar + 2 }) { d.lugar = when (it) { 0 -> -1; 1 -> -2; else -> it - 2 } }
-        botao("Começar a noite", j == null || j.has("relato")) { comecar() }
+        if (d.modo == Modo.MADRUGADA && !livre) nota("Você já fez 2 madrugadas nesta semana. Escolha outro jeito para proteger o seu sono.")
+        else botao(if (d.modo == Modo.COCHILO) "Começar o cochilo" else "Começar a noite", j == null || j.has("relato")) { comecar() }
+        if (d.modo == Modo.COCHILO) nota("Não use o cochilo como despertador: o aviso do fim é baixo.")
         nota(if (s.fone) "O som sai por: ${s.nome}." else "O som sai pelo celular. Conecte o fone antes, se quiser usá-lo.")
         botao("Testar som, fone e relógio", false, 18) { pedir(); ligar(Noite.TESTE) }
         if (!getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)) {
@@ -129,7 +136,7 @@ class Tela : Activity() {
         par("Sinais", v.sinais.size.toString())
     }
     private fun comecar() {
-        if (d.recentes() >= 4) caixa().setTitle("Descanse hoje?").setMessage("Você já fez ${d.recentes()} noites em 7 dias. Noites sem sinal protegem o seu sono.").setPositiveButton("Descansar", null).setNegativeButton("Começar mesmo assim") { _, _ -> ligar(null) }.show()
+        if (d.modo != Modo.COCHILO && d.recentes() >= 4) caixa().setTitle("Descanse hoje?").setMessage("Você já fez ${d.recentes()} noites em 7 dias. Noites sem sinal protegem o seu sono.").setPositiveButton("Descansar", null).setNegativeButton("Começar mesmo assim") { _, _ -> ligar(null) }.show()
         else ligar(null)
     }
     private fun ligar(acao: String?) { startForegroundService(Intent(this, Noite::class.java).setAction(acao ?: "noite")); mao.postDelayed(::inicio, 400) }
@@ -162,7 +169,7 @@ class Tela : Activity() {
         val treino = Noite.fase == Noite.Momento.TREINO
         if (treino) texto("Feche os olhos.\nA tela pode apagar.", 26f, Color.rgb(150, 105, 55))
         estado = texto(situacao(), 16f, Color.rgb(130, 105, 80), 18)
-        if (!treino) botao("Acordei, vou voltar a dormir", false, 40) { startService(Intent(this, Noite::class.java).setAction(Noite.ACORDEI)); avisa("Marcado. Silêncio por 15 minutos.") }
+        if (!treino) botao(when (etapa) { Noite.Etapa.CHAMANDO -> "Estou acordado"; Noite.Etapa.DESPERTO -> "Quero dormir agora"; else -> "Acordei, vou voltar a dormir" }, false, 40) { startService(Intent(this, Noite::class.java).setAction(Noite.ACORDEI)); if (etapa == Noite.Etapa.DORMINDO) avisa("Marcado.") }
         botao(if (treino) "Parar" else "Levantei. Quero contar", false, if (treino) 40 else 14) { parar { val u = d.noites().firstOrNull(); if (!treino && u != null) relato(u) else inicio() } }
     }
     private fun situacao(): String {
@@ -170,7 +177,7 @@ class Tela : Activity() {
         val r = when {
             Noite.relogioOk() && e != null -> "Relógio conectado. " + (e.batimento?.let { "${it.toInt()} batimentos por minuto. " } ?: "Sem batimento: ajuste a pulseira. ") + "Bateria ${e.bateria}%."
             t -> "Relógio: esperando."
-            else -> "Relógio ainda não conectado. Abra o Limiar nele e toque em Começar. Sem ele, os sinais tocam a partir de 6 horas."
+            else -> "Relógio ainda não conectado. Abra o Limiar nele e toque em Começar. " + when (Noite.modo) { Modo.SINAIS -> "Sem ele, os sinais tocam a partir de 6 horas."; Modo.MADRUGADA -> "Sem ele, uma voz baixa acorda você em hora fixa."; Modo.COCHILO -> "Sem ele, os sinais tocam a partir de 40 minutos." }
         }
         return r + "\n" + (if (s.fone) "Som: ${s.nome}." else "Som: alto-falante do celular.") + if (t && s.fone) "\nToque no fone: ${Noite.toqueFone.ifEmpty { "nenhum ainda" }}." else ""
     }
@@ -194,9 +201,11 @@ class Tela : Activity() {
     }
     fun detalhe(id: Long) {
         nova(); val j = d.ler(id) ?: return inicio(); val v = NoiteVista(j, id); titulo(d.data(id)); val r = v.resumo
-        texto("${j.optString("foco")}. ${j.optString("lugar").ifEmpty { "Sem lugar" }}. Som por ${j.optString("saida").ifEmpty { "Celular" }}.", 16f, FRACO, 4)
+        val modo = Diario.modoDe(j)
+        texto("${modo.nome}. ${j.optString("foco")}. ${j.optString("lugar").ifEmpty { "Sem lugar" }}. Som por ${j.optString("saida").ifEmpty { "Celular" }}.", 16f, FRACO, 4)
         if (j.optInt("falhas") > 0) texto("O áudio falhou ${j.optInt("falhas")} vezes. Faça o teste de som antes da próxima noite.")
-        if (v.epocas > 1) põe(Grafico(this, v, d::hora), 16, px(if (v.samsung.isEmpty()) 208 else 260))
+        j.optString("mudanca").takeIf { it.isNotEmpty() }?.let { secao("Ajuste para a próxima"); texto(it) }
+        if (v.epocas > 1 && modo != Modo.COCHILO) põe(Grafico(this, v, d::hora), 16, px(if (v.samsung.isEmpty()) 208 else 260))
         if (r != null) {
             nota("Fases estimadas por movimento e batimento. Podem errar, principalmente entre leve e profundo.")
             secao("Horários")
@@ -204,7 +213,8 @@ class Tela : Activity() {
             par("Tempo dormindo", Diario.tempo(r.dormindo)); Fase.entries.drop(1).forEach { par(it.nome, Diario.tempo(r.minutos(it))) }
             secao("Quando acordou no meio"); if (r.despertares.isEmpty()) texto("Nenhum despertar claro."); r.despertares.forEach { par(d.hora(v.quando(it.ini)), Diario.tempo(it.minutos)) }
             secao("Períodos de REM"); if (r.periodosRem.isEmpty()) texto("Nenhum período claro."); r.periodosRem.forEach { par("${d.hora(v.quando(it.ini))} a ${d.hora(v.quando(it.fim))}", Diario.tempo(it.minutos)) }
-        } else texto(if (j.optInt("comRelogio") > 0) "O batimento falhou em boa parte da noite. Sem ele, não dá para estimar as fases." else "Noite sem relógio: não há fases do sono para mostrar.")
+        } else if (modo == Modo.COCHILO) { secao("Cochilo"); par("Começou", d.hora(id)); par("Duração, sem o treino", Diario.tempo(v.epocas / 2.0)); if (j.optInt("comRelogio") > 0) par("REM provável", Diario.tempo(v.remProvavel)); nota("O cochilo é curto demais para estimar as outras fases.") }
+        else texto(if (j.optInt("comRelogio") > 0) "O batimento falhou em boa parte da noite. Sem ele, não dá para estimar as fases." else "Noite sem relógio: não há fases do sono para mostrar.")
         secao("Sinais"); par("Tocados", v.sinais.size.toString())
         if (v.sinais.isNotEmpty()) { par("Primeiro e último", "${d.hora(v.quando(v.sinais.first()))} e ${d.hora(v.quando(v.sinais.last()))}"); if (r != null) par("Em REM, pela estimativa", "${r.sinaisEmRem} de ${v.sinais.size}"); par("Você se mexeu depois", "${j.optInt("despertares")} vezes") }
         if (v.marcas.isNotEmpty()) { secao("Durante a noite"); v.marcas.forEach { m -> if (m.tipo == "nota" && d.audio(id, "-${m.t}").exists()) botao("${d.hora(m.t)}: ouvir nota de voz", false, 8) { ouvir(d.audio(id, "-${m.t}")) } else par(d.hora(m.t), m.nome) } }
@@ -214,7 +224,7 @@ class Tela : Activity() {
             else { par("REM pelo Limiar", r?.let { Diario.tempo(it.minutos(Fase.REM)) } ?: "sem dados"); par("REM pelo Samsung", Diario.tempo(v.samsungMin(Fase.REM))); par("Sinais no REM do Samsung", "${v.sinaisNoRemSamsung()} de ${v.sinais.size}"); nota("Os dois são estimativas.") }
         }
         secao("O que você viveu")
-        j.optJSONObject("relato")?.let { q -> q.optJSONArray("marcas").lista().forEach { texto(Diario.MARCAS[it] ?: it) }; if (q.optString("texto").isNotEmpty()) texto(q.optString("texto")) }
+        j.optJSONObject("relato")?.let { q -> Diario.CERTO[q.optInt("certo", -1)]?.let { par("Deu certo?", it) }; q.optJSONArray("marcas").lista().forEach { texto(Diario.nomeDaMarca(it)) }; if (q.optString("texto").isNotEmpty()) texto(q.optString("texto")) }
         if (d.audio(id).exists()) botao("Ouvir meu relato", false) { ouvir(d.audio(id)) }
         botao(if (j.has("relato")) "Mudar o relato" else "Contar", !j.has("relato")) { relato(id) }
         botao("Voltar", j.has("relato")) { abrir(1) }
@@ -225,6 +235,13 @@ class Tela : Activity() {
     }
 
     // ---- relato ----
+    /** Pergunta central do diário. Devolve como ler a resposta: 2 sim, 1 em parte, 0 não, -1 sem resposta. */
+    private fun deuCerto(atual: Int): () -> Int {
+        texto("Deu certo?", 19f, OURO, 24)
+        val g = RadioGroup(this).apply { orientation = LinearLayout.HORIZONTAL }; var v = atual
+        Diario.CERTO.forEach { (k, n) -> g.addView(RadioButton(this).apply { id = View.generateViewId(); text = n; textSize = 17f; setTextColor(CLARO); minHeight = px(48); isChecked = k == atual; setOnCheckedChangeListener { _, s -> if (s) v = k } }, LinearLayout.LayoutParams(0, -2, 1f)) }
+        põe(g, 2); return { v }
+    }
     private fun gravavel(f: File) {
         lateinit var b: Button
         b = botao(if (f.exists()) "Gravar de novo" else "Gravar minha voz") { if (gravador == null) { if (gravar(f)) b.text = "Parar de gravar" } else { pararAudio(); b.text = "Gravado. Gravar de novo" } }
@@ -232,13 +249,15 @@ class Tela : Activity() {
     fun relato(id: Long) {
         nova(); titulo("O que você viveu?")
         texto("Fique parado, de olhos fechados, e conte em voz alta."); gravavel(d.audio(id))
-        val velho = d.ler(id)?.optJSONObject("relato"); val marcas = velho?.optJSONArray("marcas").lista().toMutableSet()
+        val j = d.ler(id); val modo = j?.let(Diario::modoDe) ?: Modo.SINAIS; val velho = j?.optJSONObject("relato"); val marcas = velho?.optJSONArray("marcas").lista().toMutableSet()
+        val certo = deuCerto(velho?.optInt("certo", -1) ?: -1)
+        nota(if (d.refinar) "A resposta ajusta as próximas noites." else "O ajuste automático está desligado.")
         texto("Marque o que aconteceu", topo = 22)
-        for ((k, v) in Diario.MARCAS) põe(CheckBox(this).apply { text = v; textSize = 17f; setTextColor(CLARO); minHeight = px(48); isChecked = k in marcas; setOnCheckedChangeListener { _, s -> if (s) marcas += k else marcas -= k } }, 0)
+        for ((k, v) in Diario.EXTRAS[modo].orEmpty() + Diario.MARCAS) põe(CheckBox(this).apply { text = v; textSize = 17f; setTextColor(CLARO); minHeight = px(48); isChecked = k in marcas; setOnCheckedChangeListener { _, s -> if (s) marcas += k else marcas -= k } }, 0)
         val t = campo(velho?.optString("texto").orEmpty(), "Escreva aqui, ou dite pelo microfone do teclado")
         botao("Guardar") {
             pararAudio()
-            if (d.relatar(id, JSONObject().put("marcas", JSONArray(marcas.toList())).put("texto", t.text.toString().trim()))) abrir(0) else detalhe(id)
+            if (d.relatar(id, JSONObject().put("certo", certo()).put("marcas", JSONArray(marcas.toList())).put("texto", t.text.toString().trim()))) abrir(0) else detalhe(id)
         }
     }
 
@@ -255,7 +274,7 @@ class Tela : Activity() {
             for ((id, noite) in itens.sortedByDescending { it.first }) {
                 val j = (if (noite) d.ler(id)?.optJSONObject("relato") else d.relato(id)) ?: continue; val m = j.optJSONArray("marcas").lista()
                 val tipo = if (!noite) j.optString("tipo") else if ("lucido" in m) "Sonho lúcido" else if ("saida" in m) "Viagem astral" else "Noite"
-                val s = "${d.data(id)}. $tipo\n${j.optString("texto").ifEmpty { "Sem texto" }.take(140)}"
+                val s = "${d.data(id)}. $tipo${Diario.CERTO[j.optInt("certo", -1)]?.let { ". Deu certo: ${it.lowercase()}" } ?: ""}\n${j.optString("texto").ifEmpty { "Sem texto" }.take(140)}"
                 if (q.isNotBlank() && !("$tipo ${j.optString("texto")}").contains(q.trim(), true)) continue
                 botao(s, false, 8) { if (noite) detalhe(id) else solto(id) }.gravity = Gravity.START or Gravity.CENTER_VERTICAL
                 if (++n >= 60) break
@@ -271,7 +290,8 @@ class Tela : Activity() {
         escolha("Tipo", Diario.TIPOS, Diario.TIPOS.indexOf(tipo).coerceAtLeast(0)) { tipo = Diario.TIPOS[it] }
         gravavel(d.audioRelato(id)); if (d.audioRelato(id).exists()) botao("Ouvir", false) { ouvir(d.audioRelato(id)) }
         val t = campo(velho?.optString("texto").orEmpty(), "O que você viu, ouviu e sentiu?")
-        botao("Guardar") { pararAudio(); if (t.text.isBlank() && !d.audioRelato(id).exists()) avisa("Escreva ou grave algo antes de guardar.") else { d.gravarRelato(id, JSONObject().put("tipo", tipo).put("texto", t.text.toString().trim())); abrir(2) } }
+        val certo = deuCerto(velho?.optInt("certo", -1) ?: -1)
+        botao("Guardar") { pararAudio(); if (t.text.isBlank() && !d.audioRelato(id).exists()) avisa("Escreva ou grave algo antes de guardar.") else { d.gravarRelato(id, JSONObject().put("tipo", tipo).put("certo", certo()).put("texto", t.text.toString().trim())); abrir(2) } }
         if (velho != null) botao("Apagar", false) { caixa().setTitle("Apagar este relato?").setMessage("O texto e o áudio serão apagados deste celular.").setPositiveButton("Apagar") { _, _ -> d.apagarRelato(id); abrir(2) }.setNegativeButton("Cancelar", null).show() }
     }
 
@@ -281,6 +301,13 @@ class Tela : Activity() {
         secao("Sinais"); escolha("Começar após", HORAS.map { "$it horas" }, HORAS.indexOf(d.inicioH).coerceAtLeast(0)) { d.inicioH = HORAS[it] }
         escolha("Quando tocar", Rigor.entries.map { it.nome }, d.rigor.ordinal) { d.rigor = Rigor.entries[it] }
         volumes(); chave("Vibrar o relógio junto com o som", d.vibrar) { d.vibrar = it }
+        secao("Madrugada")
+        escolha("Treino acordado", Roteiro.VIGILIAS.map { "$it minutos" }, Roteiro.VIGILIAS.indexOf(d.vigilia).coerceAtLeast(0)) { d.vigilia = Roteiro.VIGILIAS[it] }
+        escolha("Acordar entre", JANELAS.map { janela(it) }, JANELAS.indexOf(d.janelaH).coerceAtLeast(0)) { d.janelaH = JANELAS[it] }
+        escolha("Vibração do aviso", listOf("Leve", "Média", "Forte"), d.aviso - 1) { d.aviso = it + 1 }
+        secao("Ajuste automático"); chave("Ajustar pelo que eu conto no diário", d.refinar) { d.refinar = it }
+        nota("Muda no máximo um ajuste por vez, além do volume, e mostra o motivo. Quando dá certo, não mexe em nada.")
+        d.mudancas.take(8).let { m -> if (m.isEmpty()) nota("Nenhuma mudança ainda.") else m.forEach { (id, s) -> texto("${d.data(id)}: $s", 15f, CLARO, 8) } }
         secao("Treino"); escolha("Duração", listOf("Automática", "Completo", "Curto"), d.treino) { d.treino = it }
         chave("Voz quando eu acordar de um sonho", d.vozAoAcordar) { d.vozAoAcordar = it }
         nota("Uma frase baixa ajuda a ficar parado e voltar ao sonho, ou a tentar sair do corpo. No máximo 3 por noite. É experimental.")
@@ -308,7 +335,9 @@ class Tela : Activity() {
         val q = mutableListOf(Manifest.permission.RECORD_AUDIO); if (Build.VERSION.SDK_INT >= 33) q += Manifest.permission.POST_NOTIFICATIONS
         q.filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }.takeIf { it.isNotEmpty() }?.let { requestPermissions(it.toTypedArray(), 1) }
     }
-    companion object { val OURO = Color.rgb(224, 160, 80); val CLARO = Color.rgb(242, 226, 205); val FRACO = Color.rgb(168, 145, 120); val ABAS = listOf("Noite", "Noites", "Diário", "Ajustes"); val HORAS = listOf(3, 4, 5, 6) }
+    companion object { val OURO = Color.rgb(224, 160, 80); val CLARO = Color.rgb(242, 226, 205); val FRACO = Color.rgb(168, 145, 120); val ABAS = listOf("Noite", "Noites", "Diário", "Ajustes"); val HORAS = listOf(3, 4, 5, 6); val JANELAS = listOf(5.0, 5.5, 6.0)
+        private fun h(x: Double) = "${x.toInt()} h" + ((x * 60).toInt() % 60).let { if (it > 0) " $it" else "" }
+        fun janela(x: Double) = "${h(x)} e ${h(x + 1.25)} de sono" }
 }
 
 /** Linha do tempo da noite: fases, sinais e marcas, com a hora do relógio embaixo. */

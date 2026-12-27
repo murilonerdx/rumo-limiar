@@ -60,12 +60,12 @@ class Resumo(val trechos: List<Trecho>, sinais: List<Int>) {
 }
 
 /** Uma noite já contada, para comparar o que funciona para a pessoa. */
-data class NoiteContada(val foco: String, val lugar: String, val saida: String, val relogio: Boolean, val sinais: Int, val lucido: Boolean, val saiu: Boolean)
+data class NoiteContada(val foco: String, val lugar: String, val saida: String, val relogio: Boolean, val sinais: Int, val lucido: Boolean, val saiu: Boolean, val modo: String = "")
 object Padroes {
     data class Linha(val grupo: String, val noites: Int, val lucido: Int, val saiu: Int)
     /** Só compara grupos com 3 noites ou mais; abaixo disso o número engana. */
     fun comparar(n: List<NoiteContada>): Map<String, List<Linha>> = linkedMapOf(
-        "Treino" to { x: NoiteContada -> x.foco }, "Som" to { x -> x.saida }, "Lugar" to { x -> x.lugar.ifEmpty { "Sem lugar" } },
+        "Jeito" to { x: NoiteContada -> x.modo }, "Treino" to { x -> x.foco }, "Som" to { x -> x.saida }, "Lugar" to { x -> x.lugar.ifEmpty { "Sem lugar" } },
         "Relógio" to { x -> if (x.relogio) "Com relógio" else "Sem relógio" }, "Sinais" to { x -> if (x.sinais == 0) "Nenhum sinal" else if (x.sinais < 40) "Menos de 40" else "40 ou mais" }
     ).mapValues { (_, f) -> n.groupBy(f).filterValues { it.size >= 3 }.map { (g, l) -> Linha(g, l.size, l.count { it.lucido }, l.count { it.saiu }) }.sortedByDescending { it.noites } }.filterValues { it.size >= 2 }
 }

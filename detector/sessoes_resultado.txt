@@ -1,0 +1,18 @@
+Madrugada: acordou logo depois de REM real (2 min ou mais nos últimos 5 min)
+  janela 4.5 a 5.75 h: relógio 13 de 26; hora fixa 10 de 26; motivos {'limite': 8, 'fim do REM': 18}; em sono profundo 1
+  janela 5 a 6.25 h: relógio 16 de 25; hora fixa 8 de 25; motivos {'limite': 6, 'fim do REM': 19}; em sono profundo 0
+  janela 5.5 a 6.75 h: relógio 13 de 24; hora fixa 7 de 24; motivos {'fim do REM': 20, 'limite': 4}; em sono profundo 0
+  janela 6 a 7.25 h: relógio 14 de 24; hora fixa 6 de 24; motivos {'fim do REM': 20, 'limite': 4}; em sono profundo 1
+Cochilo simulado: 90 min do fim da noite, detector começando do zero
+  a partir de 5 h, relógio interno em 0 h: AUC 0.78; REM existente 30%; sinais acima de 0,40: 78 min, 97% em REM
+  a partir de 5 h, relógio interno em 5 h: AUC 0.88; REM existente 30%; sinais acima de 0,40: 642 min, 66% em REM
+  a partir de 5 h, relógio interno em 6 h: AUC 0.88; REM existente 30%; sinais acima de 0,40: 644 min, 66% em REM
+  a partir de 5 h, relógio interno em 6.5 h: AUC 0.88; REM existente 30%; sinais acima de 0,40: 649 min, 66% em REM
+  a partir de 5.5 h, relógio interno em 0 h: AUC 0.66; REM existente 33%; sinais acima de 0,40: 20 min, 72% em REM
+  a partir de 5.5 h, relógio interno em 5 h: AUC 0.83; REM existente 33%; sinais acima de 0,40: 660 min, 64% em REM
+  a partir de 5.5 h, relógio interno em 6 h: AUC 0.83; REM existente 33%; sinais acima de 0,40: 666 min, 64% em REM
+  a partir de 5.5 h, relógio interno em 6.5 h: AUC 0.82; REM existente 33%; sinais acima de 0,40: 671 min, 63% em REM
+  a partir de 6 h, relógio interno em 0 h: AUC 0.66; REM existente 35%; sinais acima de 0,40: 13 min, 85% em REM
+  a partir de 6 h, relógio interno em 5 h: AUC 0.80; REM existente 35%; sinais acima de 0,40: 659 min, 67% em REM
+  a partir de 6 h, relógio interno em 6 h: AUC 0.80; REM existente 35%; sinais acima de 0,40: 660 min, 67% em REM
+  a partir de 6 h, relógio interno em 6.5 h: AUC 0.80; REM existente 35%; sinais acima de 0,40: 668 min, 67% em REM

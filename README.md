@@ -21,6 +21,7 @@ O detector foi treinado em 31 noites do conjunto [sleep-accel](https://physionet
 pip install numpy scikit-learn
 python detector/baixar.py dados && python detector/treinar.py dados
 python detector/fases.py dados   # modelo das fases do resumo da manhã
+python detector/sessoes.py dados # mede a hora de acordar na madrugada e o detector no cochilo
 node detector/lugares.js   # leva os cenários do index.html para o app
 ```
 
