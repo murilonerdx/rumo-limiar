@@ -152,7 +152,7 @@ class CelularTest {
     private fun noiteTeste(dias: Int, lado: Int, lucidos: Int) { val id = System.currentTimeMillis() - dias * 86_400_000L; d.gravar(id, JSONObject().put("inicio", id).put("modo", "SINAIS").put("teste", d.testeId).put("lado", lado).put("relato", JSONObject().put("lucidos", lucidos).put("marcas", JSONArray()))) }
     @Test fun `placar, resultado e uso nos ajustes`() {
         d.aceito = true; val t = Robolectric.buildActivity(Tela::class.java).setup().get(); t.abrir(4); foto(t, "15-teste-vazio"); t.toca("Registrar esta manhã"); foto(t, "16-manha"); t.toca("Guardar"); assertEquals(1, d.manhas().size); assertFalse(t.textos().any { it.startsWith("Registrar esta manhã") })
-        d.comecarTeste(Pergunta.HORA, 7); val frio = d.ajuste; for (i in 1..28) noiteTeste(i, i % 2, if (i % 2 == 1 && i % 4 == 1) 1 else if (i % 2 == 1) 2 else 0)
+        d.comecarTeste(Pergunta.HORA, 7); val frio = d.ajuste; for (i in 1..28) noiteTeste(i + 1, i % 2, if (i % 2 == 1 && i % 4 == 1) 1 else if (i % 2 == 1) 2 else 0)
         assertEquals(listOf(14, 14), d.placar().map { it.noites }); assertEquals(29, d.manhas().size); t.abrir(4); foto(t, "17-teste"); assertTrue(t.textos().any { it == "Resultado forte: Após 6 horas rende mais para você." })
         val id = System.currentTimeMillis() - 1000; d.gravar(id, JSONObject().put("inicio", id).put("toques", 9)); d.relatar(id, JSONObject().put("certo", 0).put("marcas", JSONArray(listOf("acordou")))); assertEquals(frio, d.ajuste, "ajuste automático parado no teste")
         t.encerrar(); foto(t, "18-resultado"); t.toca("Usar nos meus"); assertEquals(6, d.inicioH); assertNull(d.pergunta); assertEquals(1, d.testes.size)

@@ -2,6 +2,7 @@
 create role anon; create role authenticated; create role service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated; alter default privileges in schema public grant execute on functions to anon, authenticated;
 \ir limiar.sql
+\ir doacoes.sql
 create function erra(q text, e text) returns void language plpgsql as $$ begin begin execute q; exception when others then if sqlerrm like '%'||e||'%' then return; end if; raise exception 'esperava %, veio %', e, sqlerrm; end; raise exception 'passou: %', q; end $$;
 set role anon;
 select erra('select * from limiar_cofres','permission denied'), erra('select * from limiar_itens','permission denied'), erra('insert into limiar_cofres(id) values (sha256(''a''))','permission denied');
@@ -22,4 +23,16 @@ select limiar_apaga(repeat('b',64)); do $$ begin for i in 1..99 loop perform lim
 select erra(format('select limiar_criar(%L)',repeat('c',64)),'muitos_cofres'); reset role;
 do $$ begin assert (select count(*) from limiar_itens)=1; end $$;
 set role authenticated; select erra(format('select limiar_criar(%L)',repeat('c',64)),'permission denied'); reset role;
+
+-- Envio anônimo.
+set role anon; select erra('select * from limiar_doacoes','permission denied'), erra('select * from limiar_doacoes_dia','permission denied');
+do $$ declare a text:=repeat('a',64); n text:=repeat('1',32); ok jsonb:='{"v":1,"at":[0,0.5],"fc":[60,null],"rem":[null,0.4],"fases":[[0,1,2],[1,2,3]]}'; x text; begin
+  perform limiar_doa(a,n,ok); perform limiar_doa(a,n,ok); perform limiar_doa(a,repeat('2',32),ok); perform limiar_doa(repeat('b',64),n,ok);
+  foreach x in array array['null','[]','{}',(ok||'{"texto":1}')::text,(ok||'{"v":"oi"}')::text,(ok||'{"at":[1,"oi"]}')::text,(ok||'{"fases":[[0,1,"oi"]]}')::text,(ok||'{"fases":[{"a":1}]}')::text,(ok||'{"at":[[1],2]}')::text,(ok||'{"at":[1]}')::text,(ok||'{"at":[],"fc":[],"rem":[]}')::text,(ok-'fc')::text] loop
+    perform erra(format('select limiar_doa(%L,%L,%L)',a,repeat('3',32),x),'formato'); end loop;
+  perform erra(format('select limiar_doa(%L,''2026-12-27'',%L)',a,ok),'chave_invalida');
+  assert limiar_desfaz(a)=2; assert limiar_desfaz(a)=0;
+end $$; reset role;
+do $$ begin assert (select count(*) from limiar_doacoes)=1; assert (select n from limiar_doacoes_dia)=3; end $$; update limiar_doacoes_dia set n=500;
+set role anon; select erra(format('select limiar_doa(%L,%L,''{"v":1,"at":[0],"fc":[60],"rem":[0],"fases":[]}'')',repeat('a',64),repeat('4',32)),'doacoes_cheias'); reset role;
 \echo TUDO CERTO

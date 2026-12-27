@@ -18,8 +18,9 @@ import kotlin.test.Test
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class NuvemTest {
     /** As mesmas regras de supabase/limiar.sql, em memória. */
-    private class Banco { val cofres = HashMap<String, HashMap<String, Pair<Long, String?>>>(); var cai = -1; var envios = 0
+    private class Banco { val cofres = HashMap<String, HashMap<String, Pair<Long, String?>>>(); var cai = -1; var envios = 0; val doacoes = LinkedHashMap<String, JSONObject>()
         fun rede(f: String, o: JSONObject): Any? { if (cai == 0) throw Nuvem.Falha("rede"); if (cai > 0) cai--
+            if (f == "limiar_doa") { doacoes.putIfAbsent(o.getString("p_doador") + "/" + o.getString("p_noite"), JSONObject(o.getJSONObject("p_dado").toString())); return null }; if (f == "limiar_desfaz") { doacoes.keys.removeIf { it.startsWith(o.getString("p_doador")) }; return 1 }
             val k = o.getString("p_chave"); if (f == "limiar_criar") { cofres.getOrPut(k) { HashMap() }; return null }; if (f == "limiar_apaga") { cofres.remove(k); return null }
             val c = cofres[k] ?: throw Nuvem.Falha("sem_cofre")
             return when (f) { "limiar_lista" -> JSONArray(c.map { JSONArray().put(it.key).put(it.value.first).put(it.value.second == null) })
@@ -30,6 +31,13 @@ class NuvemTest {
     private val a = Aparelho(RuntimeEnvironment.getApplication(), "a"); private val b = Aparelho(RuntimeEnvironment.getApplication(), "b"); private val da = Diario(a); private val db = Diario(b)
     private val banco = Banco(); private val na = Nuvem(a, banco::rede); private val nb = Nuvem(b, banco::rede)
     private fun noite(id: Long, relato: String? = null) = JSONObject().put("inicio", id).put("linha", JSONArray().put(JSONArray().put(0).put(.5).put(0.1).put(60.0).put(0.0))).also { if (relato != null) it.put("relato", JSONObject().put("texto", relato)) }
+
+    private fun v(t: Tela): List<android.view.View> = generateSequence(listOf<android.view.View>(t.window.decorView)) { l -> l.flatMap { x -> if (x is android.view.ViewGroup) (0 until x.childCount).map(x::getChildAt) else listOf() }.ifEmpty { null } }.flatten().toList()
+    private fun tem(t: Tela, s: String) = v(t).any { it is TextView && it.text.startsWith(s) }
+    private fun toca(t: Tela, s: String) = v(t).filterIsInstance<Button>().first { it.text == s }.performClick()
+    private fun medida(x: Int, k: Int) = android.view.View.MeasureSpec.makeMeasureSpec(x, k)
+    private fun foto(t: Tela, s: String) { val r = v(t).filterIsInstance<ScrollView>().first(); r.measure(medida(780, 1 shl 30), medida(0, 0)); val h = r.getChildAt(0).measuredHeight; r.measure(medida(780, 1 shl 30), medida(h, 1 shl 30)); r.layout(0, 0, 780, h); val i = android.graphics.Bitmap.createBitmap(780, h, android.graphics.Bitmap.Config.ARGB_8888); r.draw(android.graphics.Canvas(i)); File("build/fotos").mkdirs(); File("build/fotos/$s.png").outputStream().use { o -> i.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o) } }
+    private fun espera(f: () -> Boolean) { for (i in 1..100) { Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); if (f()) return; Thread.sleep(30) }; fail("não mudou") }
 
     @Test fun `celular novo recupera tudo`() {
         da.inicioH = 6; da.frase = "Estou sonhando"; da.volume(true, .02); da.aceito = true; for (i in 1L..45) da.gravar(i, noite(i, "sonho secreto $i")); da.gravarRelato(900, JSONObject().put("texto", "manhã"))
@@ -58,13 +66,7 @@ class NuvemTest {
     }
     @Test fun `telas da nuvem`() {
         val app = RuntimeEnvironment.getApplication(); Diario(app).aceito = true; val t = Robolectric.buildActivity(Tela::class.java).setup().get(); val n = Nuvem(app, banco::rede)
-        fun v() = generateSequence(listOf<android.view.View>(t.window.decorView)) { l -> l.flatMap { x -> if (x is android.view.ViewGroup) (0 until x.childCount).map(x::getChildAt) else listOf() }.ifEmpty { null } }.flatten().toList()
-        fun foto(s: String) { val r = v().filterIsInstance<ScrollView>().first()
-            fun m(x: Int, k: Int) = android.view.View.MeasureSpec.makeMeasureSpec(x, k)
-            r.measure(m(780, 1 shl 30), m(0, 0)); val h = r.getChildAt(0).measuredHeight; r.measure(m(780, 1 shl 30), m(h, 1 shl 30)); r.layout(0, 0, 780, h); val i = android.graphics.Bitmap.createBitmap(780, h, android.graphics.Bitmap.Config.ARGB_8888); r.draw(android.graphics.Canvas(i)); File("build/fotos").mkdirs(); File("build/fotos/$s.png").outputStream().use { o -> i.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o) } }
-        fun toca(s: String) = v().filterIsInstance<Button>().first { it.text == s }.performClick()
-        fun espera(f: () -> Boolean) { for (i in 1..100) { Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); if (f()) return; Thread.sleep(30) }; fail("não mudou") }
-        t.nuvem(n); foto("30-nuvem"); toca("Ligar a cópia"); espera { v().any { it is TextView && it.text.toString() == n.codigo } }; foto("31-nuvem-ligada"); banco.cai = 0; toca("Copiar para a nuvem agora"); espera { v().any { it is TextView && it.text.startsWith("Sem conexão") } }
+        t.nuvem(n); foto(t, "30-nuvem"); toca(t, "Ligar a cópia"); espera { n.codigo != null && tem(t, n.codigo!!) }; foto(t, "31-nuvem-ligada"); banco.cai = 0; toca(t, "Copiar para a nuvem agora"); espera { tem(t, "Sem conexão") }
     }
     /** Usa a nuvem de verdade e apaga tudo no fim. Só roda com LIMIAR_NUVEM=1. */
     @Test fun `nuvem de verdade`() {
@@ -73,4 +75,18 @@ class NuvemTest {
         try { y.entrar(c); assertEquals(25, db.noites().size); assertEquals("teste 9", db.ler(9)!!.getJSONObject("relato").getString("texto")); db.gravarRelato(5, JSONObject().put("texto", "ção")); y.sincronizar(); x.sincronizar(); assertEquals("ção", da.relato(5)!!.getString("texto")); println("nuvem real ok") } finally { x.apagarTudo() }
         assertEquals("sem_cofre", assertFailsWith<Nuvem.Falha> { y.sincronizar() }.motivo)
     }
+
+    private fun completa(id: Long) = noite(id, "segredo").put("treinoMs", 1000).put("comRelogio", 900).put("samsung", JSONArray().put(JSONArray().put(id - 60_000).put(id + 16_000).put(1)).put(JSONArray().put(id + 16_000).put(id + 90_000_000).put(3)))
+    @Test fun `envio anônimo só leva números e pode ser desfeito`() {
+        val t0 = 1_800_000_000_000; for (i in 1..45) da.gravar(t0 + i, completa(t0 + i)); da.gravar(5, noite(5, "sem fases").put("comRelogio", 900)); da.gravar(6, completa(6).put("modo", "COCHILO"))
+        na.doar(); assertTrue(banco.doacoes.isEmpty(), "desligado não envia"); assertEquals(45, na.paraDoar().size)
+        banco.cai = 7; assertFailsWith<Nuvem.Falha> { na.autorizar() }; banco.cai = -1; na.doar(); na.doar(); assertEquals(45, banco.doacoes.size); assertEquals(45, na.doadas())
+        val tudo = banco.doacoes.toString(); for (x in listOf("segredo", "180000000", "relato", "foco", "inicio")) assertTrue(x !in tudo, x); val p = banco.doacoes.values.first(); assertEquals(setOf("v", "at", "fc", "rem", "fases"), p.keys().asSequence().toSet()); assertEquals("[[0,0.5,1],[0.5,1,3]]", p.getJSONArray("fases").toString().replace(".0", ""))
+        // A cópia em outro celular leva a escolha junto e não envia a mesma noite duas vezes.
+        nb.entrar(na.criar()); assertTrue(db.doando); nb.doar(); assertEquals(45, banco.doacoes.size); nb.desfazer(); assertTrue(banco.doacoes.isEmpty()); assertFalse(db.doando); assertEquals(47, db.noites().size); assertEquals(0, nb.doadas())
+    }
+    @Test fun `tela do envio`() {
+        val app = RuntimeEnvironment.getApplication(); val d = Diario(app); d.aceito = true; for (i in 1L..3) d.gravar(i, completa(i)); val t = Robolectric.buildActivity(Tela::class.java).setup().get(); val n = Nuvem(app, banco::rede); t.doacao(n); foto(t, "32-envio"); toca(t, "Autorizo o envio"); espera { tem(t, "Ligado.") }; assertEquals(3, banco.doacoes.size); foto(t, "33-envio-ligado"); toca(t, "Parar de enviar"); assertFalse(d.doando)
+    }
+    @Test fun `envio de verdade`() { Assume.assumeTrue(System.getenv("LIMIAR_NUVEM") == "1"); val x = Nuvem(a); da.gravar(9, completa(9)); try { x.autorizar(); assertEquals(1, x.doadas()); println("envio real ok") } finally { x.desfazer() } }
 }

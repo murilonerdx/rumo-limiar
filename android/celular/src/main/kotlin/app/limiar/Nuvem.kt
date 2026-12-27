@@ -42,6 +42,35 @@ class Nuvem(c: Context, private val rede: (String, JSONObject) -> Any? = ::chama
     fun desligar() { p.edit().clear().commit() }
     fun apagarTudo() { Cofre.ler(codigo ?: return)?.let { rede("limiar_apaga", JSONObject().put("p_chave", it.acesso)) }; desligar() }
 
+    // ---- envio anônimo para melhorar o detector ----
+    /** Só noites que ensinam algo: com relógio por 2 h ou mais e com as fases do Samsung Health. */
+    fun paraDoar() = d.noites().filter { id -> id != d.ativa && d.ler(id)?.let { it.optInt("comRelogio") >= 240 && !it.optBoolean("doada") && (it.optJSONArray("samsung")?.length() ?: 0) > 0 && Diario.modoDe(it) != Modo.COCHILO } == true }
+    fun doadas() = d.noites().count { d.ler(it)?.optBoolean("doada") == true }
+    /** Só números, contados em épocas de 30 s desde o começo. Nada de data, texto, lugar ou resposta do diário. */
+    fun pacote(id: Long): JSONObject? {
+        val j = d.ler(id) ?: return null; val v = NoiteVista(j, id); if (v.epocas == 0) return null
+        val at = arrayOfNulls<Any>(v.epocas); val fc = arrayOfNulls<Any>(v.epocas); val l = j.optJSONArray("linha") ?: return null
+        fun r(x: Double, c: Double) = Math.round(x * c) / c
+        for (i in 0 until l.length()) { val a = l.getJSONArray(i); val e = a.getInt(0); if (e !in 0 until v.epocas) continue; at[e] = r(a.getDouble(2), 1e4); a.getDouble(3).takeIf { it > 0 }?.let { fc[e] = r(it, 10.0) } }
+        fun lista(x: Array<Any?>) = JSONArray().also { o -> x.forEach { o.put(it ?: JSONObject.NULL) } }
+        val fases = JSONArray(); v.samsung.forEach { (i, f, s) -> val a = ((i - v.zero) / 30_000.0).coerceIn(0.0, v.epocas.toDouble()); val b = ((f - v.zero) / 30_000.0).coerceIn(0.0, v.epocas.toDouble()); if (b > a) fases.put(JSONArray().put(r(a, 10.0)).put(r(b, 10.0)).put(s.ordinal)) }
+        if (fases.length() == 0) return null
+        return JSONObject().put("v", 1).put("at", lista(at)).put("fc", lista(fc)).put("rem", lista(Array(v.epocas) { v.rem[it]?.let { x -> r(x, 1e3) } })).put("fases", fases)
+    }
+    private fun sorteia(n: Int) = Cofre.hex(ByteArray(n).also(java.security.SecureRandom()::nextBytes))
+    fun autorizar() { if (d.doador.isEmpty()) d.doador = sorteia(32); d.doando = true; doar() }
+    fun doar() { synchronized(TRAVA) {
+        if (!d.doando || d.doador.isEmpty() || Noite.fase != Noite.Momento.NADA) return
+        for (id in paraDoar().take(40)) { val p = pacote(id) ?: continue
+            // O número da noite fica guardado antes do envio: se a rede cair, repetir não duplica.
+            val j = d.ler(id) ?: continue; val n = j.optString("doacao").ifEmpty { sorteia(16).also { d.gravar(id, j.put("doacao", it)) } }
+            rede("limiar_doa", JSONObject().put("p_doador", d.doador).put("p_noite", n).put("p_dado", p)); d.ler(id)?.let { d.gravar(id, it.put("doada", true)) } }
+    } }
+    fun desfazer() { synchronized(TRAVA) {
+        if (d.doador.isNotEmpty()) rede("limiar_desfaz", JSONObject().put("p_doador", d.doador)); d.doando = false; d.doador = ""
+        for (id in d.noites()) d.ler(id)?.takeIf { it.has("doacao") }?.let { it.remove("doacao"); it.remove("doada"); d.gravar(id, it) }
+    } }
+
     fun sincronizar() { synchronized(TRAVA) {
         val f = Cofre.ler(codigo ?: return) ?: return
         // No meio de uma noite nada muda por baixo do app.
@@ -98,6 +127,7 @@ class Nuvem(c: Context, private val rede: (String, JSONObject) -> Any? = ::chama
             "codigo" -> "Esse código tem algum erro. Confira letra por letra."
             "sem_cofre" -> "Não há cópia na nuvem com esse código. Ela pode ter sido apagada."
             "cofre_cheio" -> "A sua cópia chegou ao limite de espaço."
+            "doacoes_cheias" -> "O limite de envios foi atingido. O app tenta de novo depois."
             "nuvem_cheia", "muitos_cofres" -> "A nuvem está sem espaço para novas cópias agora."
             else -> "Não consegui sincronizar. Seus dados continuam neste celular."
         }

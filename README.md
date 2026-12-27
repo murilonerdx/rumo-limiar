@@ -62,3 +62,9 @@ Opcional e desligada por padrão. O celular cifra noites, diário e ajustes (AES
 - `android/nucleo/.../Cofre.kt` cifra; `android/celular/.../Nuvem.kt` sincroniza.
 - `LIMIAR_NUVEM=1 gradle :celular:testReleaseUnitTest --tests '*NuvemTest*'`: testa na nuvem de verdade e apaga o que criou.
 - Limites: 10 MB por pessoa, 100 MB no total e 100 cópias novas por dia. Eles protegem o espaço dos outros apps.
+
+## Envio anônimo para melhorar o detector
+Opcional, separado da cópia e desligado por padrão. Manda só números de noites com fases do Samsung Health, sem data nem texto. O servidor recusa qualquer texto.
+
+- `supabase/doacoes.sql`: a tabela e as funções `limiar_doa` e `limiar_desfaz`. Limites: 400 noites por pessoa, 500 por dia e 50 MB.
+- `python detector/doacoes.py noites.csv dados`: mede o detector nas noites enviadas. Com 10 pessoas ou mais, treina outro e diz se vale trocar. O modo de exportar está no começo do arquivo. Não guarde o arquivo exportado no repositório.

@@ -63,3 +63,6 @@ Com 3 noites, o detector já está ajustado. Cada celular aprende com uma pessoa
 CÓPIA NA NUVEM (Ajustes, opcional)
 Guarda noites, diário e ajustes para recuperar em outro celular. Os áudios não vão.
 Tudo sai cifrado do celular. Você recebe um código: anote num papel. Sem ele, ninguém recupera a cópia.
+
+MELHORAR O DETECTOR (Ajustes, opcional)
+Envia movimento, batimento e fases do sono, sem nome, data ou textos. Você pode parar e apagar quando quiser.

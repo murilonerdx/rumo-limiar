@@ -79,6 +79,10 @@ class Diario(private val c: Context) {
     fun voz(): ShortArray? = arquivoVoz.takeIf { it.exists() }?.readBytes()?.let { b -> ShortArray(b.size / 2).also { java.nio.ByteBuffer.wrap(b).asShortBuffer().get(it) } }
     fun guardarVoz(bruto: ShortArray): Boolean { val v = Sinal.preparaVoz(bruto) ?: return false; arquivoVoz.writeBytes(java.nio.ByteBuffer.allocate(v.size * 2).also { it.asShortBuffer().put(v) }.array()); return true }
 
+    /** Envio anônimo de noites: chave sorteada, sem ligação com o código da cópia. Vazia quando nunca autorizou ou já apagou. */
+    var doador: String get() = prefs.getString("doador", "")!!; set(v) = prefs.edit().putString("doador", v).apply()
+    var doando: Boolean get() = prefs.getBoolean("doando", false); set(v) = sim("doando", v)
+
     // ---- teste pessoal ----
     /** Semente do teste em curso, ou 0. Ela também identifica o teste em cada noite. */
     var testeId: Long get() = prefs.getLong("teste", 0); private set(v) = prefs.edit().putLong("teste", v).apply()

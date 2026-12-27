@@ -40,7 +40,7 @@ class Tela : Activity() {
     override fun onPause() { mao.removeCallbacksAndMessages(null); super.onPause() }
     override fun onStop() { pararAudio(); copiar(); super.onStop() }
     /** Atualiza a cópia ao abrir e ao sair, se ela estiver ligada. */
-    private fun copiar() { val n = Nuvem(applicationContext); if (n.ligada) Nuvem.fazer(n::sincronizar) }
+    private fun copiar() { val n = Nuvem(applicationContext); if (d.doando) Nuvem.fazer(n::doar); if (n.ligada) Nuvem.fazer(n::sincronizar) }
     @Deprecated("Basta para esta tela") override fun onBackPressed() { if (dentro) { pararAudio(); inicio() } else @Suppress("DEPRECATION") super.onBackPressed() }
     private fun laco() {
         if (Noite.fase != fase || Noite.etapa != etapa) inicio()
@@ -103,7 +103,7 @@ class Tela : Activity() {
         texto("Não dirija logo após uma sessão ou uma noite ruim.")
         texto("Nunca faça algo perigoso para testar se é um sonho.")
         texto("Se houver sensação de irrealidade, medo frequente ou noites ruins seguidas, o app faz uma pausa de 14 dias.")
-        texto("Sono, voz e relatos ficam só neste celular. O app só usa a internet se você ligar a cópia na nuvem.")
+        texto("Sono, voz e relatos ficam só neste celular. O app só usa a internet se você ligar a cópia na nuvem ou o envio de noites.")
         botao("Entendi e posso usar") { d.aceito = true; pedir(); inicio() }
     }
 
@@ -463,6 +463,7 @@ class Tela : Activity() {
         nota("Desligue o cancelamento de ruído. Se o travesseiro apertar o fone, bloqueie os toques no Galaxy Wearable.")
         if (Saude.existe) { secao("Samsung Health"); nota("No Samsung Health, ligue a sincronização do sono com o Conexão Saúde."); botao(if (Saude.liberado(this)) "Leitura do sono permitida" else "Permitir leitura do sono", false, 8) { if (!Saude.liberado(this)) requestPermissions(arrayOf(Saude.PERMISSAO), 3) } }
         secao("Cópia na nuvem"); nota(if (Nuvem(this).ligada) "Ligada." else "Desligada. Se perder o celular, você perde as noites e o diário."); botao("Cópia na nuvem", false, 8) { nuvem() }
+        secao("Melhorar o detector"); nota(if (d.doando) "Enviando suas noites sem identificação." else "Desligado. Nada é enviado."); botao("Ajudar com as minhas noites", false, 8) { doacao() }
         secao("Cuidado"); botao("Rever os avisos", false, 8) { caixa().setTitle("Avisos").setMessage("Sons durante o sono podem deixá-lo mais agitado.\n\nNão use sem orientação profissional se tem epilepsia, psicose, mania ou dissociação.\n\nNão dirija logo após uma sessão ou uma noite ruim.\n\nNunca faça algo perigoso para testar se é um sonho.").setPositiveButton("Fechar", null).show() }
     }
 
@@ -489,6 +490,21 @@ class Tela : Activity() {
             secao("Parar"); botao("Desligar neste celular", false, 8) { caixa().setTitle("Desligar a cópia?").setMessage("O que já está na nuvem continua lá. Para usar de novo, você precisa do código. Já guardou?").setPositiveButton("Desligar") { _, _ -> roda(n::desligar, "Cópia desligada.") }.setNegativeButton("Cancelar", null).show() }
             botao("Apagar tudo da nuvem", false) { caixa().setTitle("Apagar a cópia da nuvem?").setMessage("A cópia some de vez e o código deixa de funcionar. Os dados deste celular continuam.").setPositiveButton("Apagar") { _, _ -> roda(n::apagarTudo, "Cópia apagada da nuvem.") }.setNegativeButton("Cancelar", null).show() }
         }
+        botao("Voltar", true, 24) { abrir(3) }
+    }
+
+    /** Envio de noites sem identificação, com autorização própria. */
+    fun doacao(n: Nuvem = Nuvem(applicationContext)) {
+        nova(); titulo("Melhorar o detector"); var ocupado = false
+        fun roda(f: () -> Unit, ok: String) { if (ocupado) return; if (Noite.fase != Noite.Momento.NADA) { avisa("Espere a noite terminar."); return }; ocupado = true; avisa("Um momento..."); Nuvem.fazer(f) { e -> if (isDestroyed) return@fazer; avisa(e ?: ok); doacao(n) } }
+        texto("O detector aprendeu com 31 pessoas usando outro relógio. Noites reais podem ensiná-lo a acertar mais.")
+        secao("O que é enviado"); texto("Movimento, batimento, chance de REM e fases do Samsung Health, em minutos desde o começo da noite. Só noites que têm essas fases.")
+        secao("O que nunca é enviado"); texto("Textos, áudios, respostas do diário, data, nome, e-mail e o código da cópia.")
+        texto("Quem administra o app consegue ver esses números, mas sem saber de quem são. O provedor vê o endereço de internet do celular no momento do envio.")
+        val f = n.doadas(); val p = n.paraDoar().size; secao("Agora"); par("Noites enviadas", "$f"); par("Prontas para enviar", "$p")
+        if (d.doando) { texto("Ligado. O app envia as noites novas ao abrir e ao sair."); botao("Parar de enviar", false) { d.doando = false; doacao(n) } }
+        else { nota("Só para maiores de 18 anos. É opcional, e o app funciona igual sem isso. Você pode parar e apagar quando quiser."); botao("Autorizo o envio") { roda(n::autorizar, "Obrigado. Envio ligado.") } }
+        if (d.doador.isNotEmpty()) botao("Parar e apagar o que enviei", false) { caixa().setTitle("Apagar o que você enviou?").setMessage("As noites enviadas somem do servidor. As deste celular continuam. Um detector que já aprendeu com elas não muda.").setPositiveButton("Apagar") { _, _ -> roda(n::desfazer, "Tudo apagado do servidor.") }.setNegativeButton("Cancelar", null).show() }
         botao("Voltar", true, 24) { abrir(3) }
     }
 
