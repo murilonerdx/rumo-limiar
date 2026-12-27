@@ -19,7 +19,10 @@ data class Saida(val fone: Boolean, val nome: String) {
 }
 
 /** Como esta noite vai ser, já com o sorteio do teste. */
-data class Config(val modo: Modo, val inicioH: Int, val som: Som, val mudo: Boolean = false, val teste: Pair<Long, Int>? = null)
+data class Config(val modo: Modo, val inicioH: Int, val som: Som, val mudo: Boolean = false, val teste: Pair<Long, Int>? = null, val canal: Canal = Canal.SOM, val luzMuda: Boolean = false)
+
+/** Por onde o sinal chega. A luz precisa da máscara. */
+enum class Canal(val nome: String) { SOM("Só som"), LUZ("Só luz"), AMBOS("Som e luz") }
 data class Manha(val t: Long, val sonhos: Int, val lucidos: Int, val comApp: Boolean)
 
 /** Guarda ajustes, noites e relatos neste aparelho. A cópia opcional fica em [Nuvem]. */
@@ -97,21 +100,22 @@ class Diario(private val c: Context) {
     val testes: List<Pair<Long, String>> get() = JSONArray(prefs.getString("testes", "[]")).let { a -> (a.length() - 1 downTo 0).map { i -> a.getJSONArray(i).let { it.getLong(0) to it.getString(1) } } }
     /** Nas noites às cegas, nada na tela pode revelar o lado antes do fim. */
     fun escondida(j: JSONObject) = testeId != 0L && j.optLong("teste") == testeId && pergunta!!.cego
-    fun aplicar(p: Pergunta, lado: Int) { when (p) { Pergunta.VOZ -> if (lado == 0) sinal = Som.VOZ else if (sinal == Som.VOZ) sinal = Som.PADRAO; Pergunta.HORA -> inicioH = if (lado == 0) 4 else 6; Pergunta.JEITO -> modo = if (lado == 0) Modo.MADRUGADA else Modo.SINAIS; Pergunta.SOM -> Unit } }
+    fun aplicar(p: Pergunta, lado: Int) { when (p) { Pergunta.VOZ -> if (lado == 0) sinal = Som.VOZ else if (sinal == Som.VOZ) sinal = Som.PADRAO; Pergunta.HORA -> inicioH = if (lado == 0) 4 else 6; Pergunta.JEITO -> modo = if (lado == 0) Modo.MADRUGADA else Modo.SINAIS; Pergunta.SOM, Pergunta.LUZ -> Unit } }
 
     fun config(real: Boolean): Config {
-        val p = pergunta; val base = Config(modo, inicioH, sinal)
+        val p = pergunta; val base = Config(modo, inicioH, sinal, canal = canal)
         if (!real || p == null || !noiteDeTeste) return base
         val l = ladoDeHoje(); val t = testeId to l
         return when (p) {
-            Pergunta.SOM -> Config(Modo.SINAIS, inicioH, sinal, l == 1, t)
-            Pergunta.VOZ -> Config(Modo.SINAIS, inicioH, if (l == 0) Som.VOZ else sinal.takeIf { it != Som.VOZ } ?: Som.PADRAO, teste = t)
-            Pergunta.HORA -> Config(Modo.SINAIS, if (l == 0) 4 else 6, sinal, teste = t)
-            Pergunta.JEITO -> Config(if (l == 0) Modo.MADRUGADA else Modo.SINAIS, inicioH, sinal, teste = t)
+            Pergunta.SOM -> base.copy(modo = Modo.SINAIS, mudo = l == 1, teste = t)
+            Pergunta.VOZ -> base.copy(modo = Modo.SINAIS, som = if (l == 0) Som.VOZ else sinal.takeIf { it != Som.VOZ } ?: Som.PADRAO, teste = t)
+            Pergunta.HORA -> base.copy(modo = Modo.SINAIS, inicioH = if (l == 0) 4 else 6, teste = t)
+            Pergunta.JEITO -> base.copy(modo = if (l == 0) Modo.MADRUGADA else Modo.SINAIS, teste = t)
+            Pergunta.LUZ -> base.copy(modo = Modo.SINAIS, canal = Canal.AMBOS, luzMuda = l == 1, teste = t)
         }
     }
     /** A mesma configuração de uma noite que o sistema interrompeu. */
-    fun configDa(id: Long): Config { val j = ler(id) ?: return config(false); return Config(modoDe(j), j.optInt("inicioH", inicioH), Som.entries.firstOrNull { it.name == j.optString("som") } ?: sinal, j.optBoolean("mudo"), if (j.has("teste")) j.getLong("teste") to j.optInt("lado") else null) }
+    fun configDa(id: Long): Config { val j = ler(id) ?: return config(false); return Config(modoDe(j), j.optInt("inicioH", inicioH), Som.entries.firstOrNull { it.name == j.optString("som") } ?: sinal, j.optBoolean("mudo"), if (j.has("teste")) j.getLong("teste") to j.optInt("lado") else null, Canal.entries.firstOrNull { it.name == j.optString("canal") } ?: Canal.SOM, j.optBoolean("luzMuda")) }
 
     // ---- sonhos lúcidos por semana ----
     /** Uma linha por manhã contada. Cochilos ficam de fora. */
@@ -136,6 +140,13 @@ class Diario(private val c: Context) {
     var fundo: Boolean get() = prefs.getBoolean("fundo", true); set(v) = sim("fundo", v)
     var aceito: Boolean get() = prefs.getBoolean("aceito", false); set(v) = sim("aceito", v)
     var pausaAte: Long get() = prefs.getLong("pausa", 0); set(v) = prefs.edit().putLong("pausa", v).apply()
+    var binaural: Boolean get() = prefs.getBoolean("binaural", false); set(v) = sim("binaural", v)
+    // ---- máscara de luz ----
+    /** Endereço da máscara ligada a este celular, ou vazio. */
+    var mascara: String get() = prefs.getString("mascara", "").orEmpty(); set(v) = prefs.edit().putString("mascara", v).apply()
+    var canal: Canal get() = if (mascara.isEmpty()) Canal.SOM else Canal.entries.getOrElse(num("canal", 2)) { Canal.AMBOS }; set(v) = num("canal", v.ordinal, Unit)
+    /** Brilho do sinal, de 0,03 a 1. */
+    var brilho: Double get() = prefs.getFloat("brilho", .25f).toDouble(); set(v) = prefs.edit().putFloat("brilho", v.coerceIn(.03, 1.0).toFloat()).apply()
     /** Início da noite em curso ou 0. Permite retomar se o sistema fechar o app. */
     var ativa: Long get() = prefs.getLong("ativa", 0); set(v) { prefs.edit().putLong("ativa", v).commit() }
     /** Fone e alto-falante têm volumes separados, para um não assustar no lugar do outro. */
@@ -169,6 +180,10 @@ class Diario(private val c: Context) {
         if (primeira && testeId != 0L) { // Durante um teste nada muda, a não ser baixar um som que acorda.
             if ("acordou" in marcas && j.optInt("toques") > 0) j.optBoolean("fone").let { volume(it, volume(it) * .8) }
         } else if (primeira && refinar && r.optInt("certo", -1) != 2 && j.optInt("toques") > 0) { val f = j.optBoolean("fone"); volume(f, Cuidado.ajustar(volume(f), "acordou" in marcas, "ouvi" in marcas || "acordou" in marcas)) }
+        // O brilho segue a mesma regra do volume: baixa se acordou, sobe pouco se nada foi notado.
+        if (primeira && j.optInt("luzes") > 0) {
+            if ("acordou" in marcas) brilho *= .8 else if (testeId == 0L && refinar && r.optInt("certo", -1) != 2 && "ouvi" !in marcas) brilho *= 1.12
+        }
         val ruins = noites().mapNotNull { ler(it)?.optJSONObject("relato") }.map { it.optJSONArray("marcas").lista().any { m -> m == "mal" || m == "medo" } }
         val p = Cuidado.pausar("irreal" in marcas, ruins)
         if (p) pausaAte = System.currentTimeMillis() + Cuidado.PAUSA_DIAS * 86_400_000L

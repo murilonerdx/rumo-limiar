@@ -31,9 +31,12 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         /** Dentro do sono: dormindo, sendo chamado ou no treino da madrugada. */
         @Volatile var etapa = Etapa.DORMINDO
         @Volatile var modo = Modo.SINAIS
+        @Volatile var canal = Canal.SOM
         /** Último toque recebido do fone, para a tela de teste. */
         @Volatile var toqueFone = ""
         fun relogioOk() = ultima != null && SystemClock.elapsedRealtime() - chegou < 100_000
+        /** Trocável nos testes. */
+        internal var abreMascara: (Context, String) -> Luzes = { c, e -> Mascara(c, e) }
         fun recebe(e: Epoca) { ultima = e; chegou = SystemClock.elapsedRealtime() }
     }
 
@@ -68,6 +71,7 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     private var mono = Sinal.pcm
     private var estereo = Sinal.fone
     private var micLiberado = false
+    private var mascara: Luzes? = null
 
     override fun onBind(i: Intent?) = null
     override fun onStartCommand(i: Intent?, f: Int, n: Int): Int {
@@ -77,11 +81,12 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         val retoma = i == null && diario.ativa > 0
         if (i == null && !retoma) { stopSelf(); return START_NOT_STICKY }
         fase = if (teste) Momento.TESTE else if (retoma) Momento.SONO else Momento.TREINO
-        toques = 0; toqueFone = ""; etapa = Etapa.DORMINDO; conf = if (retoma) diario.configDa(diario.ativa) else if (teste) diario.config(false) else diario.config(true); modo = conf.modo; frente(!retoma)
+        toques = 0; toqueFone = ""; etapa = Etapa.DORMINDO; conf = if (retoma) diario.configDa(diario.ativa) else if (teste) diario.config(false) else diario.config(true); modo = conf.modo; canal = conf.canal; frente(!retoma)
         if (conf.som != Som.PADRAO) { mono = Sinal.mono(conf.som, diario.voz()); estereo = Sinal.estereo(mono, conf.som != Som.VOZ) }
         trava = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "limiar:noite").apply { acquire(12 * 3600_000L) }
         voz = TextToSpeech(this) { r -> if (r == TextToSpeech.SUCCESS) { voz?.language = Locale("pt", "BR"); voz?.setSpeechRate(diario.vozRitmo); voz?.setPitch(diario.vozTom); voz?.setAudioAttributes(ATR); vozPronta = true } }
         Wearable.getMessageClient(this).addListener(this)
+        if (diario.mascara.isNotEmpty() && (teste || conf.canal != Canal.SOM)) mascara = runCatching { abreMascara(this, diario.mascara) }.getOrNull()
         when {
             teste -> { olharSaida(); testar() }
             retoma -> { id = diario.ativa; j = diario.ler(id) ?: JSONObject().put("inicio", id); toques = j.optInt("toques"); falhas = j.optInt("falhas"); olharSaida(); inicioSono = SystemClock.elapsedRealtime() - (System.currentTimeMillis() - id - j.optLong("treinoMs")); vigiar() }
@@ -119,8 +124,18 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     private fun faixa(p: ShortArray, taxa: Int, canais: Int) = AudioTrack.Builder().setAudioAttributes(ATR)
         .setAudioFormat(AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT).setSampleRate(taxa).setChannelMask(if (canais == 2) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO).build())
         .setBufferSizeInBytes(p.size * 2).setTransferMode(AudioTrack.MODE_STATIC).build().apply { write(p, 0, p.size) }
+    /** A luz acompanha o som: 3 ondas lentas. Devolve true se a máscara recebeu o pedido. */
+    private fun acender(forca: Double): Boolean {
+        val m = mascara ?: return false
+        if (conf.canal == Canal.SOM && fase != Momento.TESTE || conf.luzMuda && fase == Momento.SONO) return false
+        val foi = runCatching { m.acende((diario.brilho * forca * 100).toInt().coerceIn(2, 100), 3) }.getOrDefault(false)
+        if (foi && fase == Momento.SONO) j.put("luzes", j.optInt("luzes") + 1)
+        return foi
+    }
     /** Toca o sinal. Uma falha de áudio não pode derrubar a noite: tenta de novo no próximo. */
     private fun tocar(forca: Double, minimo: Double = 0.0) {
+        // "Só luz" vale durante o sono. Se a máscara falhar, o som assume.
+        if (acender(forca) && conf.canal == Canal.LUZ && fase == Momento.SONO && etapa == Etapa.DORMINDO) return
         surdoAte = SystemClock.elapsedRealtime() + 5000 // o próprio som não pode contar como movimento
         val v = maxOf(diario.volume(saida.fone) * forca, minimo).coerceAtMost(if (saida.fone) .4 else .8)
         runCatching { trilha?.release(); trilha = null; trilha = (if (saida.fone) faixa(estereo, Sinal.TAXA, 2) else faixa(mono, Sinal.TAXA, 1)).apply { setVolume(v.toFloat()); play() } }.onFailure { falhas++ }
@@ -151,6 +166,7 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
     /** Um toque no fone, o botão do relógio ou o do celular. O efeito depende do momento. */
     private fun acordei() {
         if (fase != Momento.SONO) return
+        runCatching { mascara?.apaga() }
         when {
             etapa == Etapa.CHAMANDO -> reagiu()
             etapa == Etapa.DESPERTO -> if (gravador != null) fimDaNota() else if (modo == Modo.MADRUGADA) voltar()
@@ -184,11 +200,11 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         id = System.currentTimeMillis(); val lugar = diario.lugarDaNoite(); val completo = if (modo == Modo.COCHILO) false else when (diario.treino) { 1 -> true; 2 -> false; else -> diario.noites().size < 2 }
         val r = Roteiro.montar(diario.foco, lugar, completo, diario.pessoal); val total = Roteiro.duracao(r)
         diario.ativa = id; saida = Saida.atual(this)
-        j.put("inicio", id).put("modo", modo.name).put("foco", diario.foco.nome).put("lugar", lugar?.nome ?: "").put("treinoMs", total * 1000L).put("fone", saida.fone).put("saida", saida.nome).put("rigor", diario.rigor.nome).put("inicioH", conf.inicioH).put("som", conf.som.name).put("corte", diario.corte() ?: diario.rigor.cedo); if (conf.mudo) j.put("mudo", true); conf.teste?.let { j.put("teste", it.first).put("lado", it.second) }; olharSaida(); salvar()
+        j.put("inicio", id).put("modo", modo.name).put("foco", diario.foco.nome).put("lugar", lugar?.nome ?: "").put("treinoMs", total * 1000L).put("fone", saida.fone).put("saida", saida.nome).put("rigor", diario.rigor.nome).put("inicioH", conf.inicioH).put("som", conf.som.name).put("corte", diario.corte() ?: diario.rigor.cedo); if (conf.mudo) j.put("mudo", true); if (conf.canal != Canal.SOM) j.put("canal", conf.canal.name); if (conf.luzMuda) j.put("luzMuda", true); conf.teste?.let { j.put("teste", it.first).put("lado", it.second) }; olharSaida(); salvar()
         val t0 = SystemClock.elapsedRealtime()
         for (m in r) mao.postDelayed({ if (m.texto == null) tocar(1.0, (if (saida.fone) .05 else .12) * m.volume) else falar(m.texto!!, (if (saida.fone) .4 else .7) * m.volume) }, m.t * 1000L)
         if (saida.fone && diario.fundo) {
-            runCatching { fundo = faixa(Balanco.pcm, Balanco.TAXA, 2).apply { setLoopPoints(0, Balanco.pcm.size / 2, -1); setVolume(0f); play() } }.onFailure { fundo = null }
+            runCatching { val p = if (diario.binaural) Binaural.pcm else Balanco.pcm; fundo = faixa(p, Balanco.TAXA, 2).apply { setLoopPoints(0, p.size / 2, -1); setVolume(0f); play() } }.onFailure { fundo = null }
             // Entra em 20 s, depois só diminui até sumir antes do fim.
             for (s in 0..total step 2) mao.postDelayed({ runCatching { fundo?.setVolume((.10 * minOf(1.0, s / 20.0) * (1 - s / (total * .85)).coerceAtLeast(0.0)).toFloat()) } }, s * 1000L)
         }
@@ -269,6 +285,7 @@ class Noite : Service(), SensorEventListener, MessageClient.OnMessageReceivedLis
         som.unregisterAudioDeviceCallback(aparelhos)
         mao.removeCallbacksAndMessages(null); linha.quitSafely(); runCatching { linha.join(800) }
         gravador?.let { runCatching { it.stop() }; it.release() }
+        mascara?.let { m -> runCatching { m.apaga(); m.fecha() } }; mascara = null
         if (era == Momento.SONO) { j.put("fim", System.currentTimeMillis()); salvar() }
         if (era == Momento.TREINO) diario.arquivo(id).delete() // parou antes de dormir: não conta como noite
         if (era == Momento.SONO || era == Momento.TREINO) { diario.ativa = 0; manda(Recado.FIM) }

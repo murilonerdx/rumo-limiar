@@ -179,7 +179,7 @@ class Tela : Activity() {
     }
     private fun teste() {
         nova(); titulo("Teste")
-        texto("O sinal toca a cada 9 segundos."); volumes()
+        texto("O sinal toca a cada 9 segundos."); volumes(); if (d.mascara.isNotEmpty()) brilho()
         texto("Relógio: abra o Limiar nele e toque em Começar. O batimento aparece aqui em até um minuto.", topo = 22)
         texto("Fone: dê 1, 2 e 3 toques. Cada um deve aparecer aqui.")
         estado = texto(situacao(), 19f, OURO, 20)
@@ -200,7 +200,7 @@ class Tela : Activity() {
             t -> "Relógio: esperando."
             else -> "Relógio ainda não conectado. Abra o Limiar nele e toque em Começar. " + when (Noite.modo) { Modo.SINAIS -> "Sem ele, os sinais tocam a partir de 6 horas."; Modo.MADRUGADA -> "Sem ele, uma voz baixa acorda você em hora fixa."; Modo.COCHILO -> "Sem ele, os sinais tocam a partir de 40 minutos." }
         }
-        return r + "\n" + (if (s.fone) "Som: ${s.nome}." else "Som: alto-falante do celular.") + if (t && s.fone) "\nToque no fone: ${Noite.toqueFone.ifEmpty { "nenhum ainda" }}." else ""
+        return r + "\n" + (if (s.fone) "Som: ${s.nome}." else "Som: alto-falante do celular.") + (if (d.mascara.isNotEmpty() && (t || Noite.canal != Canal.SOM)) "\n" + Mascara.situacao() else "") + if (t && s.fone) "\nToque no fone: ${Noite.toqueFone.ifEmpty { "nenhum ainda" }}." else ""
     }
 
     // ---- aba Noites ----
@@ -350,6 +350,7 @@ class Tela : Activity() {
     private fun lados(p: Pergunta, a: Teste.Placar, b: Teste.Placar) = listOf(p.a to a, p.b to b).forEach { (n, x) -> val f = x.faixa(); par(n, "${emNoites(x)}"); nota("Perto de ${vezes(x.porSemana)} por semana. Faixa provável: ${vezes(f.first)} a ${vezes(f.second)}.") }
     private fun emNoites(x: Teste.Placar) = "${x.lucidos} em ${x.noites} ${if (x.noites == 1) "noite" else "noites"}"
     private fun propor(p: Pergunta) {
+        if (p == Pergunta.LUZ && d.mascara.isEmpty()) { avisa("Este teste precisa da máscara de luz."); mascara(); return }
         if (p == Pergunta.VOZ && d.voz() == null) { avisa("Grave a sua voz primeiro."); fino(); return }
         val base = d.manhas().count { !it.comApp }
         caixa().setTitle(p.nome).setMessage("${p.explica}\n\nCada noite será sorteada entre \"${p.a}\" e \"${p.b}\"." + if (base < 7) "\n\nVocê tem $base de 7 manhãs sem o app. Pode começar assim mesmo." else "").setPositiveButton("Começar o teste") { _, _ -> d.comecarTeste(p); inicio() }.setNegativeButton("Cancelar", null).show()
@@ -459,6 +460,7 @@ class Tela : Activity() {
         secao("Sinais"); escolha("Começar após", HORAS.map { "$it horas" }, HORAS.indexOf(d.inicioH).coerceAtLeast(0)) { d.inicioH = HORAS[it] }
         escolha("Quando tocar", Rigor.entries.map { it.nome }, d.rigor.ordinal) { d.rigor = Rigor.entries[it] }
         volumes(); chave("Vibrar o relógio junto com o som", d.vibrar) { d.vibrar = it }
+        secao("Máscara de luz"); nota(if (d.mascara.isEmpty()) "Opcional. Uma luz vermelha lenta acompanha o som." else "Sinal: ${d.canal.nome.lowercase()}."); botao("Máscara de luz", false, 8) { mascara() }
         secao("Madrugada")
         escolha("Treino acordado", Roteiro.VIGILIAS.map { "$it minutos" }, Roteiro.VIGILIAS.indexOf(d.vigilia).coerceAtLeast(0)) { d.vigilia = Roteiro.VIGILIAS[it] }
         escolha("Acordar entre", JANELAS.map { janela(it) }, JANELAS.indexOf(d.janelaH).coerceAtLeast(0)) { d.janelaH = JANELAS[it] }
@@ -471,6 +473,8 @@ class Tela : Activity() {
         nota("Uma frase baixa ajuda a ficar parado e voltar ao sonho, ou a tentar sair do corpo. No máximo 3 por noite. É experimental.")
         secao("Fone")
         chave("Sopro de fundo no treino", d.fundo) { d.fundo = it }
+        chave("Batida binaural no treino", d.binaural) { d.binaural = it }
+        nota("Efeito incerto. Pode relaxar, mas não há prova de que cause sonho lúcido ou projeção.")
         chave("Usar os toques do fone", d.toquesNoFone) { d.toquesNoFone = it }
         nota("1 toque: acordei. 2 toques: tive lucidez. 3 toques: gravar nota de voz.")
         nota("Desligue o cancelamento de ruído. Se o travesseiro apertar o fone, bloqueie os toques no Galaxy Wearable.")
@@ -479,6 +483,45 @@ class Tela : Activity() {
         secao("Melhorar o detector"); nota(if (d.doando) "Enviando suas noites sem identificação." else "Desligado. Nada é enviado."); botao("Ajudar com as minhas noites", false, 8) { doacao() }
         secao("Ajuda"); botao("Como funciona", false, 8) { como() }
         secao("Cuidado"); botao("Rever os avisos", false, 8) { caixa().setTitle("Avisos").setMessage("Sons durante o sono podem deixá-lo mais agitado.\n\nNão use sem orientação profissional se tem epilepsia, psicose, mania ou dissociação.\n\nNão dirija logo após uma sessão ou uma noite ruim.\n\nNunca faça algo perigoso para testar se é um sonho.").setPositiveButton("Fechar", null).show() }
+    }
+
+    /** Ligar, regular e desligar a máscara de luz. */
+    fun mascara() {
+        nova(); titulo("Máscara de luz")
+        if (d.mascara.isEmpty()) {
+            texto("Dois LEDs vermelhos fracos acendem e apagam devagar sobre os olhos fechados, junto com o som. No sonho, a luz pode aparecer como um farol, um pôr do sol ou o ambiente mudando de cor.")
+            secao("O que se sabe"); texto("Num teste com 14 pessoas, houve 22 sonhos lúcidos nas noites com luz e 10 nas noites sem luz. É animador, mas foi um estudo pequeno.")
+            secao("Do que precisa"); texto("Da máscara montada com a placa ESP32. O passo a passo acompanha o app.")
+            secao("Não use se"); texto("Você ou alguém da sua família próxima já teve epilepsia ou convulsão, ou se luzes causam enxaqueca, tontura ou mal-estar em você.")
+            botao("Procurar a máscara", true, 24) {
+                caixa().setTitle("Antes de usar luz").setMessage("Confirme que ninguém da sua família próxima, nem você, teve epilepsia ou convulsão, e que luzes não lhe fazem mal.\n\nPare se sentir qualquer desconforto.").setPositiveButton("Confirmo") { _, _ -> procurar() }.setNegativeButton("Cancelar", null).show()
+            }
+            botao("Voltar", false) { abrir(3) }; return
+        }
+        escolha("Sinal", Canal.entries.map { it.nome }, d.canal.ordinal) { d.canal = Canal.entries[it] }
+        nota("No treino, som e luz aparecem juntos, para você ligar os dois à ideia de estar sonhando. Se a máscara desconectar, o som continua.")
+        brilho(); nota("Comece baixo, no escuro e de olhos fechados. Deve ser só perceptível. Se a luz acordar você, o app baixa o brilho.")
+        botao("Testar a luz", true, 20) { pedir(); ligar(Noite.TESTE) }
+        nota("O botão da caixa apaga a luz por 8 horas. Outro toque libera.")
+        botao("Esquecer esta máscara", false, 24) { if (d.pergunta == Pergunta.LUZ) avisa("Encerre antes o teste da luz.") else { d.mascara = ""; mascara() } }
+        botao("Voltar", false) { abrir(3) }
+    }
+    private fun brilho() {
+        texto("Brilho", topo = 18)
+        põe(SeekBar(this).apply {
+            max = 97; progress = (d.brilho * 100).toInt() - 3; contentDescription = "Brilho da máscara"; minimumHeight = px(48)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(b: SeekBar?, p: Int, u: Boolean) { if (u) d.brilho = (p + 3) / 100.0 }
+                override fun onStartTrackingTouch(b: SeekBar?) = Unit
+                override fun onStopTrackingTouch(b: SeekBar?) = Unit
+            })
+        }, 2)
+    }
+    private fun procurar() {
+        if (!Mascara.liberada(this)) { requestPermissions(Mascara.permissoes, 5); avisa("Permita o Bluetooth e toque de novo em Procurar."); return }
+        if (!Mascara.radioLigado(this)) { avisa("Ligue o Bluetooth do celular."); return }
+        avisa("Procurando. Deixe a caixa ligada e perto.")
+        Mascara.procura(applicationContext) { e -> if (isDestroyed) return@procura; if (e == null) avisa("Não encontrei. Confira se a caixa está na tomada e perto do celular.") else { d.mascara = e; avisa("Máscara encontrada."); mascara() } }
     }
 
     /** Cópia de segurança: ligar, recuperar, ver o código e apagar. */

@@ -3,6 +3,7 @@
 O projeto tem duas partes:
 
 - **`android/`**: app de celular e de relógio Wear OS. Treino de olhos fechados e sinais sonoros quando o relógio estima sono REM.
+- **`mascara/`**: máscara opcional com luz vermelha lenta (ESP32-C3), comandada pelo app. Ligação, peças e limites em `mascara/LEIA-ME.md`.
 - **`index.html`**: versão visual, com cenários, diário e teste de cartas.
 
 ## App Android

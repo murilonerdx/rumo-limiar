@@ -34,6 +34,16 @@ O resultado principal foi favorável: o som treinado superou os dois controles j
 
 Os números de 6 h e de 4 h 30 vêm de estudos separados, que mudaram mais de uma coisa ao mesmo tempo. Eles sugerem que 6 h é melhor, mas não provam.
 
+## Luz vermelha durante o REM
+
+- **A favor.** Num estudo de 1987, 17 de 28 pessoas relataram sonho lúcido com luz no REM. Em 1995, 14 pessoas usaram uma máscara em casa, com a luz ligada em noites alternadas sem que soubessem. Foram 22 sonhos lúcidos com luz e 10 sem, e a luz foi vista nos sonhos 73 vezes contra 9 [25].
+- **Contra.** Em outro laboratório, a luz gerou 1 sonho lúcido confirmado em 18 tentativas. A vibração no pulso ou tornozelo gerou 2 em 27 [26, só trechos].
+- **Luz e som juntos, com treino.** Num cochilo de laboratório, quem recebeu os sinais no REM teve mais sonhos lúcidos confirmados do que quem só treinou, que ficou em 17% [27, só trechos].
+- **Conclusão.** Nenhum sinal força a lucidez. A luz entra no sonho, e o treino antes de dormir ensina o que ela significa. Uma revisão de máscaras e faixas concluiu que faltam estudos melhores [25].
+- **Segurança.** O consenso sobre convulsões por luz considera risco 3 clarões por segundo ou mais, e também transições de vermelho saturado [28]. A faixa mais perigosa é de 15 a 25 por segundo, mas há casos de 1 a 65 [29]. Por isso a máscara faz 1 onda a cada 2 s, fraca e sem bordas bruscas, e é contraindicada para quem tem histórico.
+- **O que não achei.** Os textos completos de 1995, de [26] e de [27] não abriram. Os valores de brilho e ritmo daqui são escolha minha, pela segurança, e não cópia dos estudos.
+- **Batidas binaurais.** Dois estudos pequenos viram mudanças no sono, com 10 e 20 pessoas: adormecer mais rápido num, mais REM no outro, sem acordo entre eles [30, 31]. Nenhum mediu sonho lúcido ou projeção. No app, é opcional e só no treino.
+
 ## App com relógio: sinais durante o REM
 
 - **Base.** Konkoly e colegas testaram um app de celular em casa [21]. Antes de dormir, a pessoa associa um som a um estado de atenção. O som volta a partir de 6 horas de sono. Com 19 pessoas, os sonhos lúcidos subiram de 0,74 para 2,11 por semana. Um segundo experimento, com controle às cegas, também achou efeito. Muitos participantes já tinham interesse no tema e vários desistiram.
@@ -124,6 +134,13 @@ Este trecho não conta os significados, para não estragar a experiência. Eles 
 22. Walch, 2019, resumo e dados. https://doi.org/10.1093/sleep/zsz180
 23. Herrero, 2023, resumo. https://doi.org/10.1111/jsr.13703
 24. Sleep-EDF Expanded, dados. https://doi.org/10.13026/C2X676
+25. Mota-Rolim, 2019, revisão, texto completo. Traz os números de LaBerge (1987) e de LaBerge e Levitan (1995). https://doi.org/10.3389/fnins.2019.00428
+26. Paul, Schädlich e Erlacher, 2014, trechos. https://journals.ub.uni-heidelberg.de/index.php/IJoDR/article/view/13044
+27. Carr, Konkoly e colegas, 2020, trechos. https://cronfa.swan.ac.uk/Record/cronfa53997/Details
+28. Harding, 2005, consenso, resumo. https://doi.org/10.1111/j.1528-1167.2005.31305.x
+29. Fisher, 2005, revisão, resumo. https://doi.org/10.1111/j.1528-1167.2005.31405.x
+30. Lee, 2024, resumo. https://doi.org/10.1093/sleep/zsae097
+31. Dabiri, 2026, resumo. https://doi.org/10.1016/j.actpsy.2026.107506
 
 Tradição e história:
 

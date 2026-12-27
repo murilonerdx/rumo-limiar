@@ -11,7 +11,8 @@ enum class Pergunta(val nome: String, val a: String, val b: String, val explica:
     SOM("O som funciona em mim?", "Com som", "Sem som", "Em metade das noites, o app fica mudo depois do treino e não avisa. Assim, a sua expectativa não influencia.", true),
     VOZ("Minha voz ou o som pronto?", "Minha voz", "Som pronto", "Troca só o sinal. O resto da noite é igual."),
     HORA("Sinais mais cedo ou mais tarde?", "Após 4 horas", "Após 6 horas", "Mais cedo toca mais vezes. Mais tarde protege o sono."),
-    JEITO("Madrugada ou noite inteira?", "Madrugada", "Sinais no REM", "A madrugada segue o limite de 2 por semana.")
+    JEITO("Madrugada ou noite inteira?", "Madrugada", "Sinais no REM", "A madrugada segue o limite de 2 por semana."),
+    LUZ("A luz funciona em mim?", "Com luz", "Só com som", "A luz aparece sempre no treino. Em metade das noites, a máscara fica apagada durante o sono e o app não avisa.", true)
 }
 
 object Teste {

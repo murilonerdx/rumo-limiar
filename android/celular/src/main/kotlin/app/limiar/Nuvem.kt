@@ -115,7 +115,7 @@ class Nuvem(c: Context, private val rede: (String, JSONObject) -> Any? = ::chama
         /** Endereço e chave pública do projeto. A chave só abre as funções limiar_, e nada sai delas sem o código. */
         private const val URL_BASE = "https://example.supabase.co/rest/v1/rpc/"
         private const val CHAVE = "REMOVED"
-        private val FICAM = setOf("ativa", "aceito")
+        private val FICAM = setOf("mascara", "ativa", "aceito")
         private val NOME = Regex("(noite|relato)/\\d{1,16}")
         private val TRAVA = Any()
         private val fila = Executors.newSingleThreadExecutor()

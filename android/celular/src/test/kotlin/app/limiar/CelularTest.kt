@@ -188,4 +188,29 @@ class CelularTest {
         for (i in 1..3) noiteRem(i, .5); val c = d.corte()!!; val (s, id) = comeca(Modo.SINAIS); corre(s.get(), 500, rem = (c + .40) / 2); assertTrue(Noite.toques > 0); s.destroy(); assertEquals(c, d.ler(id)!!.getDouble("corte"), 1e-6)
         d.arquivo(id).delete(); android.os.SystemClock.sleep(60_000); d.aprender = false; val (s2, _) = comeca(Modo.SINAIS); corre(s2.get(), 500, rem = (c + .40) / 2); assertEquals(0, Noite.toques); s2.destroy()
     }
+
+    private class Falsa : Luzes { val pedidos = ArrayList<Pair<Int, Int>>(); var ok = true; var fechou = false; override fun acende(brilho: Int, pulsos: Int): Boolean { if (ok) pedidos += brilho to pulsos; return ok }; override fun apaga() = Unit; override fun fecha() { fechou = true } }
+    /** Uma noite de 6 h com REM provável no fim. Devolve pedidos no treino, no sono, e a noite gravada. */
+    private fun noiteDeLuz(m: Falsa): Triple<Int, Int, JSONObject> {
+        val antes = Noite.abreMascara; Noite.abreMascara = { _, _ -> m }
+        try {
+            val c = Robolectric.buildService(Noite::class.java, Intent().setAction("noite")).create(); val s = c.get(); c.startCommand(0, 1); val id = d.ativa
+            s.avanca(24 * 60); assertEquals(Noite.Momento.SONO, Noite.fase); val treino = m.pedidos.size
+            for (i in 1..600) { Noite.recebe(Epoca(i, 0.0, 58.0, if (i > 500) .8 else .05, 70)); s.avanca(30) }
+            c.destroy(); return Triple(treino, m.pedidos.size - treino, d.ler(id)!!)
+        } finally { Noite.abreMascara = antes }
+    }
+    @Test fun `luz acompanha o som no treino e no REM`() {
+        d.mascara = "AA:BB:CC:DD:EE:FF"; assertEquals(Canal.AMBOS, d.canal); val m = Falsa(); val (treino, sono, j) = noiteDeLuz(m)
+        println("luz: treino $treino, sono $sono, toques ${j.getInt("toques")}"); assertTrue(treino > 0); assertTrue(sono > 20); assertEquals(sono, j.getInt("luzes")); assertEquals(j.getInt("toques"), sono); assertTrue(m.fechou)
+        assertTrue(m.pedidos.all { it.first in 2..100 && it.second == 3 }); val b = d.brilho
+        d.relatar(d.noites().first(), JSONObject().put("marcas", JSONArray(listOf("acordou")))); assertTrue(d.brilho < b)
+    }
+    @Test fun `sem máscara nada muda`() {
+        val a = Falsa(); val (t, s, j) = noiteDeLuz(a); assertEquals(0, t + s); assertTrue(j.getInt("toques") > 20); assertFalse(j.has("canal"))
+    }
+    @Test fun `teste da luz fica escuro no lado sem luz`() {
+        d.mascara = "AA:BB:CC:DD:EE:FF"; d.comecarTeste(Pergunta.LUZ, (1L..99L).first { Teste.lado(it, 0) == 1 }); val m = Falsa(); val (treino, sono, j) = noiteDeLuz(m)
+        assertTrue(treino > 0); assertEquals(0, sono); assertTrue(j.getInt("toques") > 20); assertTrue(d.escondida(j)); assertTrue(d.configDa(d.noites().first()).luzMuda)
+    }
 }

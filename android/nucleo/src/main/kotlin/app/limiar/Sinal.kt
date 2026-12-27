@@ -59,6 +59,11 @@ object Sinal {
     }
 }
 
+/** Fundo opcional do treino com fone: 100 Hz num ouvido e 104 Hz no outro, sob o sopro. O efeito é incerto. */
+object Binaural {
+    val pcm: ShortArray by lazy { ShortArray(Balanco.pcm.size) { i -> (Balanco.pcm[i] * .6 + .3 * 32767 * sin(2 * PI * (if (i % 2 == 0) 100 else 104) * (i / 2) / Balanco.TAXA)).toInt().toShort() } }
+}
+
 /** Som de fundo do treino com fone: sopro grave que balança devagar de um ouvido ao outro. Laço de 20 s sem emenda. */
 object Balanco {
     const val TAXA = 22050

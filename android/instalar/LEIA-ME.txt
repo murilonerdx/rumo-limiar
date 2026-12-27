@@ -61,6 +61,10 @@ SEU PADRÃO DE REM (aba Noites)
 O app aprende com cada noite de relógio: quando seu REM começa, de quanto em quanto tempo volta e quanta certeza o detector deve exigir em você.
 Com 3 noites, o detector já está ajustado. Cada celular aprende com uma pessoa só.
 
+MÁSCARA DE LUZ (Ajustes, opcional)
+Dois LEDs vermelhos lentos acompanham o som durante o REM. Você monta com uma placa ESP32: veja a pasta mascara.
+Não use se você ou alguém da família próxima já teve epilepsia ou convulsão.
+
 CÓPIA NA NUVEM (Ajustes, opcional)
 Guarda noites, diário e ajustes para recuperar em outro celular. Os áudios não vão.
 Tudo sai cifrado do celular. Você recebe um código: anote num papel. Sem ele, ninguém recupera a cópia.
