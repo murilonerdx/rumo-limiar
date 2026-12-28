@@ -171,7 +171,19 @@ Já pareou este relógio com este computador? Digite **P**.
 
 ![Segurar o mostrador, escolher Rumo Ponteiros e personalizar](images/pt/face.jpg)
 
-Segure o dedo na tela da hora, deslize até **Rumo Ponteiros** e toque. Para mudar cor, fundo, ponteiros, números e círculos, segure de novo e toque em **Personalizar**. O mostrador digital se chama **Rumo**.
+**Atenção:** o app Rumo e o mostrador são coisas diferentes. O app abre e depois o relógio volta para a tela da hora. O mostrador é a própria tela da hora, e precisa ser escolhido uma vez.
+
+![Rumo Mapa, com o mapa astral ao vivo](images/pt/mapa.jpg)
+
+O **Rumo Mapa** mostra no fundo o mapa astral de agora, com os planetas no lugar certo, e em cima a Lua, a hora planetária, o signo da Lua e a mansão lunar. Tocar em cada parte abre a página dela no app. O mapa é atualizado a cada 10 minutos e precisa do app Rumo no relógio.
+
+1. Aperte o botão de cima para voltar à tela da hora.
+2. Segure o dedo na tela, deslize até o fim e toque em **Adicionar**.
+3. Em **Baixados**, escolha **Rumo Mapa**.
+
+O programa para Windows também troca para você, no botão **Usar o mostrador com mapa astral** da última tela.
+
+Prefere outro? Escolha **Rumo Ponteiros**. Para mudar cor, fundo, ponteiros, números e círculos, segure de novo e toque em **Personalizar**. O mostrador digital se chama **Rumo**.
 
 ## 8. Idioma
 

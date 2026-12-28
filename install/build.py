@@ -105,6 +105,9 @@ if errorlevel 1 goto watcherror
 if errorlevel 1 goto faceerror
 %ADB% -s %CON% install -r apps\rumo-ponteiros.apk
 if errorlevel 1 goto faceerror
+%ADB% -s %CON% install -r apps\rumo-mapa.apk
+if errorlevel 1 goto faceerror
+%ADB% -s %CON% shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId app.rumo.mapa >nul 2>&1
 goto watchnext
 :faceerror
 echo [!] {face}

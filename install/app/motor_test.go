@@ -51,7 +51,7 @@ func TestEntradas(t *testing.T) {
 func TestPacotes(t *testing.T) {
 	r := pacotes(aparelho{Relogio: true}, []string{"rumo", "limiar"})
 	c := pacotes(aparelho{}, []string{"rumo", "limiar"})
-	if len(r) != 4 || len(c) != 2 || !strings.HasSuffix(c[1].arquivo, "-phone.apk") || r[3].arquivo != "limiar-watch.apk" {
+	if len(r) != 5 || len(c) != 2 || !strings.HasSuffix(c[1].arquivo, "-phone.apk") || r[4].arquivo != "limiar-watch.apk" {
 		t.Fatal(r, c)
 	}
 	if motivo("Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: x]") != "assinatura" || motivo("?") != "outro" {

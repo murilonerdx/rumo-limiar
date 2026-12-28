@@ -5,7 +5,7 @@ import markdown
 from markdown.extensions.toc import slugify_unicode
 R = Path(__file__).resolve().parent.parent; out = Path(sys.argv[1] if len(sys.argv) > 1 else R / "dist"); d = out / "lucido-installer"
 APPS = {"rumo-phone": "rumo/celular/build/outputs/apk/completo/release/celular-completo-release.apk", "rumo-watch": "rumo/relogio/build/outputs/apk/completo/release/relogio-completo-release.apk",
-        "rumo-face": "rumo/mostrador/build/outputs/apk/completo/release/mostrador-completo-release.apk", "rumo-ponteiros": "rumo/ponteiros/build/outputs/apk/release/ponteiros-release.apk",
+        "rumo-face": "rumo/mostrador/build/outputs/apk/completo/release/mostrador-completo-release.apk", "rumo-ponteiros": "rumo/ponteiros/build/outputs/apk/release/ponteiros-release.apk", "rumo-mapa": "rumo/mapa/build/outputs/apk/release/mapa-release.apk",
         "limiar-phone": "android/celular/build/outputs/apk/release/celular-release.apk", "limiar-watch": "android/relogio/build/outputs/apk/release/relogio-release.apk"}
 shutil.rmtree(d, ignore_errors=True); (d / "apps").mkdir(parents=True)
 for n, p in APPS.items(): shutil.copy(R / p, d / "apps" / f"{n}.apk"); shutil.copy(R / p, out / f"{n}.apk")

@@ -42,6 +42,7 @@ There are two editions built from the same code:
 - `celular/`, `relogio/`: phone and watch apps
 - `mostrador/`: watch face in Watch Face Format, resources only, Wear OS 4 or newer
 - `ponteiros/`: standalone analog watch face (`app.rumo.ponteiros`), customizable on the watch, no permissions, works without the Rumo app. `python3 gera.py` writes the face definition; `PonteirosTest` draws the art
+- `mapa/`: analog watch face (`app.rumo.mapa`) with the live sky chart behind it. The Rumo app on the watch sends the chart, the Moon and the planetary hour. `MapaTest` draws the art
 - `servidor/`: SQL for the location server and its tests
 - `../install/`: Windows installer for Rumo and Limiar
 
@@ -57,7 +58,7 @@ There are two editions built from the same code:
 gradle :nucleo:test :celular:testCompletoReleaseUnitTest :relogio:testCompletoReleaseUnitTest
 gradle :celular:testAstralReleaseUnitTest :relogio:testAstralReleaseUnitTest
 gradle :relogio:testCompletoDebugUnitTest                              # also draws the tiles
-gradle :celular:assembleRelease :relogio:assembleRelease :mostrador:assembleRelease :ponteiros:assembleRelease               # APKs of both editions
+gradle :celular:assembleRelease :relogio:assembleRelease :mostrador:assembleRelease :ponteiros:assembleRelease :mapa:assembleRelease               # APKs of both editions
 gradle :celular:bundleAstralRelease :relogio:bundleAstralRelease       # Google Play
 servidor/testar.sh   # needs a local PostgreSQL
 ```

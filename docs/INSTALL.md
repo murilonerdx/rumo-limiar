@@ -171,7 +171,19 @@ Already paired this watch with this computer? Type **P**.
 
 ![Hold the watch face, choose Rumo Ponteiros and customize](images/en/face.jpg)
 
-Press and hold the watch face, swipe to **Rumo Ponteiros** and tap it. To change color, background, hands, numbers and circles, hold again and tap **Customize**. The digital face is called **Rumo**.
+**Note:** the Rumo app and the watch face are different things. The app opens, and later the watch goes back to the watch face. The watch face is the clock screen itself, and has to be chosen once.
+
+![Rumo Mapa, with the live sky chart](images/en/mapa.jpg)
+
+**Rumo Mapa** shows the current sky chart in the background, with the planets in their real places, and on top the Moon, the planetary hour, the Moon sign and the lunar mansion. Tapping each part opens its page in the app. The chart updates every 10 minutes and needs the Rumo app on the watch.
+
+1. Press the top button to go back to the watch face.
+2. Press and hold the screen, swipe to the end and tap **Add**.
+3. Under **Downloaded**, choose **Rumo Mapa**.
+
+The Windows program can also switch it for you, with the **Use the sky chart watch face** button on its last screen.
+
+Prefer another one? Choose **Rumo Ponteiros**. To change color, background, hands, numbers and circles, hold again and tap **Customize**. The digital face is called **Rumo**.
 
 ## 8. Language
 

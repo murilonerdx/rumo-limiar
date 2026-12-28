@@ -347,7 +347,7 @@ func pacotes(a aparelho, l []string) []pacote {
 	r := []pacote{}
 	if tem(l, "rumo") {
 		if a.Relogio {
-			r = append(r, pacote{"rumo", "app.rumo", "rumo-watch.apk"}, pacote{"ponteiros", "", "rumo-ponteiros.apk"}, pacote{"digital", "", "rumo-face.apk"})
+			r = append(r, pacote{"rumo", "app.rumo", "rumo-watch.apk"}, pacote{"mapa", "", "rumo-mapa.apk"}, pacote{"ponteiros", "", "rumo-ponteiros.apk"}, pacote{"digital", "", "rumo-face.apk"})
 		} else {
 			r = append(r, pacote{"rumo", "app.rumo", "rumo-phone.apk"})
 		}
@@ -456,6 +456,19 @@ func (m *motor) abreApp(serie string, l []string) string {
 	}
 	return "nada"
 }
+
+// poeMostrador troca a tela da hora pelo Rumo Mapa, que acabou de ser instalado.
+func (m *motor) poeMostrador(serie string) string {
+	a, ok := m.acha(serie)
+	if !ok || !a.Relogio {
+		return "sumiu"
+	}
+	s, err := m.adb(20*time.Second, "-s", serie, "shell", "am", "broadcast", "-a", "com.google.android.wearable.app.DEBUG_SURFACE", "--es", "operation", "set-watchface", "--es", "watchFaceId", "app.rumo.mapa")
+	if err != nil || !strings.Contains(s, "Broadcast completed") {
+		return "mostrador"
+	}
+	return ""
+}
 func (m *motor) fecha() {
 	if m.lan != nil {
 		m.lan.Close()
@@ -464,7 +477,7 @@ func (m *motor) fecha() {
 		m.adb(5*time.Second, "disconnect")
 		m.adb(5*time.Second, "kill-server")
 	}
-	for _, n := range []string{"rumo-watch", "rumo-phone", "rumo-face", "rumo-ponteiros", "limiar-watch", "limiar-phone"} {
+	for _, n := range []string{"rumo-watch", "rumo-phone", "rumo-face", "rumo-ponteiros", "rumo-mapa", "limiar-watch", "limiar-phone"} {
 		os.Remove(filepath.Join(m.pasta, n+".apk"))
 	}
 	os.RemoveAll(filepath.Join(m.pasta, "janela"))

@@ -125,6 +125,7 @@ func rotas(m *motor, chave, host string, telas *atomic.Int32) http.Handler {
 	acao("conectar", func(p pedido) string { return m.conecta(p.Endereco) })
 	acao("instalar", func(p pedido) string { return m.instala(p.Serie, p.Apps) })
 	acao("abrir", func(p pedido) string { return m.abreApp(p.Serie, p.Apps) })
+	acao("mostrador", func(p pedido) string { return m.poeMostrador(p.Serie) })
 	acao("sair", func(pedido) string { m.umaVez.Do(func() { close(m.sair) }); return "" })
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Só a janela deste programa fala com ele: outro site aberto no navegador não tem a chave.

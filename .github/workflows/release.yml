@@ -38,7 +38,7 @@ jobs:
           trap 'rm -f android/limiar.keystore rumo/limiar.keystore' EXIT
           for app in android rumo; do echo "$LIMIAR_KEYSTORE_BASE64" | base64 -d > $app/limiar.keystore; done
           (cd android && gradle --no-configuration-cache :celular:assembleRelease :relogio:assembleRelease)
-          (cd rumo && gradle --no-configuration-cache :celular:assembleCompletoRelease :relogio:assembleCompletoRelease :mostrador:assembleCompletoRelease :ponteiros:assembleRelease)
+          (cd rumo && gradle --no-configuration-cache :celular:assembleCompletoRelease :relogio:assembleCompletoRelease :mostrador:assembleCompletoRelease :ponteiros:assembleRelease :mapa:assembleRelease)
           pip install markdown
           python3 install/pack.py
       - name: Publish

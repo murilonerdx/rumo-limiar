@@ -34,7 +34,7 @@ internal object Dados {
     fun lua(ms: Long, c: Config) = imagem(180) { Desenho.lua(it, 90f, 90f, 84f, Ceu.angulo(ms), c.lat < 0, false) }
     private val CARTOES get() = listOf(CartaoHora::class.java, CartaoLua::class.java, CartaoRitual::class.java) + if (Edicao.ASTRAL) emptyList() else listOf(CartaoTrabalho::class.java, CartaoSos::class.java)
     /** Pede desenho novo quando a pessoa muda algo no app. */
-    fun atualiza(c: Context) { try { CARTOES.forEach { TileService.getUpdater(c).requestUpdate(it) }; listOf(DadoHora::class.java, DadoLua::class.java, DadoMansao::class.java).forEach { ComplicationDataSourceUpdateRequester.create(c, ComponentName(c, it)).requestUpdateAll() } } catch (e: Exception) { } }
+    fun atualiza(c: Context) { try { CARTOES.forEach { TileService.getUpdater(c).requestUpdate(it) }; listOf(DadoHora::class.java, DadoLua::class.java, DadoMansao::class.java, DadoMapa::class.java).forEach { ComplicationDataSourceUpdateRequester.create(c, ComponentName(c, it)).requestUpdateAll() } } catch (e: Exception) { } }
 }
 
 /** Base dos cartões que aparecem ao deslizar o mostrador. */
@@ -110,8 +110,16 @@ class DadoHora : Dado() { override val pagina = "MAGIA"
     override fun trechos(c: Config, ms: Long, t: ComplicationType) = Dados.horas(c, ms, z).take(14).mapNotNull { h -> val n = Dados.volta(h, c, z).indexOfFirst { it.ini == h.ini }; faz(t, h.planeta.nome, tr("até ${Dados.hm(h.fim, z)}", "until ${Dados.hm(h.fim, z)}"), tr("Hora ${Magia.doPlaneta(h.planeta)}, até ${Dados.hm(h.fim, z)}", "Hour ${Magia.doPlaneta(h.planeta)}, until ${Dados.hm(h.fim, z)}"), Dados.glifo(h.planeta, Color.WHITE), n + 1f, 24f)?.let { Triple(h.ini, h.fim, it) } }
 }
 class DadoLua : Dado() { override val pagina = "LUA"
-    override fun trechos(c: Config, ms: Long, t: ComplicationType): List<Triple<Long, Long, ComplicationData>> { val n = (Ceu.iluminada(ms) * 100).toInt(); val s = Ceu.signo(Astros.lon(Astro.LUA, ms, c.escola)); return listOfNotNull(faz(t, "$n%", s.take(7), tr("${Ceu.nomeFase(ms)} em $s, $n%", "${Ceu.nomeFase(ms)} in $s, $n%"), Dados.lua(ms, c), n.toFloat(), 100f)?.let { Triple(ms, ms + 3_600_000, it) }) }
+    override fun trechos(c: Config, ms: Long, t: ComplicationType): List<Triple<Long, Long, ComplicationData>> { val n = (Ceu.iluminada(ms) * 100).toInt(); val s = Ceu.signo(Astros.lon(Astro.LUA, ms, c.escola)); return listOfNotNull(faz(t, "$n%", if (s.length > 7) s.take(6) + "." else s, tr("${Ceu.nomeFase(ms)} em $s, $n%", "${Ceu.nomeFase(ms)} in $s, $n%"), Dados.lua(ms, c), n.toFloat(), 100f)?.let { Triple(ms, ms + 3_600_000, it) }) }
 }
 class DadoMansao : Dado() { override val pagina = "MAGIA"
     override fun trechos(c: Config, ms: Long, t: ComplicationType): List<Triple<Long, Long, ComplicationData>> { val m = Magia.mansao(ms, c.escola); return listOfNotNull(faz(t, "${m.numero}ª", tr("mansão", "mansion"), tr("Mansão ${m.numero}, ${m.nome}", "Mansion ${m.numero}, ${m.nome}"), Dados.lua(ms, c), m.numero.toFloat(), 28f)?.let { Triple(ms, ms + 3_600_000, it) }) }
+}
+/** O mapa de agora como imagem de fundo do mostrador Rumo Mapa. Vai comprimido, para caber na conversa com o relógio. */
+class DadoMapa : ComplicationDataSourceService() { internal var agora: () -> Long = System::currentTimeMillis
+    internal fun figura(c: Config, ms: Long) = Dados.imagem(450) { Desenho.fundoMapa(it, 225f, 225f, 224f, Astros.mapa(ms, c.lat, c.lon, c.escola), Cores.destaque(c)) }
+    private fun dado(t: ComplicationType): ComplicationData? { if (t != ComplicationType.PHOTO_IMAGE) return null; val c = Loja(this).config(); val b = java.io.ByteArrayOutputStream().also { figura(c, agora()).compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        return PhotoImageComplicationData.Builder(Icon.createWithData(b, 0, b.size), PlainComplicationText.Builder(tr("Mapa astral de agora", "Sky chart now")).build()).setTapAction(android.app.PendingIntent.getActivity(this, "ASTROS".hashCode(), Intent(this, TelaRelogio::class.java).putExtra("p", "ASTROS"), android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)).build() }
+    override fun getPreviewData(type: ComplicationType) = dado(type)
+    override fun onComplicationRequest(request: ComplicationRequest, listener: ComplicationRequestListener) = listener.onComplicationData(dado(request.complicationType))
 }
