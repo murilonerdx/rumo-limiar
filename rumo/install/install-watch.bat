@@ -13,7 +13,7 @@ echo Download failed. Check your internet connection and open this file again.
 goto end
 
 :extract
-echo Extract the whole ZIP to a folder and open install.bat from inside it.
+echo Extract the whole ZIP to a folder and open install-watch.bat from inside it.
 goto end
 
 :watch
