@@ -1,0 +1,59 @@
+package app.rumo
+
+import org.json.*
+import java.time.*
+import kotlin.reflect.KProperty
+
+/** Tudo o que a pessoa pode mudar. Um único texto, que também vai para o relógio. */
+class Config(texto: String = "{}") {
+    private val j = JSONObject(texto)
+    fun texto() = j.toString()
+    private inner class V<T>(val padrao: T) { @Suppress("UNCHECKED_CAST") operator fun getValue(a: Any?, p: KProperty<*>): T = when (padrao) { is Int -> j.optInt(p.name, padrao); is Double -> j.optDouble(p.name, padrao); is Boolean -> j.optBoolean(p.name, padrao); is Long -> j.optLong(p.name, padrao); else -> j.optString(p.name, padrao as String) } as T
+        operator fun setValue(a: Any?, p: KProperty<*>, v: T) { j.put(p.name, v) } }
+    var pronto by V(false); var nome by V(""); var cor by V(0)
+    // Local
+    var gps by V(true); var lat by V(-23.5505); var lon by V(-46.6333); var cidade by V(""); val temLocal get() = j.has("lat")
+    // Bússola: 0 leste, 1 nascer do sol de hoje, 2 norte, 3 sul, 4 oeste, 5 grau escolhido
+    var alvo by V(0); var grau by V(90); var vibra by V(true)
+    // Lugares
+    var raio by V(1500); private var tiposT by V("METRO,COMER,CAFE")
+    var tipos: Set<Tipo> get() = tiposT.split(',').mapNotNull { n -> Tipo.entries.firstOrNull { it.name == n } }.toSet(); set(v) { tiposT = v.joinToString(",") { it.name } }
+    var predios by V(true); var luzMapa by V(true)
+    // Trabalho
+    var entrada by V(480); var almoco by V(720); var volta by V(780); var saida by V(1020); private var diasT by V("1,2,3,4,5"); var tolera by V(true)
+    var dias: Set<Int> get() = diasT.split(',').mapNotNull { it.toIntOrNull() }.toSet(); set(v) { diasT = v.sorted().joinToString(",") }
+    var pagamento by V(0); private var feriasT by V("")
+    var ferias: LocalDate? get() = feriasT.takeIf { it.isNotEmpty() }?.let(LocalDate::parse); set(v) { feriasT = v?.toString() ?: "" }
+    val turno get() = Turno(entrada, almoco, volta, saida, dias, tolera)
+    // Céu e rituais
+    private var intencoesT by V("AMOR,PROSPERIDADE,SONHOS")
+    var intencoes: Set<Intencao> get() = intencoesT.split(',').mapNotNull { n -> Intencao.entries.firstOrNull { it.name == n } }.toSet(); set(v) { intencoesT = v.joinToString(",") { it.name } }
+    var rituais: List<Ritual> get() = j.optJSONArray("rituais")?.let { a -> List(a.length()) { a.getJSONObject(it).let { r -> Ritual(r.getString("n"), r.getInt("f"), r.getInt("s")) } } } ?: emptyList(); set(v) { j.put("rituais", JSONArray(v.map { JSONObject().put("n", it.nome).put("f", it.fase).put("s", it.semana) })) }
+    // Nascimento, para signo solar, lunar e ascendente
+    var nasceu by V(""); var nasceuLat by V(0.0); var nasceuLon by V(0.0); var nasceuCidade by V("")
+    // Avisos
+    var avisaTrabalho by V(true); var antes by V(10); var avisaLua by V(true); var avisaRitual by V(true); var horaRitual by V(540)
+    // Ferramentas, na ordem escolhida
+    private var ferramentasT by V("BUSSOLA,LUA,TRABALHO,PERTO,RITUAIS")
+    var ferramentas: List<Ferramenta> get() = ferramentasT.split(',').mapNotNull { n -> Ferramenta.entries.firstOrNull { it.name == n } }; set(v) { ferramentasT = v.joinToString(",") { it.name } }
+    fun direcao(hoje: LocalDate, z: ZoneId): Pair<Double, String> = when (alvo) { 1 -> (Ceu.nascer(hoje, z, lat, lon)?.let { Ceu.sol(it, lat, lon).azimute } ?: 90.0) to "Nascer do sol"; 2 -> 0.0 to "Norte"; 3 -> 180.0 to "Sul"; 4 -> 270.0 to "Oeste"; 5 -> Ceu.volta(grau.toDouble()) to "$grau°"; else -> 90.0 to "Leste" }
+}
+enum class Ferramenta(val nome: String) { BUSSOLA("Bússola"), LUA("Lua e céu"), TRABALHO("Trabalho"), PERTO("Lugares por perto"), RITUAIS("Rituais") }
+
+data class Aviso(val quando: Long, val titulo: String, val texto: String)
+object Avisos {
+    /** O próximo aviso depois de [agora], olhando até 40 dias. */
+    fun proximo(agora: Long, c: Config, p: Ponto, z: ZoneId): Aviso? { val hoje = Instant.ofEpochMilli(agora).atZone(z).toLocalDate(); for (i in -1L..40L) doDia(hoje.plusDays(i), c, p, z).filter { it.quando > agora }.minByOrNull { it.quando }?.let { return it }; return null }
+    fun doDia(d: LocalDate, c: Config, p: Ponto, z: ZoneId): List<Aviso> { val r = ArrayList<Aviso>(); fun em(m: Int) = d.plusDays(m.floorDiv(1440).toLong()).atTime(m.mod(1440) / 60, m.mod(1440) % 60).atZone(z).toInstant().toEpochMilli()
+        val t = c.turno
+        val ferias = c.ferias; val folga = ferias != null && d >= ferias && d < ferias.plusDays(30)
+        if (c.avisaTrabalho && t.trabalha(d) && !folga) { val b = p.batidas(d); val n = b.size
+            if (n == 0) r += Aviso(em(t.entrada - c.antes), "Entrada às ${hm(t.entrada)}", "Faltam ${c.antes} minutos.")
+            if (n <= 1 && t.pausa > 0) r += Aviso(em(t.a), "Hora do almoço", "Volta às ${hm(t.v)}. Não esqueça de bater o ponto.")
+            val v = if (n >= 2) b[1] + t.pausa else t.v; if (n <= 2 && t.pausa > 0) r += Aviso(em(v - 5), "Almoço acabando", "Volta às ${hm(v)}.")
+            val s = when { n == 0 -> t.s; n == 1 -> b[0] + t.jornada + t.pausa; n == 2 -> b[1] + t.pausa + t.jornada - (b[1] - b[0]); n == 3 -> b[2] + t.jornada - (b[1] - b[0]); else -> null }
+            if (s != null) r += Aviso(em(s), "Hora de sair", "Jornada de ${dur(t.jornada)} completa. Bata o ponto.") }
+        if (c.avisaLua) for (f in listOf(Fase.NOVA, Fase.CHEIA)) if (Rituais.faseNoDia(f, d, z)) r += Aviso(em(c.horaRitual), "Hoje é ${f.nome.lowercase()}", "Lua em ${Ceu.signo(Ceu.lua(em(c.horaRitual)).first)}.")
+        if (c.avisaRitual) c.rituais.filter { Rituais.serve(it, d, z) && !(it.semana == 0 && it.fase <= 1) }.forEach { r += Aviso(em(c.horaRitual) + 1000, it.nome, "Hoje é um dia que você escolheu para este ritual.") }
+        return r }
+}

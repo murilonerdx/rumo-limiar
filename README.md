@@ -31,6 +31,7 @@ Lucid dream training for Android and Wear OS. The watch estimates when you are i
 | `android/nucleo` | Shared logic: detector, training, rules, encryption |
 | `android/install` | Windows installer and guide |
 | `mask` | ESP32-C3 firmware, 3D parts, wiring and safety limits |
+| `rumo` | Rumo, a separate everyday app: compass, moon, work clock, places and live location. See [its README](rumo/README.md) |
 | `detector` | Python training and evaluation of the REM detector |
 | `supabase` | Database for the optional backup and anonymous sharing |
 | `docs/research.md` | What the research supports, and what it does not |

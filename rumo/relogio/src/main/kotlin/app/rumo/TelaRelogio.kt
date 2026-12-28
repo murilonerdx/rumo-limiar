@@ -1,0 +1,86 @@
+package app.rumo
+
+import android.Manifest
+import android.app.Activity
+import android.content.*
+import android.graphics.*
+import android.net.Uri
+import android.os.*
+import android.view.*
+import com.google.android.gms.wearable.*
+import java.io.IOException
+import java.time.*
+import java.util.concurrent.Executors
+import kotlin.math.*
+
+class TelaRelogio : Activity(), MessageClient.OnMessageReceivedListener {
+    internal lateinit var painel: Painel; private lateinit var loja: Loja; private lateinit var onde: Onde; private val mao = Handler(Looper.getMainLooper()); private val fila = Executors.newSingleThreadExecutor(); private var versao = -1; private var visto = 0L
+    override fun onCreate(s: Bundle?) { super.onCreate(s); loja = Loja(this); onde = Onde(this); painel = Painel(this, loja.config(), loja.ponto()); setContentView(painel); painel.requestFocus(); traz()
+        painel.bate = { val p = loja.ponto(); val q = LocalDateTime.now(); val u = painel.cfg.turno; val n = p.situacao(q, u).proximo; p.bate(q, u, System.currentTimeMillis()); loja.guarda(p); painel.ponto = p; painel.avisa("$n ${hm(q.hour * 60 + q.minute)}") }
+        painel.manda = { c -> Wearable.getNodeClient(this).connectedNodes.addOnSuccessListener { l -> if (l.isEmpty()) painel.avisa("Celular fora de alcance") else { painel.avisa("Enviando..."); l.forEach { Wearable.getMessageClient(this).sendMessage(it.id, c, ByteArray(0)).addOnFailureListener { painel.avisa("Não chegou no celular") } } } }.addOnFailureListener { painel.avisa("Celular fora de alcance") } }
+        painel.rota = { l -> try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=${l.lat},${l.lon}&mode=w"))) } catch (e: ActivityNotFoundException) { painel.avisa("Instale o Google Maps no relógio") } }
+        painel.pedeLocal = { requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 1) }; painel.aoBuscar = ::busca }
+    /** Lê o que o celular já tinha mandado antes de este app abrir. */
+    private fun traz() { try { Wearable.getDataClient(this).dataItems.addOnSuccessListener { l -> l.forEach { x -> DataMapItem.fromDataItem(x).dataMap.getString("t")?.let { loja.recebe(x.uri.path ?: "", it, true) } }; l.release() } } catch (e: Exception) { } }
+    override fun onRequestPermissionsResult(c: Int, p: Array<out String>, r: IntArray) { local() }
+    private fun local() { painel.semLocal = !onde.pode(); if (painel.cfg.gps && onde.pode()) onde.liga(3000, 3f) { painel.lat = it.latitude; painel.lon = it.longitude; painel.temLocal = true; busca(false) } }
+    private var buscado: Triple<Double, Double, String>? = null; private var buscando = false
+    private fun busca(deNovo: Boolean) { val p = painel; if (buscando || !p.temLocal) return; val k = "${p.cfg.raio}${p.cfg.tipos}"; val b = buscado; if (!deNovo && b != null && b.third == k && Geo.metros(b.first, b.second, p.lat, p.lon) < 150) return; if (p.pagina() != Ferramenta.PERTO && !deNovo) return; buscando = true; p.estado = "Procurando..."; val a = p.lat; val o = p.lon; val raio = p.cfg.raio.toDouble(); val tipos = p.cfg.tipos; p.invalidate()
+        fila.execute { var l: List<Lugar>? = null; var ruas = emptyList<Rua>(); var e = ""; try { val rede = Rede(this); val q = rede.quadros(a, o, 900.0, 4, true); ruas = q.flatMap { it.ruas }.filter { r -> r.p.indices.step(2).any { Geo.metros(a, o, r.p[it], r.p[it + 1]) < 1300 } }; var m = Lugares.perto(q, a, o, raio, tipos); if (Tipo.METRO in tipos && m.none { it.first.tipo == Tipo.METRO }) m = (m + Lugares.perto(rede.quadros(a, o, 3000.0, 9, false), a, o, 6000.0, setOf(Tipo.METRO)).take(2)).sortedBy { it.second }; l = (m.filter { it.first.tipo == Tipo.METRO }.take(3) + m.filter { it.first.tipo != Tipo.METRO }.take(25)).map { it.first } } catch (x: IOException) { e = "Sem internet" }
+            runOnUiThread { buscando = false; if (isDestroyed) return@runOnUiThread; val r = l; if (r != null) { p.lugares = r; p.ruas = ruas; buscado = Triple(a, o, k); p.estado = if (r.isEmpty()) "Nada por perto" else "" } else p.estado = e; p.escolha = 0; p.invalidate() } } }
+    private val pulso = object : Runnable { override fun run() { if (versao != Loja.versao) { versao = Loja.versao; painel.troca(loja.config(), loja.ponto()) }; painel.invalidate(); mao.postDelayed(this, 1000) } }
+    override fun onResume() { super.onResume(); versao = -1; mao.post(pulso); painel.bussola.liga(painel.lat, painel.lon); local(); try { Wearable.getMessageClient(this).addListener(this) } catch (e: Exception) { }; acorda() }
+    override fun onPause() { super.onPause(); mao.removeCallbacksAndMessages(null); painel.bussola.desliga(); onde.desliga(); try { Wearable.getMessageClient(this).removeListener(this) } catch (e: Exception) { } }
+    override fun onDestroy() { fila.shutdownNow(); super.onDestroy() }
+    /** Tela acesa por até 2 minutos depois do último toque, para seguir a bússola. */
+    private fun acorda() { window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); mao.removeCallbacks(apaga); mao.postDelayed(apaga, 120_000) }
+    private val apaga = Runnable { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
+    override fun onUserInteraction() { super.onUserInteraction(); acorda() }
+    override fun onMessageReceived(m: MessageEvent) { runOnUiThread { painel.avisa(when (m.path) { "/rumo/sos-ok" -> "SOS ligado no celular"; "/rumo/sos-nao" -> "Ligue a proteção no celular"; "/rumo/toca-ok" -> "O celular está tocando"; else -> return@runOnUiThread }) } }
+}
+
+/** Uma ferramenta por página. Deslize para cima e para baixo, ou gire a borda. */
+class Painel(c: Context, var cfg: Config, var ponto: Ponto) : View(c) {
+    val bussola = Bussola(c) { if (pagina() == Ferramenta.BUSSOLA || pagina() == Ferramenta.PERTO) postInvalidateOnAnimation() }; private val acerto = Acerto(c); internal var rumoTeste: Double? = null
+    var lat = cfg.lat; var lon = cfg.lon; var temLocal = cfg.temLocal; var semLocal = false; var lugares = emptyList<Lugar>(); var ruas = emptyList<Rua>(); var estado = "Procurando..."; var escolha = 0; internal var i = 0
+    var bate: () -> Unit = {}; var manda: (String) -> Unit = {}; var rota: (Lugar) -> Unit = {}; var pedeLocal: () -> Unit = {}; var aoBuscar: (Boolean) -> Unit = {}
+    private val z get() = ZoneId.systemDefault(); private val cor get() = Cores.destaque(cfg); private var recado = ""; private var ateRecado = 0L; private val p = Paint(Paint.ANTI_ALIAS_FLAG); private var giro = 0f; private var segura = 0L
+    init { isFocusable = true; isFocusableInTouchMode = true; setBackgroundColor(Color.BLACK) }
+    private fun paginas(): List<Ferramenta?> = cfg.ferramentas + null
+    /** null é a página de proteção, sempre a última. */
+    fun pagina(): Ferramenta? = paginas()[i.coerceIn(0, paginas().size - 1)]
+    fun troca(c: Config, x: Ponto) { val outro = c.raio != cfg.raio || c.tipos != cfg.tipos; cfg = c; ponto = x; if (!c.gps || !temLocal) { lat = c.lat; lon = c.lon; temLocal = c.temLocal }; i = i.coerceIn(0, paginas().size - 1); if (outro || lugares.isEmpty()) aoBuscar(false); invalidate() }
+    fun avisa(t: String) { recado = t; ateRecado = SystemClock.elapsedRealtime() + 3500; performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY); announceForAccessibility(t); invalidate() }
+    fun passa(d: Int) { val n = (i + d).coerceIn(0, paginas().size - 1); if (n != i) { i = n; segura = 0; performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK); if (pagina() == Ferramenta.PERTO) aoBuscar(false); invalidate() } }
+    override fun onGenericMotionEvent(e: MotionEvent): Boolean { if (e.action != MotionEvent.ACTION_SCROLL) return super.onGenericMotionEvent(e); giro -= e.getAxisValue(MotionEvent.AXIS_SCROLL); if (abs(giro) >= 1) { passa(if (giro > 0) 1 else -1); giro = 0f }; return true }
+    private val g = GestureDetector(c, object : GestureDetector.SimpleOnGestureListener() { override fun onDown(e: MotionEvent) = true
+        override fun onFling(a: MotionEvent?, b: MotionEvent, x: Float, y: Float): Boolean { if (abs(y) > abs(x)) { passa(if (y < 0) 1 else -1); return true }; return false }
+        override fun onSingleTapUp(e: MotionEvent): Boolean { toca(e.x / width, e.y / height); return true } })
+    override fun onTouchEvent(e: MotionEvent): Boolean { val sos = pagina() == null && e.y < height * .62f
+        when (e.action) { MotionEvent.ACTION_DOWN -> if (sos) { segura = SystemClock.elapsedRealtime(); postInvalidateOnAnimation() }; MotionEvent.ACTION_MOVE -> if (!sos) segura = 0; MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { segura = 0; invalidate() } }; return g.onTouchEvent(e) || super.onTouchEvent(e) }
+    internal fun toca(x: Float, y: Float) { when (pagina()) { Ferramenta.TRABALHO -> if (y > .66f) bate(); Ferramenta.PERTO -> if (semLocal && !temLocal) pedeLocal() else if (lugares.isEmpty()) aoBuscar(true) else if (y > .78f) rota(lugares[escolha]) else { escolha = (escolha + 1) % lugares.size; invalidate() }; Ferramenta.BUSSOLA -> if (semLocal) pedeLocal(); null -> if (y > .7f) manda("/rumo/toca"); else -> {} } }
+    private fun t(k: Canvas, s: String, y: Float, tam: Float, c: Int = Cores.CLARO, forte: Boolean = false) { val h = height.toFloat(); val r = h / 2; val meio = abs(y * h - tam * h / 3 - r) + tam * h / 2; val larg = 2 * sqrt(max(0f, r * r - meio * meio)) * .92f; Desenho.escreve(k, s, width / 2f, y * h, larg, Desenho.tinta(c, tam * h, forte)) }
+    private fun bot(k: Canvas, s: String, y: Float, c: Int, letra: Int) { val w = width.toFloat(); val h = height.toFloat(); val q = Desenho.tinta(letra, h * .072f, true); val l = min(w * .62f, q.measureText(s) + w * .14f); p.style = Paint.Style.FILL; p.color = c; k.drawRoundRect(w / 2 - l / 2, y * h, w / 2 + l / 2, (y + .145f) * h, h * .08f, h * .08f, p); Desenho.escreve(k, s, w / 2, (y + .098f) * h, l * .88f, q) }
+    private fun h(ms: Long?) = ms?.let { val q = Instant.ofEpochMilli(it).atZone(z); "%02d:%02d".format(q.hour, q.minute) } ?: "--"
+    private fun dia(d: LocalDate) = when (d) { LocalDate.now() -> "hoje"; LocalDate.now().plusDays(1) -> "amanhã"; else -> "${listOf("", "seg", "ter", "qua", "qui", "sex", "sáb", "dom")[d.dayOfWeek.value]} ${d.dayOfMonth}/${d.monthValue}" }
+    override fun onDraw(k: Canvas) { val w = width.toFloat(); val h = height.toFloat(); val ms = System.currentTimeMillis(); val hoje = LocalDate.now(); val rumo = rumoTeste ?: bussola.rumo; contentDescription = pagina()?.nome ?: "Proteção"
+        when (pagina()) {
+            Ferramenta.BUSSOLA -> { val (alvo, n) = cfg.direcao(hoje, z); val certo = rumo != null && acerto.olha(rumo, alvo, cfg.vibra); Desenho.rosa(k, w / 2, h / 2, h * .49f, rumo ?: 0.0, alvo, cor, Ceu.sol(ms, lat, lon), Ceu.posLua(ms, lat, lon), certo); p.style = Paint.Style.FILL; p.color = 0xCC0E1326.toInt(); k.drawRoundRect(w * .3f, h * .535f, w * .7f, h * .72f, h * .06f, h * .06f, p)
+                val d = rumo?.let { (alvo - it + 540) % 360 - 180 }; t(k, if (certo) "✓ $n" else n, .605f, if (n.length > 8) .06f else .075f, cor, true); t(k, if (!bussola.existe && rumoTeste == null) "sem bússola" else if (d == null) "..." else if (bussola.fraca) "gire em 8" else if (certo) "à frente" else "${abs(d).toInt()}° ${if (d > 0) "→" else "←"}", .69f, .07f) }
+            Ferramenta.LUA -> { t(k, "${Ceu.signo(Ceu.lua(ms).first)}", .15f, .065f, Cores.FRACO); Desenho.lua(k, w / 2, h * .37f, h * .165f, Ceu.angulo(ms), lat < 0); t(k, Ceu.nomeFase(ms), .645f, .08f, forte = true); t(k, "${(Ceu.iluminada(ms) * 100).toInt()}% iluminada", .725f, .06f, Cores.FRACO); val (f, q) = Ceu.proximas(ms).first { it.first == Fase.NOVA || it.first == Fase.CHEIA }; t(k, "${if (f == Fase.NOVA) "Nova" else "Cheia"} ${dia(Instant.ofEpochMilli(q).atZone(z).toLocalDate())}", .805f, .065f, cor); t(k, "☀ ${h(Ceu.nascer(hoje, z, lat, lon))}  ${h(Ceu.ocaso(hoje, z, lat, lon))}", .89f, .058f, Cores.SOL) }
+            Ferramenta.TRABALHO -> { val q = LocalDateTime.now(); val u = cfg.turno; val s = ponto.situacao(q, u); val o = RectF(h * .035f, h * .035f, w - h * .035f, h * .965f); p.style = Paint.Style.STROKE; p.strokeWidth = h * .035f; p.strokeCap = Paint.Cap.ROUND; p.color = 0xFF242C4E.toInt(); k.drawArc(o, 0f, 360f, false, p); p.color = cor; if (s.feito > 0 && u.jornada > 0) k.drawArc(o, -90f, 360 * (s.feito / u.jornada.toFloat()).coerceAtMost(1f), false, p); val tr = u.trabalha(ponto.dia(q, u).first)
+                t(k, if (s.dentro) "Trabalhando" else if (s.volta != null) "No almoço" else if (s.feito > 0) "Fora" else if (tr) "Entrada ${hm(u.entrada)}" else "Folga", .24f, .065f, Cores.FRACO); t(k, dur(s.feito), .43f, .14f, forte = true); t(k, if (s.volta != null) "Volta ${hm(s.volta!!)}" else if (s.previsao != null && tr) if (s.falta <= 0) "Extra ${dur(-s.falta)}" else "Saída ${hm(s.previsao!!)}" else "Pagamento ${dia(Feriados.pagamento(hoje, cfg.pagamento))}", .555f, .075f, cor); bot(k, s.proximo, .67f, cor, 0xFF15100A.toInt()) }
+            Ferramenta.PERTO -> perto(k, w, h, rumo ?: 0.0)
+            Ferramenta.RITUAIS -> { t(k, "Rituais", .17f, .07f, cor, true); val a = Ceu.horaAgora(ms, z, lat, lon); if (a != null) { t(k, "Hora de ${a.planeta.nome}", .28f, .075f, forte = true); t(k, "até ${h(a.fim)}", .355f, .06f, Cores.FRACO) }; val l = (cfg.rituais.mapNotNull { r -> Rituais.proximo(r, hoje, z)?.let { r.nome to it } } + cfg.intencoes.mapNotNull { n -> Rituais.dias(n, hoje, z, lat, lon, 1).firstOrNull()?.let { n.nome to it.dia } }).sortedBy { it.second }.take(4); if (l.isEmpty()) t(k, "Escolha no celular", .55f, .065f, Cores.FRACO); l.forEachIndexed { n, (x, d) -> t(k, "$x: ${dia(d)}", .48f + n * .105f, .065f) } }
+            null -> { val f = if (segura > 0) ((SystemClock.elapsedRealtime() - segura) / 2000f).coerceAtMost(1f) else 0f; p.style = Paint.Style.FILL; p.color = 0xFF8D1F2D.toInt(); k.drawCircle(w / 2, h * .36f, h * .21f, p); p.style = Paint.Style.STROKE; p.strokeWidth = h * .025f; p.color = Color.WHITE; if (f > 0) k.drawArc(RectF(w / 2 - h * .235f, h * .125f, w / 2 + h * .235f, h * .595f), -90f, 360 * f, false, p); t(k, "SOS", .395f, .13f, Color.WHITE, true); t(k, "Segure 2 segundos", .675f, .062f, Cores.FRACO); bot(k, "Tocar o celular", .74f, 0xFF242C4E.toInt(), Cores.CLARO); if (f >= 1) { segura = 0; manda("/rumo/sos") } else if (f > 0) postInvalidateOnAnimation() } }
+        val n = paginas().size; if (n > 1) for (j in 0 until n) { val a = Math.toRadians((j - (n - 1) / 2.0) * 6); p.style = Paint.Style.FILL; p.color = if (j == i) Color.WHITE else 0x77FFFFFF; k.drawCircle(w / 2 + cos(a).toFloat() * h * .478f, h / 2 + sin(a).toFloat() * h * .478f, h * if (j == i) .012f else .008f, p) }
+        if (SystemClock.elapsedRealtime() < ateRecado) { p.style = Paint.Style.FILL; p.color = 0xF2202849.toInt(); k.drawRoundRect(w * .07f, h * .41f, w * .93f, h * .59f, h * .08f, h * .08f, p); t(k, recado, .525f, .07f, Color.WHITE, true) } }
+    /** Mapinha com o topo na direção para onde a pessoa olha. */
+    private fun perto(k: Canvas, w: Float, h: Float, rumo: Double) { val l = lugares.getOrNull(escolha); val d = l?.let { Geo.metros(lat, lon, it.lat, it.lon) } ?: 400.0; val alcance = d.coerceIn(220.0, 1100.0) * 1.25; val e = (h * .36f / alcance).toFloat(); val cx = w / 2; val cy = h * .43f; val kx = 111195 * cos(Math.toRadians(lat)); fun x(o: Double) = cx + ((o - lon) * kx).toFloat() * e
+        fun y(a: Double) = cy - ((a - lat) * 111195).toFloat() * e
+        k.save(); k.rotate(-rumo.toFloat(), cx, cy); p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND; p.strokeJoin = Paint.Join.ROUND; val c = Path(); for (nv in listOf(0, 1, 4, 2, 3)) { c.rewind(); ruas.filter { it.nivel == nv }.forEach { r -> c.moveTo(x(r.p[1]), y(r.p[0])); for (j in 2 until r.p.size step 2) c.lineTo(x(r.p[j + 1]), y(r.p[j])) }; p.strokeWidth = h * floatArrayOf(.004f, .009f, .016f, .02f, .006f)[nv]; p.color = intArrayOf(0xFF1D2540.toInt(), 0xFF28325A.toInt(), 0xFF3C4A80.toInt(), 0xFF8A6A45.toInt(), 0xFF6F7FD0.toInt())[nv]; k.drawPath(c, p) }
+        if (l != null) { p.color = cor; p.strokeWidth = h * .008f; p.pathEffect = DashPathEffect(floatArrayOf(h * .02f, h * .02f), 0f); k.drawLine(cx, cy, x(l.lon), y(l.lat), p); p.pathEffect = null }; p.style = Paint.Style.FILL; lugares.forEachIndexed { j, q -> val s = j == escolha; p.color = q.tipo.cor; if (s) { p.color = Color.WHITE; k.drawCircle(x(q.lon), y(q.lat), h * .032f, p); p.color = q.tipo.cor }; k.drawCircle(x(q.lon), y(q.lat), h * if (s) .025f else .014f, p) }; k.restore()
+        p.color = cor; k.drawPath(Path().apply { moveTo(cx, cy - h * .045f); lineTo(cx + h * .03f, cy + h * .03f); lineTo(cx, cy + h * .013f); lineTo(cx - h * .03f, cy + h * .03f); close() }, p)
+        p.shader = LinearGradient(0f, h * .54f, 0f, h * .66f, 0x00000000, 0xF2000000.toInt(), Shader.TileMode.CLAMP); k.drawRect(0f, h * .54f, w, h, p); p.shader = null
+        if (l == null) { t(k, if (semLocal && !temLocal) "Permitir localização" else if (!temLocal) "Esperando o GPS" else estado, .74f, .07f, forte = true); if (temLocal && estado != "Procurando...") t(k, "Toque para tentar", .83f, .055f, Cores.FRACO) } else { t(k, l.nome, .69f, .075f, forte = true); t(k, "${Geo.distancia(d)}, ${Geo.aPe(d)} min a pé", .765f, .06f, Cores.FRACO); bot(k, "Rota", .8f, cor, 0xFF15100A.toInt()) } }
+}
