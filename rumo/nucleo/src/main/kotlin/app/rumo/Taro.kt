@@ -23,10 +23,10 @@ Um homem suspenso por um pé, com luz em volta da cabeça e rosto calmo.|Sabedor
 A morte a cavalo leva a bandeira da rosa branca. Ao fundo nasce o Sol.|Fim, perda, mudança que não volta.|Inércia, sono, estagnação, esperança desfeita.
 Um anjo passa a água de uma taça a outra, com um pé na terra e outro na água.|Economia, moderação, boa administração, acomodação.|Desunião, combinações infelizes, interesses que competem.
 O diabo sobre um pedestal. Duas figuras presas por correntes frouxas.|Força, veemência, esforço extraordinário, fatalidade que nem sempre é má.|Fraqueza, mesquinharia, cegueira.
-Um raio derruba a coroa da torre e duas pessoas caem.|Aflição, adversidade, engano, queda imprevista.|O mesmo em menor grau. Também opressão.
+Um raio derruba a coroa da torre e duas pessoas caem.|Aflição, adversidade, engano, queda imprevista.|Queda e aflição em menor grau. Também opressão.
 Uma mulher ajoelhada derrama água na terra e no lago, sob oito estrelas.|Perda, privação. Outra leitura: esperança e bom futuro.|Arrogância, impotência.
 A Lua entre duas torres. Um cão, um lobo e um lagostim que sai da água.|Inimigos ocultos, perigo, engano, erro, forças ocultas.|Instabilidade, silêncio, enganos menores.
-Uma criança nua em um cavalo branco, com girassóis atrás do muro.|Felicidade material, casamento feliz, contentamento.|O mesmo, em menor grau.
+Uma criança nua em um cavalo branco, com girassóis atrás do muro.|Felicidade material, casamento feliz, contentamento.|Felicidade e contentamento em menor grau.
 Um anjo toca a trombeta e as pessoas se levantam dos túmulos.|Mudança de posição, renovação, resultado.|Fraqueza, simplicidade. Também deliberação e sentença.
 Uma dançarina dentro da coroa de louros, com os quatro seres nos cantos.|Êxito certo, recompensa, viagem, mudança de lugar.|Inércia, estagnação, permanência.
 Uma mão sai da nuvem e segura um bastão que brota.|Criação, invenção, começo, nascimento, origem, fortuna.|Queda, declínio, alegria encoberta.

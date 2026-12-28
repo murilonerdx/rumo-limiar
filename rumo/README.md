@@ -22,7 +22,7 @@ There are two editions built from the same code:
 | SOS with encrypted live location | yes | yes, without the phone, when the watch has internet |
 | Theft protection, daily path | yes | ring the phone |
 | Ritual mode with a candle, best moment, tarot, runes and pendulum, diary | candle, tarot, diary | yes |
-| All 78 tarot cards with art, meanings and spreads (cards drawn on the watch show up here) | yes | draw only |
+| All 78 tarot cards with art, meanings and spreads (cards drawn on the watch show up here) | yes | draw, art and meaning |
 | 72 angels and 72 Goetia spirits, with their place in the sky right now | yes | no |
 | Eclipses until 2045 and pointing at planets | alerts only | yes |
 | Alerts: eclipses, retrograde stations, void of course Moon, transits to the birth chart | yes | yes |

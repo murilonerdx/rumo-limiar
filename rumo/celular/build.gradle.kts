@@ -16,7 +16,7 @@ android {
         create("astral") { applicationId = "app.rumo.astral"; versionCode = 3; versionName = "1.2"; resValue("string", "app", "Rumo Astral") }
     }
     for (e in listOf("completo", "astral")) { sourceSets[e].java.srcDir("../edicao/$e/kotlin"); sourceSets[e].res.srcDir("../edicao/$e/res") }
-    sourceSets["main"].res.srcDir("../comum/res")
+    sourceSets["main"].res.srcDir("../comum/res"); sourceSets["main"].assets.srcDir("../comum/assets")
     sourceSets["main"].java.srcDir("../comum/kotlin")
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
