@@ -13,7 +13,13 @@ Você instala os dois juntos ou só um. Cada um funciona sem o outro. Os apps e 
 
 ## Instalar
 
-**[Manual passo a passo com imagens](docs/INSTALAR.md)** · [Relógios que funcionam](docs/INSTALAR.md#relógios-e-celulares-que-funcionam) · [Baixar](https://github.com/murilonerdx/rumo-limiar/tree/main/downloads)
+**[Manual passo a passo com imagens](docs/INSTALAR.md)** · [Relógios que funcionam](docs/INSTALAR.md#relógios-e-celulares-que-funcionam)
+
+**⬇️ Baixar direto**
+
+- **[RumoLimiar.exe](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/RumoLimiar.exe)** (70 MB): programa para Windows que instala tudo. Comece por aqui.
+- [lucido-installer.zip](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/lucido-installer.zip) (37 MB): pacote completo, para instalar à mão
+- Só no celular: [Rumo](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/rumo-phone.apk) (36 MB) · [Limiar](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/limiar-phone.apk) (6 MB)
 
 Baixe o `RumoLimiar.exe` e abra: ele acha o relógio no Wi-Fi e instala tudo. Para fazer à mão, use o `lucido-installer.zip`. Você precisa de um computador com Windows e de um relógio com Wear OS 3 ou mais novo, como o Galaxy Watch4 em diante. O celular precisa de Android 9 ou mais novo.
 

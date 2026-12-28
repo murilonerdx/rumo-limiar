@@ -4,6 +4,12 @@
 
 This guide installs and sets up **Rumo** (sky, tarot, rituals and daily tools) and **Limiar** (lucid dreams) on your phone and watch. It takes about 15 minutes. The pictures of system menus are illustrations: names may vary a little between devices.
 
+**⬇️ Direct download**
+
+- **[RumoLimiar.exe](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/RumoLimiar.exe)** (70 MB): Windows program that installs everything. Start here.
+- [lucido-installer.zip](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/lucido-installer.zip) (37 MB): full package, to install by hand
+- Phone only: [Rumo](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/rumo-phone.apk) (36 MB) · [Limiar](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/limiar-phone.apk) (6 MB)
+
 **On this page**
 
 - [Watches and phones that work](#watches-and-phones-that-work)
@@ -128,7 +134,7 @@ Turn off debugging on the watch, for safety and to save battery. Then go to [Cho
 
 ![Extracted folder with install.bat and the question about what to install](images/en/start.png)
 
-1. Download `lucido-installer.zip` from [downloads](https://github.com/murilonerdx/rumo-limiar/tree/main/downloads).
+1. Download [lucido-installer.zip](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/lucido-installer.zip).
 2. Right-click the ZIP and choose **Extract All**.
 3. Open `install.bat`. If Windows warns you, click **More info** and **Run anyway**.
 4. Type **1** for both apps, **2** for Rumo only or **3** for Limiar only.
@@ -235,7 +241,7 @@ Turn off **Wireless debugging** on the watch and **USB debugging** on the phone.
 
 ## Without a computer
 
-On the phone, download `rumo-phone.apk` or `limiar-phone.apk` from [downloads](https://github.com/murilonerdx/rumo-limiar/tree/main/downloads), open the file and allow the installation. The watch still needs a computer.
+On the phone, download [rumo-phone.apk](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/rumo-phone.apk) or [limiar-phone.apk](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/limiar-phone.apk), open the file and allow the installation. The watch still needs a computer.
 
 ## Update and uninstall
 

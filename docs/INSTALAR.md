@@ -4,6 +4,12 @@
 
 Este manual instala e configura o **Rumo** (céu, tarô, rituais e dia a dia) e o **Limiar** (sonho lúcido) no celular e no relógio. Leva uns 15 minutos. As imagens dos menus do sistema são ilustrações: os nomes podem mudar um pouco de um aparelho para outro.
 
+**⬇️ Baixar direto**
+
+- **[RumoLimiar.exe](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/RumoLimiar.exe)** (70 MB): programa para Windows que instala tudo. Comece por aqui.
+- [lucido-installer.zip](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/lucido-installer.zip) (37 MB): pacote completo, para instalar à mão
+- Só no celular: [Rumo](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/rumo-phone.apk) (36 MB) · [Limiar](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/limiar-phone.apk) (6 MB)
+
 **Nesta página**
 
 - [Relógios e celulares que funcionam](#relógios-e-celulares-que-funcionam)
@@ -128,7 +134,7 @@ Desligue a depuração no relógio, para segurança e para poupar bateria. Depoi
 
 ![Pasta extraída com instalar.bat e a pergunta sobre o que instalar](images/pt/start.png)
 
-1. Baixe o `lucido-installer.zip` em [downloads](https://github.com/murilonerdx/rumo-limiar/tree/main/downloads).
+1. Baixe o [lucido-installer.zip](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/lucido-installer.zip).
 2. Clique com o botão direito no ZIP e escolha **Extrair tudo**.
 3. Abra `instalar.bat`. Se o Windows avisar, clique em **Mais informações** e **Executar assim mesmo**.
 4. Digite **1** para instalar os dois, **2** só para o Rumo ou **3** só para o Limiar.
@@ -235,7 +241,7 @@ Desligue a **Depuração sem fio** no relógio e a **Depuração USB** no celula
 
 ## Sem computador
 
-No celular, baixe `rumo-phone.apk` ou `limiar-phone.apk` em [downloads](https://github.com/murilonerdx/rumo-limiar/tree/main/downloads), abra o arquivo e permita a instalação. O relógio ainda precisa do computador.
+No celular, baixe [rumo-phone.apk](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/rumo-phone.apk) ou [limiar-phone.apk](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/limiar-phone.apk), abra o arquivo e permita a instalação. O relógio ainda precisa do computador.
 
 ## Atualizar e desinstalar
 

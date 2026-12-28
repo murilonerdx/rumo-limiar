@@ -13,7 +13,13 @@ They install together or separately, and each one works without the other. Both 
 
 ## Install
 
-**[Step-by-step guide with pictures](docs/INSTALL.md)** · [Which watches work](docs/INSTALL.md#watches-and-phones-that-work) · [Download](https://github.com/murilonerdx/rumo-limiar/tree/main/downloads)
+**[Step-by-step guide with pictures](docs/INSTALL.md)** · [Which watches work](docs/INSTALL.md#watches-and-phones-that-work)
+
+**⬇️ Direct download**
+
+- **[RumoLimiar.exe](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/RumoLimiar.exe)** (70 MB): Windows program that installs everything. Start here.
+- [lucido-installer.zip](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/lucido-installer.zip) (37 MB): full package, to install by hand
+- Phone only: [Rumo](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/rumo-phone.apk) (36 MB) · [Limiar](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/limiar-phone.apk) (6 MB)
 
 Download `RumoLimiar.exe` and open it: it finds the watch on the Wi-Fi and installs everything. To do it by hand, use `lucido-installer.zip`. You need a Windows computer and a watch with Wear OS 3 or newer, such as Galaxy Watch4 and later. The phone needs Android 9 or newer.
 
