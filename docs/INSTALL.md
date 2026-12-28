@@ -175,7 +175,9 @@ Already paired this watch with this computer? Type **P**.
 
 ![Rumo Mapa, with the live sky chart](images/en/mapa.jpg)
 
-**Rumo Mapa** shows the current sky chart in the background, with the planets in their real places, and on top the Moon, the planetary hour, the Moon sign and the lunar mansion. Tapping each part opens its page in the app. The chart updates every 10 minutes and needs the Rumo app on the watch.
+**Rumo Mapa** shows the current sky chart in the background, with the planets in their real places, and on top the Moon, the planetary hour, the Moon sign and the lunar mansion. Tapping each part opens its page in the app. The face works out the Moon and the planets by itself, even without the app. The planetary hour and the mansion come from the Rumo app on the watch; without it, the planet of the day and the date show instead.
+
+The small icon at the top and the orange dot on the left are the watch's own signs: Do Not Disturb and an unread notification.
 
 1. Press the top button to go back to the watch face.
 2. Press and hold the screen, swipe to the end and tap **Add**.

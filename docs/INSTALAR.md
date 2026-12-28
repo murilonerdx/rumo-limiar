@@ -175,7 +175,9 @@ Já pareou este relógio com este computador? Digite **P**.
 
 ![Rumo Mapa, com o mapa astral ao vivo](images/pt/mapa.jpg)
 
-O **Rumo Mapa** mostra no fundo o mapa astral de agora, com os planetas no lugar certo, e em cima a Lua, a hora planetária, o signo da Lua e a mansão lunar. Tocar em cada parte abre a página dela no app. O mapa é atualizado a cada 10 minutos e precisa do app Rumo no relógio.
+O **Rumo Mapa** mostra no fundo o mapa astral de agora, com os planetas no lugar certo, e em cima a Lua, a hora planetária, o signo da Lua e a mansão lunar. Tocar em cada parte abre a página dela no app. A Lua e os planetas o próprio mostrador calcula, mesmo sem o app. A hora planetária e a mansão vêm do app Rumo no relógio; sem ele, aparecem o planeta do dia e a data.
+
+O ícone pequeno no alto e o ponto laranja na esquerda são avisos do próprio relógio: modo Não perturbe e notificação não lida.
 
 1. Aperte o botão de cima para voltar à tela da hora.
 2. Segure o dedo na tela, deslize até o fim e toque em **Adicionar**.

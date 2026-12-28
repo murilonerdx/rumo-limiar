@@ -42,7 +42,7 @@ There are two editions built from the same code:
 - `celular/`, `relogio/`: phone and watch apps
 - `mostrador/`: watch face in Watch Face Format, resources only, Wear OS 4 or newer
 - `ponteiros/`: standalone analog watch face (`app.rumo.ponteiros`), customizable on the watch, no permissions, works without the Rumo app. `python3 gera.py` writes the face definition; `PonteirosTest` draws the art
-- `mapa/`: analog watch face (`app.rumo.mapa`) with the live sky chart behind it. The Rumo app on the watch sends the chart, the Moon and the planetary hour. `MapaTest` draws the art
+- `mapa/`: analog watch face (`app.rumo.mapa`) with the signs and the planets around the dial. The formulas live in `gera.py`, so the Moon and the planets work without the app (within 3 degrees; the Moon assumes Brasilia time and can be off by up to about 8 degrees elsewhere). `MapaTest` checks them against the app and draws the art
 - `servidor/`: SQL for the location server and its tests
 - `../install/`: Windows installer for Rumo and Limiar
 
