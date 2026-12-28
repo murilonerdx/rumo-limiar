@@ -1,0 +1,51 @@
+name: Windows installer
+# Runs the installer program on a real Windows: tests, the Google tool, the window and closing. The apps are not included here.
+on:
+  push:
+    paths: ["install/app/**", ".github/workflows/windows.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run: { shell: pwsh, working-directory: install/app }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: install/app/go.mod, cache-dependency-path: install/app/go.sum }
+      - run: go vet ./... && go test ./...
+      - run: go build -trimpath -ldflags "-s -w -H windowsgui" -o RumoLimiar.exe .
+      - name: Use the program
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:RUMO_SEM_JANELA = '1'; $env:RUMO_PASTA = "$env:RUNNER_TEMP\r1"
+          $p = Start-Process .\RumoLimiar.exe -PassThru -RedirectStandardOutput url.txt
+          Start-Sleep 2; $u = [uri](Get-Content url.txt -First 1); $b = "http://$($u.Authority)"; $k = $u.Query
+          if ((Invoke-WebRequest $u).StatusCode -ne 200) { throw 'page' }
+          foreach ($i in 1..12) { Start-Sleep 4; $s = (curl.exe -s -N -m 2 "$b/estado$k") -join "`n"; if ($s -match '"ferramenta":"ok"') { break } }
+          if ($s -notmatch '"ferramenta":"ok"') { throw "tool: $s" }
+          'Google tool ready'; & "$env:RUMO_PASTA\platform-tools\adb.exe" version
+          $q = Invoke-RestMethod "$b/qr$k" -Method Post -Body '{"apps":["rumo"]}'; "qr error: '$($q.erro)'"; if ($q.erro) { throw 'qr' }
+          Start-Sleep 5; if (-not (Get-Process adb -ErrorAction SilentlyContinue)) { throw 'adb is not running' }
+          Invoke-RestMethod "$b/sair$k" -Method Post -Body '{}' | Out-Null
+          if (-not $p.WaitForExit(20000)) { throw 'did not close' }
+          Start-Sleep 1; if (Get-Process adb -ErrorAction SilentlyContinue) { throw 'adb was left running' }
+          'Closed and left nothing running'
+      - name: Open the window
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:RUMO_PASTA = "$env:RUNNER_TEMP\r2"
+          $p = Start-Process .\RumoLimiar.exe -PassThru; Start-Sleep 20
+          $w = Get-Process msedge, chrome -ErrorAction SilentlyContinue | Where-Object MainWindowTitle; $w | Format-Table Name, MainWindowTitle
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $r = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $i = New-Object System.Drawing.Bitmap $r.Width, $r.Height; [System.Drawing.Graphics]::FromImage($i).CopyFromScreen(0, 0, 0, 0, $i.Size); $i.Save("$pwd\window.png")
+          if ($w.MainWindowTitle -notcontains 'Rumo + Limiar') { throw 'window did not open' }
+          $w | ForEach-Object { $_.CloseMainWindow() | Out-Null }
+          if (-not $p.WaitForExit(40000)) { throw 'did not close with the window' }
+          'Closed with the window'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: window, path: install/app/window.png, if-no-files-found: ignore }

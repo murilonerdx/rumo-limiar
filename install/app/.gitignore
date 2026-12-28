@@ -1,0 +1,3 @@
+# The apps are copied here by install/pack.py before building.
+apps/*.apk
+*.exe
