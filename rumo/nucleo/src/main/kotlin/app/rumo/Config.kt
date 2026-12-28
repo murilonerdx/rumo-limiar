@@ -31,14 +31,18 @@ class Config(texto: String = "{}") {
     var rituais: List<Ritual> get() = j.optJSONArray("rituais")?.let { a -> List(a.length()) { a.getJSONObject(it).let { r -> Ritual(r.getString("n"), r.getInt("f"), r.getInt("s")) } } } ?: emptyList(); set(v) { j.put("rituais", JSONArray(v.map { JSONObject().put("n", it.nome).put("f", it.fase).put("s", it.semana) })) }
     // Nascimento, para signo solar, lunar e ascendente
     var nasceu by V(""); var nasceuLat by V(0.0); var nasceuLon by V(0.0); var nasceuCidade by V("")
+    /** Como ler o zodíaco em todas as telas. */
+    private var escolaT by V("TRADICIONAL"); var escola: Escola get() = Escola.entries.firstOrNull { it.name == escolaT } ?: Escola.TRADICIONAL; set(v) { escolaT = v.name }
+    /** Planetas cujas horas avisam, entre 6h e 23h. */
+    private var avisaHoraT by V(""); var avisaHora: Set<Planeta> get() = avisaHoraT.split(',').mapNotNull { n -> Planeta.entries.firstOrNull { it.name == n } }.toSet(); set(v) { avisaHoraT = v.joinToString(",") { it.name } }
     // Avisos
     var avisaTrabalho by V(true); var antes by V(10); var avisaLua by V(true); var avisaRitual by V(true); var horaRitual by V(540)
     // Ferramentas, na ordem escolhida
-    private var ferramentasT by V("BUSSOLA,LUA,TRABALHO,PERTO,RITUAIS")
+    private var ferramentasT by V("BUSSOLA,LUA,MAGIA,ASTROS,TRABALHO,PERTO,RITUAIS")
     var ferramentas: List<Ferramenta> get() = ferramentasT.split(',').mapNotNull { n -> Ferramenta.entries.firstOrNull { it.name == n } }; set(v) { ferramentasT = v.joinToString(",") { it.name } }
     fun direcao(hoje: LocalDate, z: ZoneId): Pair<Double, String> = when (alvo) { 1 -> (Ceu.nascer(hoje, z, lat, lon)?.let { Ceu.sol(it, lat, lon).azimute } ?: 90.0) to "Nascer do sol"; 2 -> 0.0 to "Norte"; 3 -> 180.0 to "Sul"; 4 -> 270.0 to "Oeste"; 5 -> Ceu.volta(grau.toDouble()) to "$grau°"; else -> 90.0 to "Leste" }
 }
-enum class Ferramenta(val nome: String) { BUSSOLA("Bússola"), LUA("Lua e céu"), TRABALHO("Trabalho"), PERTO("Lugares por perto"), RITUAIS("Rituais") }
+enum class Ferramenta(val nome: String) { BUSSOLA("Bússola"), LUA("Lua e céu"), MAGIA("Painel mágico"), ASTROS("Mapa astral de agora"), TRABALHO("Trabalho"), PERTO("Lugares por perto"), RITUAIS("Rituais") }
 
 data class Aviso(val quando: Long, val titulo: String, val texto: String)
 object Avisos {
@@ -53,7 +57,8 @@ object Avisos {
             val v = if (n >= 2) b[1] + t.pausa else t.v; if (n <= 2 && t.pausa > 0) r += Aviso(em(v - 5), "Almoço acabando", "Volta às ${hm(v)}.")
             val s = when { n == 0 -> t.s; n == 1 -> b[0] + t.jornada + t.pausa; n == 2 -> b[1] + t.pausa + t.jornada - (b[1] - b[0]); n == 3 -> b[2] + t.jornada - (b[1] - b[0]); else -> null }
             if (s != null) r += Aviso(em(s), "Hora de sair", "Jornada de ${dur(t.jornada)} completa. Bata o ponto.") }
-        if (c.avisaLua) for (f in listOf(Fase.NOVA, Fase.CHEIA)) if (Rituais.faseNoDia(f, d, z)) r += Aviso(em(c.horaRitual), "Hoje é ${f.nome.lowercase()}", "Lua em ${Ceu.signo(Ceu.lua(em(c.horaRitual)).first)}.")
+        if (c.avisaLua) for (f in listOf(Fase.NOVA, Fase.CHEIA)) if (Rituais.faseNoDia(f, d, z)) r += Aviso(em(c.horaRitual), "Hoje é ${f.nome.lowercase()}", "Lua em ${Ceu.signo(Astros.lon(Astro.LUA, em(c.horaRitual), c.escola))}.")
         if (c.avisaRitual) c.rituais.filter { Rituais.serve(it, d, z) && !(it.semana == 0 && it.fase <= 1) }.forEach { r += Aviso(em(c.horaRitual) + 1000, it.nome, "Hoje é um dia que você escolheu para este ritual.") }
+        if (c.avisaHora.isNotEmpty()) Ceu.horas(d, z, c.lat, c.lon).filter { it.planeta in c.avisaHora && it.ini >= em(360) && it.ini < em(1380) }.forEach { r += Aviso(it.ini, "Hora ${Magia.doPlaneta(it.planeta)}", "Favorece ${Magia.de(it.planeta).favorece}.") }
         return r }
 }

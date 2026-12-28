@@ -3,7 +3,7 @@ plugins { id("com.android.application"); kotlin("android") }
 android {
     namespace = "app.rumo"
     compileSdk = 35
-    defaultConfig { applicationId = "app.rumo"; minSdk = 30; targetSdk = 35; versionCode = 1001; versionName = "1.0" }
+    defaultConfig { applicationId = "app.rumo"; minSdk = 30; targetSdk = 35; versionCode = 1002; versionName = "1.1" }
     // Celular e relógio precisam da mesma chave para conversar.
     val segredo = rootProject.extra["segredo"] as (String) -> String
     if (segredo("LIMIAR_KEYSTORE_PASSWORD").isNotEmpty()) signingConfigs { create("dono") { storeFile = rootProject.file("limiar.keystore"); storePassword = segredo("LIMIAR_KEYSTORE_PASSWORD"); keyAlias = "limiar"; keyPassword = segredo("LIMIAR_KEYSTORE_PASSWORD") } }

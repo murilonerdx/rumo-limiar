@@ -6,6 +6,9 @@ A configurable everyday companion for Android phones and Wear OS watches. The in
 | --- | --- | --- |
 | Compass to east, sunrise or any bearing (true north) | yes | yes |
 | Moon phase, signs, sunrise, sunset and planetary hours, computed offline | yes | summary |
+| Live sky chart: traditional, tropical or sidereal (Lahiri), with dignities, aspects and houses | yes | yes |
+| Magic panel: planet of the day and hour, Moon sign, void of course, 28 lunar mansions and correspondences | yes | yes |
+| Birth chart and today's contacts with it | yes | no |
 | Work clock, balance, payday, holidays and vacation | yes | clock in and out |
 | Nearby subway, food, pharmacies and more on a 3D map, with walking route | yes | radar with streets |
 | Ritual dates (tradition only, no promised results) | yes | next dates |
@@ -23,7 +26,8 @@ A configurable everyday companion for Android phones and Wear OS watches. The in
 
 ```
 gradle :nucleo:test :celular:testReleaseUnitTest :relogio:testReleaseUnitTest
-gradle :celular:assembleRelease :relogio:assembleRelease
+gradle :celular:assembleRelease :relogio:assembleRelease   # APK
+gradle :celular:bundleRelease :relogio:bundleRelease       # Google Play
 servidor/testar.sh   # needs a local PostgreSQL
 ```
 
@@ -43,4 +47,4 @@ To load the map and find places, the app requests map tiles for the surrounding 
 
 ## Credits
 
-Map: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Walking routes: OSRM hosted by FOSSGIS. Ritual correspondences: *The Key of Solomon*, ed. Mathers, book I, chapter 2.
+Map: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Walking routes: OSRM hosted by FOSSGIS. Ritual correspondences: *The Key of Solomon*, ed. Mathers, book I, chapters 2 and 18. Lunar mansions and correspondences: Agrippa, *Three Books of Occult Philosophy*. Planet positions: JPL approximate elements (Standish), within 0.2 degrees from 1930 to 2050 in the tests. Symbols: outlines from DejaVu Sans.

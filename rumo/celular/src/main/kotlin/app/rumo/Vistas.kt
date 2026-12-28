@@ -36,3 +36,11 @@ class Anel(c: Context) : View(c) { var parte = 0f; var cor = 0; var grande = "";
     override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), (190 * dp).toInt())
     override fun onDraw(k: Canvas) { val r = height / 2f - 12 * dp; val x = width / 2f; val y = height / 2f; val o = RectF(x - r, y - r, x + r, y + r); p.strokeWidth = 13 * dp; p.color = 0xFF2A335A.toInt(); k.drawArc(o, 0f, 360f, false, p); p.color = cor; if (parte > 0) k.drawArc(o, -90f, 360 * parte.coerceAtMost(1f), false, p)
         Desenho.escreve(k, grande, x, y + 6 * sp, r * 1.5f, Desenho.tinta(Cores.CLARO, 31 * sp, true)); Desenho.escreve(k, pequeno, x, y + 30 * sp, r * 1.5f, Desenho.tinta(Cores.FRACO, 14 * sp)) } }
+/** Roda do céu. Tocar em um astro avisa quem usa a tela. */
+class VistaRoda(c: Context) : View(c) { var mapa: Mapa24? = null; var cor = 0; var foco: Astro? = null
+    override fun onMeasure(w: Int, h: Int) { val l = MeasureSpec.getSize(w); setMeasuredDimension(l, minOf(l, (460 * resources.displayMetrics.density).toInt())) }
+    override fun onDraw(k: Canvas) { mapa?.let { Desenho.roda(k, width / 2f, height / 2f, minOf(width, height) / 2f - 2, it, cor, foco) } } }
+class VistaHoras(c: Context) : View(c) { var horas = emptyList<HoraPlanetaria>(); var agora = 0L; var planeta = Planeta.SOL; var fim = ""; private val dp = resources.displayMetrics.density; private val sp = resources.displayMetrics.scaledDensity
+    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(MeasureSpec.getSize(w), (210 * dp).toInt())
+    override fun onDraw(k: Canvas) { val x = width / 2f; val y = height / 2f; val r = height / 2f - 4 * dp; Desenho.anelHoras(k, x, y, r, horas, agora); val c = Desenho.corDe(planeta); Glifos.astro(k, Astro.de(planeta), x, y - 26 * dp, 50 * dp, c); Desenho.escreve(k, "Hora ${Magia.doPlaneta(planeta)}", x, y + 26 * dp, r * 1.4f, Desenho.tinta(Cores.CLARO, 18 * sp, true)); Desenho.escreve(k, fim, x, y + 48 * dp, r * 1.2f, Desenho.tinta(Cores.FRACO, 14 * sp)) } }
+class VistaGlifo(c: Context, private val a: Astro) : View(c) { override fun onDraw(k: Canvas) = Glifos.astro(k, a, width / 2f, height / 2f, minOf(width, height) * .72f, Desenho.corDe(a)) }

@@ -18,7 +18,7 @@ object Ceu {
     private fun rad(x: Double) = x * PI / 180; private fun gr(x: Double) = x * 180 / PI
     fun volta(x: Double) = ((x % 360) + 360) % 360
     private fun jd(ms: Long) = ms / 86_400_000.0 + 2440587.5
-    private fun seculos(ms: Long) = (jd(ms) + 69.0 / 86400 - 2451545) / 36525
+    internal fun seculos(ms: Long) = (jd(ms) + 69.0 / 86400 - 2451545) / 36525
     private fun obliq(t: Double) = 23.43929 - 0.0130042 * t
 
     fun lonSol(ms: Long): Double { val t = seculos(ms); val m = rad(357.52911 + 35999.05029 * t); val c = (1.914602 - 0.004817 * t) * sin(m) + (0.019993 - 0.000101 * t) * sin(2 * m) + 0.000289 * sin(3 * m)
@@ -40,12 +40,12 @@ object Ceu {
     fun iluminada(ms: Long): Double { val (l, b) = lua(ms); return (1 - cos(rad(b)) * cos(rad(l - lonSol(ms)))) / 2 }
     fun nomeFase(ms: Long): String { val a = angulo(ms); Fase.entries.forEach { if (abs((a - it.grau + 540) % 360 - 180) < 6.1) return it.nome }; return when { a < 90 -> "Crescente"; a < 180 -> "Crescente gibosa"; a < 270 -> "Minguante gibosa"; else -> "Minguante" } }
     private fun acha(de: Long, ate: Long, f: (Long) -> Double): Long { var a = de; var b = ate; val s = f(a) > 0; while (b - a > 500) { val m = (a + b) / 2; if (f(m) > 0 == s) a = m else b = m }; return b }
-    private fun quandoAngulo(de: Long, alvo: Double, passo: Long, f: (Long) -> Double): Long { fun d(t: Long) = (f(t) - alvo + 540) % 360 - 180
+    fun quando(de: Long, alvo: Double, passo: Long, f: (Long) -> Double): Long { fun d(t: Long) = (f(t) - alvo + 540) % 360 - 180
         var t = de; while (true) { val n = t + passo; if (d(t) < 0 && d(n) >= 0 && d(n) - d(t) < 90) return acha(t, n, ::d); t = n } }
-    fun proxima(f: Fase, de: Long) = quandoAngulo(de, f.grau, DIA / 4, ::angulo)
+    fun proxima(f: Fase, de: Long) = quando(de, f.grau, DIA / 4, ::angulo)
     fun proximas(de: Long) = Fase.entries.map { it to proxima(it, de) }.sortedBy { it.second }
     /** Quando a Lua entra no próximo signo. */
-    fun trocaSigno(de: Long) = quandoAngulo(de, ((lua(de).first / 30).toInt() + 1) % 12 * 30.0, DIA / 12) { lua(it).first }
+    fun trocaSigno(de: Long) = quando(de, ((lua(de).first / 30).toInt() + 1) % 12 * 30.0, DIA / 12) { lua(it).first }
 
     private fun sideral(ms: Long) = volta(280.46061837 + 360.98564736629 * (jd(ms) - 2451545))
     private fun posicao(lo: Double, la: Double, ms: Long, lat: Double, lon: Double): Posicao { val o = rad(obliq(seculos(ms))); val l = rad(lo); val b = rad(la)
@@ -68,6 +68,8 @@ object Ceu {
         return List(24) { i -> val dia = i < 12; val base = if (dia) a else b; val passo = (if (dia) b - a else c - b) / 12.0; val k = i % 12; HoraPlanetaria(Planeta.entries[(p0 + i) % 7], base + (passo * k).toLong(), base + (passo * (k + 1)).toLong(), dia) } }
     fun horaAgora(ms: Long, z: ZoneId, lat: Double, lon: Double): HoraPlanetaria? { val d = Instant.ofEpochMilli(ms).atZone(z).toLocalDate(); return (horas(d.minusDays(1), z, lat, lon) + horas(d, z, lat, lon)).firstOrNull { ms >= it.ini && ms < it.fim } }
 
+    /** Grau do zodíaco no ponto mais alto do céu. */
+    fun meioDoCeu(ms: Long, lon: Double): Double { val r = rad(volta(sideral(ms) + lon)); return volta(gr(atan2(sin(r), cos(r) * cos(rad(obliq(seculos(ms))))))) }
     /** Grau do zodíaco que nasce no horizonte leste. */
     fun ascendente(ms: Long, lat: Double, lon: Double): Double { val r = rad(volta(sideral(ms) + lon)); val o = rad(obliq(seculos(ms))); return volta(gr(atan2(cos(r), -(sin(r) * cos(o) + tan(rad(lat)) * sin(o))))) }
 }
