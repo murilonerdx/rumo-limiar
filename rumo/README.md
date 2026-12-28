@@ -1,5 +1,9 @@
 # Rumo
 
+[Project home](../README.md) · [How to install](../docs/INSTALL.md) · [Como instalar](../docs/INSTALAR.md)
+
+![Rumo on the watch](../docs/images/rumowatch.jpg)
+
 A configurable everyday companion for Wear OS watches and Android phones. The interface is in Brazilian Portuguese.
 
 The watch app is standalone: home screen with the live sky, round menu, all settings, location, alerts, walking directions and SOS on the wrist. The phone app is optional and adds the 3D map and continuous theft protection.
@@ -26,7 +30,7 @@ There are two editions built from the same code:
 | 72 angels and 72 Goetia spirits, with their place in the sky right now | yes | no |
 | Eclipses until 2045 and pointing at planets | alerts only | yes |
 | Alerts: eclipses, retrograde stations, void of course Moon, transits to the birth chart | yes | yes |
-| Tiles, complications and a watch face | no | yes |
+| Tiles, complications, a digital and an analog watch face | no | yes |
 
 ## Layout
 
@@ -37,7 +41,13 @@ There are two editions built from the same code:
 - `mostrador/`: watch face in Watch Face Format, resources only, Wear OS 4 or newer
 - `ponteiros/`: standalone analog watch face (`app.rumo.ponteiros`), customizable on the watch, no permissions, works without the Rumo app. `python3 gera.py` writes the face definition; `PonteirosTest` draws the art
 - `servidor/`: SQL for the location server and its tests
-- `install/`: Windows installer scripts (`install-watch.bat` for the watch alone)
+- `../install/`: Windows installer for Rumo and Limiar
+
+## Watch faces
+
+![Rumo Ponteiros](../docs/images/faces.jpg)
+
+**Rumo Ponteiros** has 7 colors, 4 backgrounds, 3 hand styles, 3 hour styles, the Moon, a second hand and 3 circles for any data. Everything is changed on the watch.
 
 ## Build and test
 
@@ -45,7 +55,7 @@ There are two editions built from the same code:
 gradle :nucleo:test :celular:testCompletoReleaseUnitTest :relogio:testCompletoReleaseUnitTest
 gradle :celular:testAstralReleaseUnitTest :relogio:testAstralReleaseUnitTest
 gradle :relogio:testCompletoDebugUnitTest                              # also draws the tiles
-gradle :celular:assembleRelease :relogio:assembleRelease :mostrador:assembleRelease               # APKs of both editions
+gradle :celular:assembleRelease :relogio:assembleRelease :mostrador:assembleRelease :ponteiros:assembleRelease               # APKs of both editions
 gradle :celular:bundleAstralRelease :relogio:bundleAstralRelease       # Google Play
 servidor/testar.sh   # needs a local PostgreSQL
 ```

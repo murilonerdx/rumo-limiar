@@ -2,3 +2,4 @@
 .env.*
 secrets.*
 !secrets.example.properties
+dist/

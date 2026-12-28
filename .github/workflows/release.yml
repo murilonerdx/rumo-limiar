@@ -1,14 +1,18 @@
 name: Release
-# Started by hand: Actions > Release > Run workflow. Creates the version tag and publishes the installer.
+# Started by hand: Actions > Release > Run workflow. Creates the version tag and publishes the installer with both apps.
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Project version, such as 1.1.0
+        required: true
 permissions:
   contents: write
 jobs:
   release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -16,10 +20,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.14.9 }
       - name: Test
-        run: gradle --continue :nucleo:test :celular:testReleaseUnitTest :relogio:testReleaseUnitTest
-        working-directory: android
+        run: |
+          (cd android && gradle --continue :nucleo:test :celular:testReleaseUnitTest :relogio:testReleaseUnitTest)
+          (cd rumo && gradle --continue :nucleo:test :celular:testCompletoDebugUnitTest :relogio:testCompletoDebugUnitTest)
       - name: Build
-        working-directory: android
         env:
           LIMIAR_KEYSTORE_BASE64: ${{ secrets.LIMIAR_KEYSTORE_BASE64 }}
           LIMIAR_KEYSTORE_PASSWORD: ${{ secrets.LIMIAR_KEYSTORE_PASSWORD }}
@@ -29,18 +33,14 @@ jobs:
           for s in LIMIAR_KEYSTORE_BASE64 LIMIAR_KEYSTORE_PASSWORD LIMIAR_SUPABASE_URL LIMIAR_SUPABASE_KEY; do
             [ -n "${!s}" ] || { echo "::error::Missing secret: $s"; exit 1; }
           done
-          trap 'rm -f limiar.keystore' EXIT
-          echo "$LIMIAR_KEYSTORE_BASE64" | base64 -d > limiar.keystore
-          gradle --no-configuration-cache :celular:assembleRelease :relogio:assembleRelease
+          trap 'rm -f android/limiar.keystore rumo/limiar.keystore' EXIT
+          for app in android rumo; do echo "$LIMIAR_KEYSTORE_BASE64" | base64 -d > $app/limiar.keystore; done
+          (cd android && gradle --no-configuration-cache :celular:assembleRelease :relogio:assembleRelease)
+          (cd rumo && gradle --no-configuration-cache :celular:assembleCompletoRelease :relogio:assembleCompletoRelease :mostrador:assembleCompletoRelease :ponteiros:assembleRelease)
+          pip install markdown
+          python3 install/pack.py
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          version=$(grep -oP 'versionName = "\K[^"]+' android/celular/build.gradle.kts)
-          mkdir limiar
-          cp android/install/* limiar/
-          cp android/celular/build/outputs/apk/release/celular-release.apk limiar/limiar-phone.apk
-          cp android/relogio/build/outputs/apk/release/relogio-release.apk limiar/limiar-watch.apk
-          cp -r mask limiar/
-          zip -qr limiar-app.zip limiar
-          gh release create "v$version" limiar-app.zip limiar/limiar-phone.apk limiar/limiar-watch.apk --target "$GITHUB_SHA" --title "Limiar $version" --generate-notes
+          VERSION: ${{ inputs.version }}
+        run: gh release create "v$VERSION" dist/lucido-installer.zip dist/*.apk --target "$GITHUB_SHA" --title "Rumo + Limiar $VERSION" --generate-notes

@@ -1,9 +1,0 @@
-RUMO: como instalar (Windows)
-
-1. Extraia o ZIP inteiro em uma pasta.
-2. Ligue a depuracao USB no celular e a depuracao sem fio no relogio.
-3. Abra install.bat e siga a tela.
-4. O relogio ja foi pareado com este computador? Digite P quando pedir.
-
-So no celular: copie rumo-phone.apk para ele e abra o arquivo.
-O Rumo e outro aplicativo: nao mexe no Limiar.

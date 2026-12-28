@@ -1,61 +1,75 @@
-# Limiar
+# Rumo + Limiar
 
-Lucid dream training for Android and Wear OS. The watch estimates when you are in REM sleep, and the phone plays a soft cue you learned before bed. An optional ESP32 mask adds a slow red light.
+**English** · [Português](README.pt-BR.md)
 
-*Limiar* is Portuguese for "threshold". The app is available in **English and Portuguese**.
+![Rumo and Limiar on a watch](docs/images/en/banner.jpg)
 
-> **Safety.** Sounds and light during sleep can make sleep more restless. Do not use without professional advice if you have epilepsy, psychosis, mania or dissociation. Do not use the light if you or a close relative has ever had epilepsy or a seizure. This is a personal project, not a medical device. Lucid dreams are not guaranteed.
+Two apps for Android phones and Wear OS watches, in one project:
 
-## How it works
+- **[Rumo](rumo/README.md), for when you are awake:** the live sky, tarot, rituals, compass, subway, work clock and SOS. In Portuguese.
+- **[Limiar](android/README.md), for when you sleep:** lucid dream training with cues timed to REM sleep. In English and Portuguese.
 
-1. **Before sleep:** a calm voice links a sound to the idea "this may be a dream".
-2. **During the night:** the watch reads movement and heart rate and estimates REM every 30 seconds.
-3. **When REM is likely:** the phone, earbuds or mask play the cue softly. If you move, it stops.
-4. **In the morning:** you report the night, and the app changes at most one setting at a time.
+They install together or separately, and each one works without the other.
 
-## Features
+## Install
 
-- Three modes: cues in REM, wake back to bed, and nap
-- Guided training, 16 imagined places, your own voice, phrase and dream signs
-- Sleep stages, REM pattern and journal, with optional Samsung Health comparison
-- Randomized personal tests, some of them blinded, to find out what works for you
-- Optional encrypted cloud backup without an account
-- Optional light mask with fixed safety limits in the firmware
+**[Step-by-step guide with pictures](docs/INSTALL.md)** · [Download](https://github.com/murilonerdx/lucido/releases/latest)
+
+Download `lucido-installer.zip`, extract it and open `install.bat`. You need a Windows computer and a watch with Wear OS 3 or newer, such as Galaxy Watch4 and later. The phone needs Android 9 or newer.
+
+## Rumo
+
+![Rumo on the watch](docs/images/rumowatch.jpg)
+
+- Live sky chart, Moon, planetary hours, 28 lunar mansions and birth chart, computed on the device
+- All 78 tarot cards with the 1909 art and their meanings, runes, pendulum and candle rituals
+- 72 angels and 72 Goetia spirits, with their place in the sky right now
+- Compass, nearest subway and food, work clock, SOS with encrypted live location
+- An analog watch face you customize on the watch
+
+![Rumo on the phone](docs/images/rumophone.jpg)
+
+![Watch face combinations](docs/images/faces.jpg)
+
+## Limiar
+
+![Limiar on the phone](docs/images/en/limiar.png)
+
+- The watch reads movement and heart rate and estimates REM every 30 seconds
+- The phone, earbuds or an optional ESP32 mask play a soft cue you learned before bed
+- Sleep stages, dream journal and blinded personal tests to find out what works for you
+- Optional encrypted backup without an account
+
+> **Safety.** Sounds and light during sleep can make sleep more restless. Do not use Limiar without professional advice if you have epilepsy, psychosis, mania or dissociation. Do not use the light if you or a close relative has ever had epilepsy or a seizure. It is not a medical device, and lucid dreams are not guaranteed.
 
 ## Repository
 
 | Folder | Content |
 |---|---|
-| `android/celular` | Phone app |
-| `android/relogio` | Wear OS app |
-| `android/nucleo` | Shared logic: detector, training, rules, encryption |
-| `android/install` | Windows installer and guide |
-| `mask` | ESP32-C3 firmware, 3D parts, wiring and safety limits |
-| `rumo` | Rumo, a separate everyday app: compass, moon, work clock, places and live location. See [its README](rumo/README.md) |
-| `detector` | Python training and evaluation of the REM detector |
-| `supabase` | Database for the optional backup and anonymous sharing |
-| `docs/research.md` | What the research supports, and what it does not |
-| `index.html`, `tests` | First visual version, in one file, with its tests (Portuguese only) |
+| [`rumo`](rumo/README.md) | Rumo: phone, watch, two watch faces and location server |
+| [`android`](android/README.md) | Limiar: phone, watch and shared logic |
+| [`mask`](mask/README.md) | Optional light mask: ESP32-C3 firmware, 3D parts and wiring |
+| `install` | Windows installer for both apps, and the script that packs it |
+| `docs` | Installation guides, images and [research notes](docs/research.md) |
+| `detector` | Training and evaluation of the REM detector |
+| `supabase` | Database for the optional Limiar backup |
+| `index.html`, `tests` | First visual version of Limiar, with its tests |
 
 Identifiers and comments in the code are mostly in Portuguese.
 
-## Install
-
-Follow [`android/install/README.txt`](android/install/README.txt). You need Windows, a USB cable and a watch with Wear OS on the same Wi-Fi.
-
-The app follows the phone language. To change it: **Settings > Language**.
-
 ## Build
 
-Requires JDK 17, Gradle 8.14 and Android SDK 35.
+Requires JDK 17, Gradle 8.14 and Android SDK 35. Each app is its own Gradle project:
 
 ```
-cd android
-gradle :nucleo:test :celular:testReleaseUnitTest :relogio:testReleaseUnitTest
-gradle :celular:assembleRelease :relogio:assembleRelease
+cd rumo    && gradle :celular:assembleCompletoRelease :relogio:assembleCompletoRelease :mostrador:assembleCompletoRelease :ponteiros:assembleRelease
+cd android && gradle :celular:assembleRelease :relogio:assembleRelease
+pip install markdown && python3 install/pack.py    # joins everything in lucido-installer.zip
 ```
 
-No passwords or keys are stored in this repository. Without them, the app builds with your local debug key and without the cloud.
+## Keys and secrets
+
+No passwords or keys are stored in this repository. Without them, the apps build with your local debug key and without the cloud.
 
 | Secret | Use |
 |---|---|
@@ -64,62 +78,17 @@ No passwords or keys are stored in this repository. Without them, the app builds
 | `LIMIAR_SUPABASE_URL` | Supabase project address |
 | `LIMIAR_SUPABASE_KEY` | Supabase **publishable** key. Never use the secret key |
 
-- **On GitHub:** Settings > Secrets and variables > Actions. Running the **Release** workflow tests, signs and publishes the app.
-- **On your computer:** copy `android/secrets.example.properties` to `android/secrets.properties` and put the key in `android/limiar.keystore`. Git ignores both.
+- **On GitHub:** Settings > Secrets and variables > Actions. The **Release** workflow tests, signs and publishes both apps.
+- **On your computer:** copy `android/secrets.example.properties` to `secrets.properties` in `android` and in `rumo`, and put the key in `limiar.keystore` in both. Git ignores these files.
 
-The Supabase address and publishable key end up inside the published app, where anyone can read them. The database rules are what protect the data.
-
-Every text is written as `tr("Portuguese", "English")`, side by side. Saved nights always keep the Portuguese names, so changing the language does not affect old data.
-
-## Detector
-
-Trained on 31 nights from [sleep-accel](https://physionet.org/content/sleep-accel/1.0.0/) (Walch et al., ODC-By license). On people left out of training, 60% of cues land in REM, against 37% by clock time alone. Accuracy on Galaxy and Pixel watches is unknown.
-
-```
-pip install numpy scikit-learn
-python detector/baixar.py data && python detector/treinar.py data
-python detector/fases.py data        # sleep stage model for the morning summary
-python detector/sessoes.py data      # wake-up time and nap evaluation
-python detector/exigencia.py data    # threshold learned for each person
-python detector/ciclo.py data        # an attempt that did not improve the detector
-python detector/pessoal.py hypnograms  # does REM timing repeat? Uses SC4*Hypnogram.edf from Sleep-EDF
-python detector/poder.py             # how many nights the personal test needs
-node detector/lugares.js             # copies the scenes from index.html to the app
-```
-
-`treinar.py` writes `modelo_rem.txt` and `noite_teste.csv`. Copy them to `android/nucleo/src/main/resources` and `src/test/resources`.
-
-## Cloud backup
-
-Optional and off by default. The phone encrypts nights, journal and settings (AES-256-GCM) with a recovery code that only the user has. Audio is never sent.
-
-- `supabase/limiar.sql`: tables and functions. Everything starts with `limiar_`, because the project is shared with other apps. Nobody accesses the tables directly.
-- `supabase/testar.sh`: checks the SQL on a temporary Postgres.
-- `LIMIAR_NUVEM=1 gradle :celular:testReleaseUnitTest --tests '*NuvemTest*'`: tests against the real cloud and deletes what it created.
-- Limits: 10 MB per person, 100 MB in total and 100 new backups per day.
-
-## Anonymous sharing
-
-Optional, separate from the backup and off by default. It sends only numbers from nights with Samsung Health stages, without dates or text. The server rejects any text.
-
-- `supabase/doacoes.sql`: table, functions and limits (400 nights per person, 500 per day, 50 MB).
-- `python detector/doacoes.py nights.csv data`: evaluates the detector on shared nights. Do not store the exported file in the repository.
-
-## Visual version tests
-
-Require Node and Playwright.
-
-```
-node tests/regras.js          # script, safety, journal, cards, night watch
-node tests/audio.js           # frequencies, duration, peaks and final silence
-node tests/flash.js fogo      # flashes in a full session (eter, ar, fogo, agua, terra, controle)
-node tests/flash.js lugar:ponte
-node tests/cenarios.js folder # scenes
-node tests/sessao.js 30       # full session at 30x speed
-node tests/fumaca.js folder   # screenshots of each scene
-```
+The Supabase address and publishable key end up inside the published apps, where anyone can read them. The database rules are what protect the data.
 
 ## Status
 
-- Unit and simulated-night tests pass, and the firmware compiles.
-- **Not yet verified:** real phones and watches, a built mask, and whether the app increases lucid dreams.
+- Automated tests pass, the watch faces pass Google's format validator and the mask firmware compiles.
+- Tarot, runes and pendulum are random draws. Astrology, angels and spirits show what traditional books say, without promised results.
+- **Still being tested on real devices.** Not yet verified: the latest Rumo version on a watch, a built mask, and whether Limiar increases lucid dreams.
+
+## Credits
+
+Sources and licenses are listed in [Rumo](rumo/README.md#credits) and in the [research notes](docs/research.md). REM detector data: [sleep-accel](https://physionet.org/content/sleep-accel/1.0.0/), Walch et al., ODC-By.
