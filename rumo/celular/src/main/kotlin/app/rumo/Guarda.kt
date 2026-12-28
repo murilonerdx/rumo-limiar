@@ -21,7 +21,7 @@ class Guarda : Service() {
     override fun onBind(i: Intent?) = null
     override fun onCreate() { super.onCreate(); onde = Onde(this) }
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int { val p = prefs(this); if (!precisa(this) || !onde.pode()) { ativo = false; stopSelf(); return START_NOT_STICKY }
-        val sos = p.getBoolean("sos", false); val n = Notification.Builder(this, "guarda").setSmallIcon(R.drawable.icone).setOngoing(true).setContentIntent(Despertador.abre(this)).setContentTitle(if (sos) "SOS ligado" else if (p.contains("codigo")) "Proteção ligada" else "Gravando seu trajeto").setContentText(if (p.contains("codigo")) "Sua posição vai cifrada para quem tem o código." else "Fica só neste celular.").build()
+        val sos = p.getBoolean("sos", false); val n = Notification.Builder(this, "guarda").setSmallIcon(R.drawable.aviso).setOngoing(true).setContentIntent(Despertador.abre(this)).setContentTitle(if (sos) "SOS ligado" else if (p.contains("codigo")) "Proteção ligada" else "Gravando seu trajeto").setContentText(if (p.contains("codigo")) "Sua posição vai cifrada para quem tem o código." else "Fica só neste celular.").build()
         try { if (Build.VERSION.SDK_INT >= 29) startForeground(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION) else startForeground(2, n) } catch (e: Exception) { ativo = false; stopSelf(); return START_NOT_STICKY }
         ativo = true; onde.liga(if (sos) 15_000 else 120_000, if (sos) 0f else 40f, ::chegou); mao.removeCallbacksAndMessages(null); mao.post(pulso); return START_STICKY }
     override fun onDestroy() { ativo = false; onde.desliga(); mao.removeCallbacksAndMessages(null); fila.shutdown(); super.onDestroy() }

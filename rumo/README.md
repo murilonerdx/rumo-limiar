@@ -4,6 +4,11 @@ A configurable everyday companion for Wear OS watches and Android phones. The in
 
 The watch app is standalone: home screen with the live sky, round menu, all settings, location and alerts on the wrist. The phone app is optional and adds the 3D map, the theft protection and SOS.
 
+There are two editions built from the same code:
+
+- **completo** (`app.rumo`): everything below.
+- **astral** (`app.rumo.astral`, "Rumo Astral"): the public edition, with only the sky, magic, rituals and compass tools. It has no internet permission and asks only for approximate location. The store listing and privacy policy are in `loja/`.
+
 | Tool | Phone | Watch |
 | --- | --- | --- |
 | Compass to east, sunrise or any bearing (true north) | yes | yes |
@@ -20,6 +25,7 @@ The watch app is standalone: home screen with the live sky, round menu, all sett
 
 - `nucleo/`: plain Kotlin rules (sky, work clock, places, encryption) and their tests
 - `comum/`: code shared by both apps
+- `edicao/`: what differs between the two editions
 - `celular/`, `relogio/`: phone and watch apps
 - `servidor/`: SQL for the location server and its tests
 - `install/`: Windows installer scripts (`install-watch.bat` for the watch alone)
@@ -27,9 +33,10 @@ The watch app is standalone: home screen with the live sky, round menu, all sett
 ## Build and test
 
 ```
-gradle :nucleo:test :celular:testReleaseUnitTest :relogio:testReleaseUnitTest
-gradle :celular:assembleRelease :relogio:assembleRelease   # APK
-gradle :celular:bundleRelease :relogio:bundleRelease       # Google Play
+gradle :nucleo:test :celular:testCompletoReleaseUnitTest :relogio:testCompletoReleaseUnitTest
+gradle :celular:testAstralReleaseUnitTest :relogio:testAstralReleaseUnitTest
+gradle :celular:assembleRelease :relogio:assembleRelease               # APKs of both editions
+gradle :celular:bundleAstralRelease :relogio:bundleAstralRelease       # Google Play
 servidor/testar.sh   # needs a local PostgreSQL
 ```
 

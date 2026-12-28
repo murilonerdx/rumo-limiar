@@ -3,16 +3,23 @@ plugins { id("com.android.application"); kotlin("android") }
 android {
     namespace = "app.rumo"
     compileSdk = 35
-    defaultConfig { applicationId = "app.rumo"; minSdk = 30; targetSdk = 35; versionCode = 1003; versionName = "2.0" }
+    defaultConfig { applicationId = "app.rumo"; minSdk = 30; targetSdk = 35 }
     // Celular e relógio precisam da mesma chave para conversar.
     val segredo = rootProject.extra["segredo"] as (String) -> String
     if (segredo("LIMIAR_KEYSTORE_PASSWORD").isNotEmpty()) signingConfigs { create("dono") { storeFile = rootProject.file("limiar.keystore"); storePassword = segredo("LIMIAR_KEYSTORE_PASSWORD"); keyAlias = "limiar"; keyPassword = segredo("LIMIAR_KEYSTORE_PASSWORD") } }
     buildTypes { all { signingConfig = signingConfigs.findByName("dono") ?: signingConfigs["debug"] } }
 
+    flavorDimensions += "edicao"
+    productFlavors {
+        create("completo") { versionCode = 1004; versionName = "2.1"; resValue("string", "app", "Rumo") }
+        create("astral") { applicationId = "app.rumo.astral"; versionCode = 1001; versionName = "1.0"; resValue("string", "app", "Rumo Astral") }
+    }
+    for (e in listOf("completo", "astral")) { sourceSets[e].java.srcDir("../edicao/$e/kotlin"); sourceSets[e].res.srcDir("../edicao/$e/res") }
+    sourceSets["main"].res.srcDir("../comum/res")
     sourceSets["main"].java.srcDir("../comum/kotlin")
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
-    testOptions { unitTests { isIncludeAndroidResources = true; all { t -> t.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2"); t.maxHeapSize = "2g"; t.testLogging.showStandardStreams = true } } }
+    testOptions { unitTests { isIncludeAndroidResources = true; all { t -> t.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2"); t.systemProperty("user.timezone", "America/Sao_Paulo"); t.maxHeapSize = "2g"; t.testLogging.showStandardStreams = true } } }
     lint { checkReleaseBuilds = false }
 }
 dependencies {

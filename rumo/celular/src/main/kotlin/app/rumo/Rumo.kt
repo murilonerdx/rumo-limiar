@@ -9,11 +9,11 @@ import java.time.ZoneId
 
 class Rumo : Application() {
     override fun onCreate() { super.onCreate(); val n = getSystemService(NotificationManager::class.java)
-        n.createNotificationChannel(NotificationChannel("avisos", "Avisos de trabalho, lua e rituais", NotificationManager.IMPORTANCE_HIGH)); n.createNotificationChannel(NotificationChannel("guarda", "Proteção e trajeto ligados", NotificationManager.IMPORTANCE_LOW)) }
+        n.createNotificationChannel(NotificationChannel("avisos", Edicao.AVISOS, NotificationManager.IMPORTANCE_HIGH)); if (!Edicao.ASTRAL) n.createNotificationChannel(NotificationChannel("guarda", "Proteção e trajeto ligados", NotificationManager.IMPORTANCE_LOW)) }
 }
 /** Marca um alarme de cada vez: ao tocar, mostra o aviso e marca o próximo. */
 class Despertador : BroadcastReceiver() {
-    override fun onReceive(c: Context, i: Intent) { if (i.action == TOCA) { val t = i.getStringExtra("titulo") ?: return; c.getSystemService(NotificationManager::class.java).notify(t.hashCode(), Notification.Builder(c, "avisos").setSmallIcon(R.drawable.icone).setContentTitle(t).setContentText(i.getStringExtra("texto")).setAutoCancel(true).setContentIntent(abre(c)).build()) } else if (i.action == Intent.ACTION_BOOT_COMPLETED || i.action == Intent.ACTION_MY_PACKAGE_REPLACED) Guarda.ajusta(c)
+    override fun onReceive(c: Context, i: Intent) { if (i.action == TOCA) { val t = i.getStringExtra("titulo") ?: return; c.getSystemService(NotificationManager::class.java).notify(t.hashCode(), Notification.Builder(c, "avisos").setSmallIcon(R.drawable.aviso).setContentTitle(t).setContentText(i.getStringExtra("texto")).setAutoCancel(true).setContentIntent(abre(c)).build()) } else if (i.action == Intent.ACTION_BOOT_COMPLETED || i.action == Intent.ACTION_MY_PACKAGE_REPLACED) Guarda.ajusta(c)
         marca(c) }
     companion object { private const val TOCA = "app.rumo.TOCA"
         fun abre(c: Context): PendingIntent = PendingIntent.getActivity(c, 0, Intent(c, Tela::class.java), PendingIntent.FLAG_IMMUTABLE)

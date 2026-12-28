@@ -27,6 +27,9 @@ class Acerto(private val c: Context) { private var dentro = false
 
 class Onde(private val c: Context) {
     private val g = c.getSystemService(LocationManager::class.java); private var ouve: LocationListener? = null
+    /** O que pedir: a edição astral só precisa saber mais ou menos onde a pessoa está. */
+    val pedido = if (Edicao.ASTRAL) arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION) else arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+    fun falta() = if (Edicao.ASTRAL) !pode() else !preciso()
     fun pode() = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION).any { c.checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
     fun preciso() = c.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
     /** Lugares novos enquanto ligado, sem trocar um ponto bom e recente por um ruim. */

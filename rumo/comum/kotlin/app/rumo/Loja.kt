@@ -6,7 +6,7 @@ import com.google.android.gms.wearable.*
 /** O que fica guardado no aparelho. Mudanças vão sozinhas para o outro aparelho. */
 class Loja(private val c: Context) {
     private val p = c.getSharedPreferences("rumo", Context.MODE_PRIVATE)
-    fun config() = Config(p.getString("config", null) ?: "{}")
+    fun config() = Config(p.getString("config", null) ?: Edicao.BASE)
     fun guarda(x: Config, envia: Boolean = true) { p.edit().putString("config", x.texto()).apply(); versao++; if (envia) manda("/rumo/config", x.texto()) }
     fun ponto() = Ponto(p.getString("ponto", null) ?: "{}")
     fun guarda(x: Ponto, envia: Boolean = true) { p.edit().putString("ponto", x.texto()).apply(); versao++; if (envia) manda("/rumo/ponto", x.texto()) }
