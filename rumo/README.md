@@ -35,6 +35,7 @@ There are two editions built from the same code:
 - `edicao/`: what differs between the two editions
 - `celular/`, `relogio/`: phone and watch apps
 - `mostrador/`: watch face in Watch Face Format, resources only, Wear OS 4 or newer
+- `ponteiros/`: standalone analog watch face (`app.rumo.ponteiros`), customizable on the watch, no permissions, works without the Rumo app. `python3 gera.py` writes the face definition; `PonteirosTest` draws the art
 - `servidor/`: SQL for the location server and its tests
 - `install/`: Windows installer scripts (`install-watch.bat` for the watch alone)
 
