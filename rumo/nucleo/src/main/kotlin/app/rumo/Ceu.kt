@@ -48,7 +48,7 @@ object Ceu {
     fun trocaSigno(de: Long) = quando(de, ((lua(de).first / 30).toInt() + 1) % 12 * 30.0, DIA / 12) { lua(it).first }
 
     private fun sideral(ms: Long) = volta(280.46061837 + 360.98564736629 * (jd(ms) - 2451545))
-    private fun posicao(lo: Double, la: Double, ms: Long, lat: Double, lon: Double): Posicao { val o = rad(obliq(seculos(ms))); val l = rad(lo); val b = rad(la)
+    internal fun posicao(lo: Double, la: Double, ms: Long, lat: Double, lon: Double): Posicao { val o = rad(obliq(seculos(ms))); val l = rad(lo); val b = rad(la)
         val ar = atan2(sin(l) * cos(o) - tan(b) * sin(o), cos(l)); val dec = asin(sin(b) * cos(o) + cos(b) * sin(o) * sin(l)); val h = rad(sideral(ms) + lon) - ar; val f = rad(lat)
         return Posicao(gr(asin((sin(f) * sin(dec) + cos(f) * cos(dec) * cos(h)).coerceIn(-1.0, 1.0))), volta(gr(atan2(sin(h), cos(h) * sin(f) - tan(dec) * cos(f))) + 180)) }
     fun sol(ms: Long, lat: Double, lon: Double) = posicao(lonSol(ms), 0.0, ms, lat, lon)

@@ -18,5 +18,10 @@ class Loja(private val c: Context) {
     val temCelular get() = p.getBoolean("celular", false)
     /** Avisos do próprio relógio. Com o app no celular, os avisos já vêm de lá. */
     var avisaAqui get() = p.getBoolean("avisaAqui", !temCelular); set(v) { p.edit().putBoolean("avisaAqui", v).apply() }
-    companion object { @Volatile var versao = 0 }
+    fun diario() = Diario(p.getString("diario", null) ?: "[]")
+    fun guarda(d: Diario) { p.edit().putString("diario", d.texto()).apply() }
+    /** Carta do dia: "data:carta:inversa", para não mudar até amanhã. */
+    var cartaDoDia: String get() = p.getString("carta", "")!!; set(v) { p.edit().putString("carta", v).apply() }
+    companion object { @Volatile var versao = 0
+        fun mensagem(c: Context, caminho: String, dado: ByteArray = ByteArray(0), f: (Boolean) -> Unit) { try { Wearable.getNodeClient(c).connectedNodes.addOnSuccessListener { l -> if (l.isEmpty()) f(false) else { var n = l.size; var ok = false; l.forEach { x -> Wearable.getMessageClient(c).sendMessage(x.id, caminho, dado).addOnCompleteListener { ok = ok || it.isSuccessful; if (--n == 0) f(ok) } } } }.addOnFailureListener { f(false) } } catch (e: Exception) { f(false) } } }
 }

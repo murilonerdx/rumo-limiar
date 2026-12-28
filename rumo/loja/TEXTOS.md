@@ -30,7 +30,16 @@ LUA E RITUAIS
 • Próximos dias para cada intenção
 • Crie seus rituais por fase e dia da semana e receba avisos
 
+PRÁTICAS NO RELÓGIO
+• Modo ritual: vela na tela e vibração no começo, meio e fim
+• Melhor momento para cada intenção, com aviso
+• Tarô, runas e pêndulo, para refletir
+• Diário por voz, com a Lua e a hora do momento
+• Aponte o relógio para o céu e descubra o planeta
+• Eclipses até 2045, com contagem de dias
+
 NO RELÓGIO
+• Cartões e dados para o seu mostrador
 • Tela inicial com o céu do seu lugar
 • Menu redondo e todos os ajustes no pulso
 • Não precisa do celular
@@ -54,5 +63,7 @@ Astrologia, mansões e rituais são tradição, sem comprovação científica e 
 - **Contato:** o e-mail que você escolher aparece para todos na loja
 
 ## Arquivos
+
+O mostrador (`mostrador/`) é um app separado: a Play Store não aceita os dois no mesmo pacote.
 
 Envie o AAB do celular e o do relógio no mesmo app. O do relógio vai na faixa própria do Wear OS.

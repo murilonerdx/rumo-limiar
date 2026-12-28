@@ -9,10 +9,11 @@ android {
     if (segredo("LIMIAR_KEYSTORE_PASSWORD").isNotEmpty()) signingConfigs { create("dono") { storeFile = rootProject.file("limiar.keystore"); storePassword = segredo("LIMIAR_KEYSTORE_PASSWORD"); keyAlias = "limiar"; keyPassword = segredo("LIMIAR_KEYSTORE_PASSWORD") } }
     buildTypes { all { signingConfig = signingConfigs.findByName("dono") ?: signingConfigs["debug"] } }
 
+    buildFeatures { buildConfig = true }
     flavorDimensions += "edicao"
     productFlavors {
-        create("completo") { versionCode = 1004; versionName = "2.1"; resValue("string", "app", "Rumo") }
-        create("astral") { applicationId = "app.rumo.astral"; versionCode = 1001; versionName = "1.0"; resValue("string", "app", "Rumo Astral") }
+        create("completo") { versionCode = 1005; versionName = "3.0"; buildConfigField("String", "NUVEM_URL", "\"${segredo("LIMIAR_SUPABASE_URL")}\""); buildConfigField("String", "NUVEM_CHAVE", "\"${segredo("LIMIAR_SUPABASE_KEY")}\""); resValue("string", "app", "Rumo") }
+        create("astral") { applicationId = "app.rumo.astral"; versionCode = 1002; versionName = "1.1"; buildConfigField("String", "NUVEM_URL", "\"\""); buildConfigField("String", "NUVEM_CHAVE", "\"\""); resValue("string", "app", "Rumo Astral") }
     }
     for (e in listOf("completo", "astral")) { sourceSets[e].java.srcDir("../edicao/$e/kotlin"); sourceSets[e].res.srcDir("../edicao/$e/res") }
     sourceSets["main"].res.srcDir("../comum/res")
@@ -25,7 +26,14 @@ android {
 dependencies {
     implementation(project(":nucleo"))
     implementation("com.google.android.gms:play-services-wearable:19.0.0")
+    implementation("androidx.wear.tiles:tiles:1.4.1")
+    implementation("androidx.wear.protolayout:protolayout:1.2.1")
+    implementation("androidx.wear.watchface:watchface-complications-data-source:1.2.1")
+    implementation("androidx.concurrent:concurrent-futures:1.2.0")
 
+    debugImplementation("androidx.wear.tiles:tiles-renderer:1.4.1")
+    debugImplementation("com.google.guava:guava:33.3.1-android")
+    testImplementation("androidx.wear.tiles:tiles-renderer:1.4.1")
     testImplementation(kotlin("test-junit"))
     testImplementation("org.robolectric:robolectric:4.14.1")
 }

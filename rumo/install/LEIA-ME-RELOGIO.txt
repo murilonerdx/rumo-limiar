@@ -7,3 +7,7 @@ RUMO NO RELOGIO (Windows)
 5. Digite o endereco com a porta que aparece no relogio, em Depuracao sem fio.
 
 Nao precisa de nada no celular.
+
+MOSTRADOR: segure o dedo no mostrador atual e escolha Rumo.
+CARTOES: deslize o mostrador para o lado, segure e toque em adicionar.
+SOS: abra o Rumo, menu Dia a dia, SOS, e toque para ativar uma vez.

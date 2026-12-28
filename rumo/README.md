@@ -2,7 +2,7 @@
 
 A configurable everyday companion for Wear OS watches and Android phones. The interface is in Brazilian Portuguese.
 
-The watch app is standalone: home screen with the live sky, round menu, all settings, location and alerts on the wrist. The phone app is optional and adds the 3D map, the theft protection and SOS.
+The watch app is standalone: home screen with the live sky, round menu, all settings, location, alerts, walking directions and SOS on the wrist. The phone app is optional and adds the 3D map and continuous theft protection.
 
 There are two editions built from the same code:
 
@@ -17,9 +17,14 @@ There are two editions built from the same code:
 | Magic panel: planet of the day and hour, Moon sign, void of course, 28 lunar mansions and correspondences | yes | yes |
 | Birth chart | yes, with today's contacts | yes |
 | Work clock, balance, payday, holidays and vacation | yes | clock in and out |
-| Nearby subway, food, pharmacies and more on a 3D map, with walking route | yes | radar with streets |
+| Nearby subway, food, pharmacies and more, with walking route | 3D map | radar with streets, route drawn on it, a buzz before each turn |
 | Ritual dates (tradition only, no promised results) | yes | yes |
-| Live location for theft or loss, SOS, daily path | yes | SOS and ring the phone, only with the phone app |
+| SOS with encrypted live location | yes | yes, without the phone, when the watch has internet |
+| Theft protection, daily path | yes | ring the phone |
+| Ritual mode with a candle, best moment, tarot, runes and pendulum, diary | no | yes |
+| Eclipses until 2045 and pointing at planets | alerts only | yes |
+| Alerts: eclipses, retrograde stations, void of course Moon, transits to the birth chart | yes | yes |
+| Tiles, complications and a watch face | no | yes |
 
 ## Layout
 
@@ -27,6 +32,7 @@ There are two editions built from the same code:
 - `comum/`: code shared by both apps
 - `edicao/`: what differs between the two editions
 - `celular/`, `relogio/`: phone and watch apps
+- `mostrador/`: watch face in Watch Face Format, resources only, Wear OS 4 or newer
 - `servidor/`: SQL for the location server and its tests
 - `install/`: Windows installer scripts (`install-watch.bat` for the watch alone)
 
@@ -35,7 +41,8 @@ There are two editions built from the same code:
 ```
 gradle :nucleo:test :celular:testCompletoReleaseUnitTest :relogio:testCompletoReleaseUnitTest
 gradle :celular:testAstralReleaseUnitTest :relogio:testAstralReleaseUnitTest
-gradle :celular:assembleRelease :relogio:assembleRelease               # APKs of both editions
+gradle :relogio:testCompletoDebugUnitTest                              # also draws the tiles
+gradle :celular:assembleRelease :relogio:assembleRelease :mostrador:assembleRelease               # APKs of both editions
 gradle :celular:bundleAstralRelease :relogio:bundleAstralRelease       # Google Play
 servidor/testar.sh   # needs a local PostgreSQL
 ```
@@ -44,16 +51,21 @@ Keys come from environment variables or an ignored `secrets.properties`: `LIMIAR
 
 ## Privacy
 
-Live location is off by default. Positions are encrypted on the phone with AES-GCM, using a key derived from a 26 character code that never leaves it. The server deletes points after 48 hours. A notification stays visible while location is in use. The daily path stays on the phone for 30 days.
+Live location is off by default. Positions are encrypted on the device with AES-GCM, using a key derived from a 26 character code that never leaves it. The server deletes points after 48 hours. A notification stays visible while location is in use. The watch sends its position only while SOS is on. The daily path stays on the phone for 30 days.
+
+The diary stays on the watch. Dictation uses the speech service of the watch.
 
 To load the map and find places, the app requests map tiles for the surrounding area. Walking routes send the start and end points to the routing service, and place names use the system geocoder.
 
 ## Limits
 
+- SOS needs internet on the watch: Wi-Fi, LTE or a phone nearby. Without it, positions wait in a queue. It does not replace emergency services.
+- Solar eclipse visibility is calculated for the 27 Brazilian capitals and used within 300 km of them.
+- Tarot, runes and pendulum are random draws.
 - Live location stops if the phone is off, offline or the app is removed. Use Google's Find Hub as well.
 - How busy a place is comes from Google Maps, opened from the app.
 - Only national Brazilian holidays are included. The work clock is a personal record.
 
 ## Credits
 
-Map: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Walking routes: OSRM hosted by FOSSGIS. Ritual correspondences: *The Key of Solomon*, ed. Mathers, book I, chapters 2 and 18. Lunar mansions and correspondences: Agrippa, *Three Books of Occult Philosophy*. Planet positions: JPL approximate elements (Standish), within 0.2 degrees from 1930 to 2050 in the tests. Symbols: outlines from DejaVu Sans.
+Map: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Walking routes: OSRM hosted by FOSSGIS. Ritual correspondences: *The Key of Solomon*, ed. Mathers, book I, chapters 2 and 18. Lunar mansions and correspondences: Agrippa, *Three Books of Occult Philosophy*. Planet positions: JPL approximate elements (Standish), within 0.2 degrees from 1930 to 2050 in the tests. Eclipse dates and types: Fred Espenak, NASA/GSFC; local visibility computed with PyEphem. Symbols: outlines from DejaVu Sans.

@@ -48,9 +48,12 @@ object Astros {
         val p = x(0) * (cos(u) - ex); val q = x(0) * sqrt(1 - ex * ex) * sin(u); val w = rad(x(4) - x(5)); val o = rad(x(5)); val i = rad(x(2)); val c = cos(w) * p - sin(w) * q; val s = sin(w) * p + cos(w) * q
         return doubleArrayOf(cos(o) * c - sin(o) * cos(i) * s, sin(o) * c + cos(o) * cos(i) * s, sin(i) * s) }
     /** Longitude tropical aparente, vista da Terra. */
-    fun lon(a: Astro, ms: Long): Double { val t = Ceu.seculos(ms); return when (a) { Astro.SOL -> Ceu.lonSol(ms); Astro.LUA -> Ceu.lua(ms).first; Astro.NODO -> volta(125.04452 - 1934.136261 * t)
+    fun lon(a: Astro, ms: Long) = corpo(a, ms).first
+    /** Altura e direção no céu do lugar, para apontar com o relógio. */
+    fun posicao(a: Astro, ms: Long, lat: Double, lon: Double) = corpo(a, ms).let { Ceu.posicao(it.first, it.second, ms, lat, lon) }
+    private fun corpo(a: Astro, ms: Long): Pair<Double, Double> { val t = Ceu.seculos(ms); return when (a) { Astro.SOL -> Ceu.lonSol(ms) to 0.0; Astro.LUA -> Ceu.lua(ms); Astro.NODO -> volta(125.04452 - 1934.136261 * t) to 0.0
         else -> { var atraso = 0.0; var g = DoubleArray(3); repeat(2) { val q = t - atraso / 36525; val p = orbita(a, q); val o = orbita(Astro.SOL, q); g = DoubleArray(3) { p[it] - o[it] }; atraso = sqrt(g.sumOf { it * it }) * 0.0057755 }
-            volta(atan2(g[1], g[0]) * 180 / PI + 1.396971 * t + 0.0003086 * t * t - 0.00478 * sin(rad(125.04 - 1934.136 * t))) } } }
+            volta(atan2(g[1], g[0]) * 180 / PI + 1.396971 * t + 0.0003086 * t * t - 0.00478 * sin(rad(125.04 - 1934.136 * t))) to atan2(g[2], hypot(g[0], g[1])) * 180 / PI } } }
     /** Diferença entre os zodíacos tropical e sideral, por Lahiri. */
     fun ayanamsa(ms: Long): Double { val t = Ceu.seculos(ms); return 23.85306 + 1.396971 * t + 0.0003086 * t * t }
     fun lon(a: Astro, ms: Long, e: Escola) = if (e.sideral) volta(lon(a, ms) - ayanamsa(ms)) else lon(a, ms)

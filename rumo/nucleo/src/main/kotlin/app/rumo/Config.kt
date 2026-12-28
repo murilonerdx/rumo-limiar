@@ -38,7 +38,10 @@ class Config(texto: String = "{}") {
     /** Planetas cujas horas avisam, entre 6h e 23h. */
     private var avisaHoraT by V(""); var avisaHora: Set<Planeta> get() = avisaHoraT.split(',').mapNotNull { n -> Planeta.entries.firstOrNull { it.name == n } }.toSet(); set(v) { avisaHoraT = v.joinToString(",") { it.name } }
     // Avisos
-    var avisaTrabalho by V(true); var antes by V(10); var avisaLua by V(true); var avisaRitual by V(true); var horaRitual by V(540)
+    var avisaTrabalho by V(true); var antes by V(10); var avisaLua by V(true); var avisaRitual by V(true); var horaRitual by V(540); var avisaRetro by V(true); var avisaEclipse by V(true); var avisaTransito by V(false); var avisaCurso by V(false)
+    var lembretes: List<Lembrete> get() = j.optJSONArray("lembretes")?.let { a -> List(a.length()) { a.getJSONObject(it).let { r -> Lembrete(r.getLong("t"), r.getString("n")) } } } ?: emptyList(); set(v) { j.put("lembretes", JSONArray(v.map { JSONObject().put("t", it.quando).put("n", it.titulo) })) }
+    // Modo ritual e SOS
+    var minutosRitual by V(15); var contato by V("")
     // Ferramentas, na ordem escolhida
     private var ferramentasT by V("BUSSOLA,LUA,MAGIA,ASTROS,TRABALHO,PERTO,RITUAIS")
     var ferramentas: List<Ferramenta> get() = ferramentasT.split(',').mapNotNull { n -> Ferramenta.entries.firstOrNull { it.name == n } }; set(v) { ferramentasT = v.joinToString(",") { it.name } }
@@ -62,5 +65,12 @@ object Avisos {
         if (c.avisaLua) for (f in listOf(Fase.NOVA, Fase.CHEIA)) if (Rituais.faseNoDia(f, d, z)) r += Aviso(em(c.horaRitual), "Hoje é ${f.nome.lowercase()}", "Lua em ${Ceu.signo(Astros.lon(Astro.LUA, em(c.horaRitual), c.escola))}.")
         if (c.avisaRitual) c.rituais.filter { Rituais.serve(it, d, z) && !(it.semana == 0 && it.fase <= 1) }.forEach { r += Aviso(em(c.horaRitual) + 1000, it.nome, "Hoje é um dia que você escolheu para este ritual.") }
         if (c.avisaHora.isNotEmpty()) Ceu.horas(d, z, c.lat, c.lon).filter { it.planeta in c.avisaHora && it.ini >= em(360) && it.ini < em(1380) }.forEach { r += Aviso(it.ini, "Hora ${Magia.doPlaneta(it.planeta)}", "Favorece ${Magia.de(it.planeta).favorece}.") }
+        val ini = em(0); val fim = em(1440); fun acordado(t: Long) = t.coerceIn(em(480), em(1320))
+        fun as_(t: Long) = Instant.ofEpochMilli(t).atZone(z).let { "às ${hm(it.hour * 60 + it.minute)}" }
+        c.lembretes.filter { it.quando in ini until fim }.forEach { r += Aviso(it.quando, it.titulo, "Este é o momento que você escolheu.") }
+        if (c.avisaEclipse) Eclipses.TODOS.firstOrNull { it.quando in ini until fim && it.tipo != "penumbral" }?.let { r += Aviso(em(c.horaRitual) + 2000, "Hoje: ${it.nome.lowercase()}", "Auge ${as_(it.auge(c.lat, c.lon))}, ${it.daqui(c.lat, c.lon)}." + if (it.solar) " Nunca olhe para o Sol sem filtro próprio." else "") }
+        if (c.avisaRetro) Eventos.estacoes(ini, fim).forEach { (a, t, retro) -> r += Aviso(acordado(t), if (retro) "${a.nome} fica retrógrado" else "${a.nome} volta ao movimento direto", "Hoje, ${as_(t)}.") }
+        if (c.avisaTransito) c.nascimento(z)?.let { n -> val l = Eventos.transitos(ini, fim, n); if (l.isNotEmpty()) r += Aviso(em(c.horaRitual) + 3000, "O céu toca o seu mapa", l.take(3).joinToString("; ") { (a, t, q) -> "${a.nome} em ${t.nome.lowercase()} com ${if (q.first == Astro.LUA || q.first == Astro.VENUS) "sua" else "seu"} ${q.first.nome}" } + ".") }
+        if (c.avisaCurso) { var t = ini; while (t < fim) { val (a, b) = Eventos.foraDeCurso(t, c.escola); if (a in ini + 1 until fim && a >= em(360) && a < em(1380)) r += Aviso(a, "Lua fora de curso", "Até ${Instant.ofEpochMilli(b).atZone(z).let { "${it.dayOfMonth}/${it.monthValue}" }} ${as_(b)}. A tradição evita começar algo novo."); t = b + 60_000 } }
         return r }
 }

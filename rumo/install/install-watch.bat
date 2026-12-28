@@ -48,10 +48,17 @@ echo Installing on the watch. This may take a few minutes...
 %ADB% -s %CON% install -r rumo-watch.apk
 if errorlevel 1 goto watcherror
 %ADB% -s %CON% shell pm grant app.rumo android.permission.ACCESS_FINE_LOCATION >nul 2>&1
+if not exist rumo-face.apk goto ready
+%ADB% -s %CON% install -r rumo-face.apk
+if errorlevel 1 goto faceerror
+:ready
 echo [OK] Watch ready.
 echo.
 echo Done. Turn off Wireless debugging on the watch.
 goto end
+:faceerror
+echo [!] The app is installed, but the watch face is not. It needs Wear OS 4 or newer.
+goto ready
 :connecterror
 echo [!] Could not connect. Check the Wi-Fi and the port.
 goto connect

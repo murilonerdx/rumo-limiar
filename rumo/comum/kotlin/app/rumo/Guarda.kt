@@ -13,7 +13,7 @@ import java.time.*
 import java.util.concurrent.Executors
 
 /**
- * Guarda o trajeto neste celular e, se a pessoa ligou a proteção, manda a posição cifrada para o servidor.
+ * Guarda o trajeto neste aparelho e, se a pessoa ligou a proteção, manda a posição cifrada para o servidor.
  * Sempre com uma notificação visível: este app não serve para seguir alguém sem a pessoa saber.
  */
 class Guarda : Service() {
@@ -21,7 +21,7 @@ class Guarda : Service() {
     override fun onBind(i: Intent?) = null
     override fun onCreate() { super.onCreate(); onde = Onde(this) }
     override fun onStartCommand(i: Intent?, f: Int, id: Int): Int { val p = prefs(this); if (!precisa(this) || !onde.pode()) { ativo = false; stopSelf(); return START_NOT_STICKY }
-        val sos = p.getBoolean("sos", false); val n = Notification.Builder(this, "guarda").setSmallIcon(R.drawable.aviso).setOngoing(true).setContentIntent(Despertador.abre(this)).setContentTitle(if (sos) "SOS ligado" else if (p.contains("codigo")) "Proteção ligada" else "Gravando seu trajeto").setContentText(if (p.contains("codigo")) "Sua posição vai cifrada para quem tem o código." else "Fica só neste celular.").build()
+        val sos = p.getBoolean("sos", false); val n = Notification.Builder(this, "guarda").setSmallIcon(R.drawable.aviso).setOngoing(true).setContentIntent(Despertador.abre(this)).setContentTitle(if (sos) "SOS ligado" else if (p.contains("codigo")) "Proteção ligada" else "Gravando seu trajeto").setContentText(if (p.contains("codigo")) "Sua posição vai cifrada para quem tem o código." else "Fica só neste aparelho.").build()
         try { if (Build.VERSION.SDK_INT >= 29) startForeground(2, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION) else startForeground(2, n) } catch (e: Exception) { ativo = false; stopSelf(); return START_NOT_STICKY }
         ativo = true; onde.liga(if (sos) 15_000 else 120_000, if (sos) 0f else 40f, ::chegou); mao.removeCallbacksAndMessages(null); mao.post(pulso); return START_STICKY }
     override fun onDestroy() { ativo = false; onde.desliga(); mao.removeCallbacksAndMessages(null); fila.shutdown(); super.onDestroy() }
@@ -34,19 +34,22 @@ class Guarda : Service() {
     companion object {
         @Volatile var ativo = false; @Volatile var ultimoEnvio = 0L; @Volatile var erro: String? = null
         fun prefs(c: Context): SharedPreferences = c.getSharedPreferences("guarda", Context.MODE_PRIVATE)
-        fun protegido(c: Context) = prefs(c).contains("codigo"); fun precisa(c: Context) = protegido(c) || prefs(c).getBoolean("trajeto", false)
+        fun protegido(c: Context) = prefs(c).contains("codigo"); fun precisa(c: Context) = protegido(c) && prefs(c).let { it.getBoolean("continuo", true) || it.getBoolean("sos", false) } || prefs(c).getBoolean("trajeto", false)
         fun sempre(c: Context) = Build.VERSION.SDK_INT < 29 || c.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) == PackageManager.PERMISSION_GRANTED
         fun ajusta(c: Context) { val i = Intent(c, Guarda::class.java); try { if (precisa(c)) c.startForegroundService(i) else c.stopService(i) } catch (e: Exception) { } }
         /** Liga o SOS: posição a cada 15 segundos. Só vale com a proteção já ligada. */
         fun sos(c: Context, liga: Boolean = true): Boolean { if (!protegido(c)) return false; prefs(c).edit().putBoolean("sos", liga).commit(); ajusta(c); return true }
         fun liga(c: Context) { val r = Rastro.novo(); val e = Rastro.chaveEscrita(); chama("rumo_cria", JSONObject().put("p_le", r.leitura).put("p_escreve", e)); prefs(c).edit().putString("codigo", r.codigo).putString("escrita", e).putBoolean("sos", false).commit(); arq(c).delete() }
         /** Apaga também no servidor. Sem internet, a proteção continua ligada. */
-        fun desliga(c: Context) { prefs(c).getString("escrita", null)?.let { chama("rumo_apaga", JSONObject().put("p_escreve", it)) }; prefs(c).edit().remove("codigo").remove("escrita").remove("sos").commit(); arq(c).delete() }
+        fun desliga(c: Context) { prefs(c).getString("escrita", null)?.let { chama("rumo_apaga", JSONObject().put("p_escreve", it)) }; prefs(c).edit().remove("codigo").remove("escrita").remove("sos").remove("continuo").commit(); arq(c).delete() }
 
         private fun arq(c: Context) = File(c.filesDir, "fila.txt")
         /** Sem internet as posições esperam na fila, até 600. */
         @Synchronized fun poe(c: Context, s: String) { val a = arq(c); a.appendText(s + "\n"); val l = a.readLines(); if (l.size > 600) a.writeText(l.takeLast(600).joinToString("\n", postfix = "\n")) }
-        @Synchronized fun envia(c: Context) { val k = prefs(c).getString("escrita", null) ?: return; val a = arq(c); try { while (a.exists()) { val l = a.readLines().filter { it.isNotBlank() }; if (l.isEmpty()) break; val v = l.take(50); chama("rumo_envia", JSONObject().put("p_escreve", k).put("p_dados", JSONArray(v))); a.writeText(l.drop(v.size).joinToString("") { it + "\n" }); ultimoEnvio = System.currentTimeMillis() }; erro = null } catch (e: Falha) { erro = e.message } }
+        @Synchronized fun envia(c: Context) { val k = prefs(c).getString("escrita", null) ?: return; val a = arq(c); try { while (a.exists()) { val l = a.readLines().filter { it.isNotBlank() }; if (l.isEmpty()) break; val v = l.take(50); chama("rumo_envia", JSONObject().put("p_escreve", k).put("p_dados", JSONArray(v))); a.writeText(l.drop(v.size).joinToString("") { it + "\n" }); ultimoEnvio = System.currentTimeMillis() }; erro = null } catch (e: Falha) { if (e.message == "sem_rastro" && !refez) { refez = true; if (recria(c)) return envia(c) }; erro = e.message } finally { refez = false } }
+        private var refez = false
+        /** O servidor esquece códigos parados há 30 dias. O mesmo código volta a valer na hora do aperto. */
+        private fun recria(c: Context) = try { val p = prefs(c); chama("rumo_cria", JSONObject().put("p_le", Rastro(p.getString("codigo", "")!!).leitura).put("p_escreve", p.getString("escrita", ""))); true } catch (e: Exception) { false }
         class Falha(m: String) : Exception(m)
         /** Leva o pedido ao servidor e devolve o código e o texto. Os testes trocam por um servidor de mentira. */
         internal var via: (String, String) -> Pair<Int, String> = ::rede
