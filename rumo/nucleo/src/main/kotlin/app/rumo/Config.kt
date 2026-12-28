@@ -30,7 +30,9 @@ class Config(texto: String = "{}") {
     var intencoes: Set<Intencao> get() = intencoesT.split(',').mapNotNull { n -> Intencao.entries.firstOrNull { it.name == n } }.toSet(); set(v) { intencoesT = v.joinToString(",") { it.name } }
     var rituais: List<Ritual> get() = j.optJSONArray("rituais")?.let { a -> List(a.length()) { a.getJSONObject(it).let { r -> Ritual(r.getString("n"), r.getInt("f"), r.getInt("s")) } } } ?: emptyList(); set(v) { j.put("rituais", JSONArray(v.map { JSONObject().put("n", it.nome).put("f", it.fase).put("s", it.semana) })) }
     // Nascimento, para signo solar, lunar e ascendente
-    var nasceu by V(""); var nasceuLat by V(0.0); var nasceuLon by V(0.0); var nasceuCidade by V("")
+    var nasceu by V(""); var nasceuLat by V(0.0); var nasceuLon by V(0.0); var nasceuCidade by V(""); var nasceuFuso by V("")
+    /** Instante do nascimento, ou null se faltar a data ou a cidade. */
+    fun nascimento(z: ZoneId): Long? = if (nasceuCidade.isEmpty()) null else runCatching { LocalDateTime.parse(nasceu).atZone(if (nasceuFuso.isEmpty()) z else ZoneId.of(nasceuFuso)).toInstant().toEpochMilli() }.getOrNull()
     /** Como ler o zodíaco em todas as telas. */
     private var escolaT by V("TRADICIONAL"); var escola: Escola get() = Escola.entries.firstOrNull { it.name == escolaT } ?: Escola.TRADICIONAL; set(v) { escolaT = v.name }
     /** Planetas cujas horas avisam, entre 6h e 23h. */

@@ -1,0 +1,9 @@
+RUMO NO RELOGIO (Windows)
+
+1. Extraia o ZIP inteiro em uma pasta.
+2. No relogio, ligue Depuracao sem fio. Relogio e computador no mesmo Wi-Fi.
+3. Abra install-watch.bat.
+4. Ja pareou este relogio com este computador? Digite P.
+5. Digite o endereco com a porta que aparece no relogio, em Depuracao sem fio.
+
+Nao precisa de nada no celular.

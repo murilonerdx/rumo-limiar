@@ -1,6 +1,8 @@
 # Rumo
 
-A configurable everyday companion for Android phones and Wear OS watches. The interface is in Brazilian Portuguese.
+A configurable everyday companion for Wear OS watches and Android phones. The interface is in Brazilian Portuguese.
+
+The watch app is standalone: home screen with the live sky, round menu, all settings, location and alerts on the wrist. The phone app is optional and adds the 3D map, the theft protection and SOS.
 
 | Tool | Phone | Watch |
 | --- | --- | --- |
@@ -8,11 +10,11 @@ A configurable everyday companion for Android phones and Wear OS watches. The in
 | Moon phase, signs, sunrise, sunset and planetary hours, computed offline | yes | summary |
 | Live sky chart: traditional, tropical or sidereal (Lahiri), with dignities, aspects and houses | yes | yes |
 | Magic panel: planet of the day and hour, Moon sign, void of course, 28 lunar mansions and correspondences | yes | yes |
-| Birth chart and today's contacts with it | yes | no |
+| Birth chart | yes, with today's contacts | yes |
 | Work clock, balance, payday, holidays and vacation | yes | clock in and out |
 | Nearby subway, food, pharmacies and more on a 3D map, with walking route | yes | radar with streets |
-| Ritual dates (tradition only, no promised results) | yes | next dates |
-| Live location for theft or loss, SOS, daily path | yes | SOS and ring the phone |
+| Ritual dates (tradition only, no promised results) | yes | yes |
+| Live location for theft or loss, SOS, daily path | yes | SOS and ring the phone, only with the phone app |
 
 ## Layout
 
@@ -20,7 +22,7 @@ A configurable everyday companion for Android phones and Wear OS watches. The in
 - `comum/`: code shared by both apps
 - `celular/`, `relogio/`: phone and watch apps
 - `servidor/`: SQL for the location server and its tests
-- `install/`: Windows installer script
+- `install/`: Windows installer scripts (`install-watch.bat` for the watch alone)
 
 ## Build and test
 
