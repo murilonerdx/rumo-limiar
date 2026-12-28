@@ -21,7 +21,9 @@ There are two editions built from the same code:
 | Ritual dates (tradition only, no promised results) | yes | yes |
 | SOS with encrypted live location | yes | yes, without the phone, when the watch has internet |
 | Theft protection, daily path | yes | ring the phone |
-| Ritual mode with a candle, best moment, tarot, runes and pendulum, diary | no | yes |
+| Ritual mode with a candle, best moment, tarot, runes and pendulum, diary | candle, tarot, diary | yes |
+| All 78 tarot cards with art, meanings and spreads (cards drawn on the watch show up here) | yes | draw only |
+| 72 angels and 72 Goetia spirits, with their place in the sky right now | yes | no |
 | Eclipses until 2045 and pointing at planets | alerts only | yes |
 | Alerts: eclipses, retrograde stations, void of course Moon, transits to the birth chart | yes | yes |
 | Tiles, complications and a watch face | no | yes |
@@ -62,10 +64,11 @@ To load the map and find places, the app requests map tiles for the surrounding 
 - SOS needs internet on the watch: Wi-Fi, LTE or a phone nearby. Without it, positions wait in a queue. It does not replace emergency services.
 - Solar eclipse visibility is calculated for the 27 Brazilian capitals and used within 300 km of them.
 - Tarot, runes and pendulum are random draws.
+- Angels and spirits show what the old books say. The app never speaks for them. Tables of decans and hours differ between authors.
 - Live location stops if the phone is off, offline or the app is removed. Use Google's Find Hub as well.
 - How busy a place is comes from Google Maps, opened from the app.
 - Only national Brazilian holidays are included. The work clock is a personal record.
 
 ## Credits
 
-Map: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Walking routes: OSRM hosted by FOSSGIS. Ritual correspondences: *The Key of Solomon*, ed. Mathers, book I, chapters 2 and 18. Lunar mansions and correspondences: Agrippa, *Three Books of Occult Philosophy*. Planet positions: JPL approximate elements (Standish), within 0.2 degrees from 1930 to 2050 in the tests. Eclipse dates and types: Fred Espenak, NASA/GSFC; local visibility computed with PyEphem. Symbols: outlines from DejaVu Sans.
+Map: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Walking routes: OSRM hosted by FOSSGIS. Ritual correspondences: *The Key of Solomon*, ed. Mathers, book I, chapters 2 and 18. Lunar mansions and correspondences: Agrippa, *Three Books of Occult Philosophy*. Planet positions: JPL approximate elements (Standish), within 0.2 degrees from 1930 to 2050 in the tests. Eclipse dates and types: Fred Espenak, NASA/GSFC; local visibility computed with PyEphem. Symbols: outlines from DejaVu Sans. Tarot art: Pamela Colman Smith, 1909, from Wikimedia Commons, public domain; meanings summarised from A. E. Waite, 1911. Angels: Papus, *La Cabbale*, 1903. Spirits: *Lemegeton, Goetia*, ed. Joseph Peterson. Decan attributions: Golden Dawn and Crowley, *777*.

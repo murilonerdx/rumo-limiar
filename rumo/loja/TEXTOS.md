@@ -30,6 +30,11 @@ LUA E RITUAIS
 • Próximos dias para cada intenção
 • Crie seus rituais por fase e dia da semana e receba avisos
 
+RITUAL NO CELULAR
+• Vela, cartas, entidade e o céu do momento em uma tela só
+• As 78 cartas do tarô com desenho, significado e quatro tiragens
+• Os 72 anjos e os 72 daemons, com o lugar de cada um no céu agora
+
 PRÁTICAS NO RELÓGIO
 • Modo ritual: vela na tela e vibração no começo, meio e fim
 • Melhor momento para cada intenção, com aviso

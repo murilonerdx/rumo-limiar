@@ -14,6 +14,8 @@ class Altar : Activity() {
     internal lateinit var v: AltarVista; private lateinit var loja: Loja
     override fun onCreate(s: Bundle?) { super.onCreate(s); loja = Loja(this); v = AltarVista(this, loja.config(), intent.getStringExtra("t") ?: "vela"); setContentView(v)
         v.treme = { getSystemService(Vibrator::class.java).vibrate(VibrationEffect.createWaveform(it, -1)) }; v.anota = { startActivity(Intent(this, Praticas::class.java).putExtra("t", "diario")); finish() }
+        // Com o app no celular, a carta aparece lá com o significado.
+        v.saiu = { i, inv -> Loja.mensagem(this, "/rumo/carta", "${i * 2 + if (inv) 1 else 0}".toByteArray()) {} }
         if (v.modo == "dia") { val hoje = LocalDate.now(); val p = loja.cartaDoDia.split(':'); if (p.size == 3 && p[0] == "$hoje") v.carta(p[1].toInt(), p[2] == "1") else { v.sorteia(); loja.cartaDoDia = "$hoje:${v.sorteada}:${if (v.inversa) 1 else 0}" } } else if (v.modo != "vela" && v.modo != "apontar") v.sorteia()
         if (v.modo == "vela") { val f = s?.getLong("ini", 0) ?: 0; if (f > 0) v.ini = f else { v.ini = System.currentTimeMillis(); v.treme(longArrayOf(0, 400)) }; window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } }
     override fun onSaveInstanceState(o: Bundle) { super.onSaveInstanceState(o); o.putLong("ini", v.ini) }
@@ -23,16 +25,10 @@ class Altar : Activity() {
     private val sensores by lazy { getSystemService(SensorManager::class.java) }
     override fun onResume() { super.onResume(); if (v.modo == "apontar") { v.decl = GeomagneticField(v.cfg.lat.toFloat(), v.cfg.lon.toFloat(), 0f, System.currentTimeMillis()).declination.toDouble(); window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); val s = sensores.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR); if (s == null) v.semSensor = true else sensores.registerListener(v, s, SensorManager.SENSOR_DELAY_UI) } }
     override fun onPause() { super.onPause(); if (v.modo == "apontar") sensores.unregisterListener(v) }
-    companion object {
-        /** Chama calma: balança devagar, sem piscar. [y] é a base e [h] a altura. */
-        fun chama(k: Canvas, x: Float, y: Float, h: Float, t: Double, p: Paint) { val vento = (sin(t * .9) * .05 + sin(t * .37) * .04).toFloat() * h; val a = h * (1 + .025f * sin(t * .7).toFloat())
-            fun gota(e: Float, f: Float) = Path().apply { moveTo(x, y); cubicTo(x - h * .34f * e, y - a * .08f, x - h * .24f * e, y - a * .5f * f, x + vento * f, y - a * f); cubicTo(x + h * .24f * e, y - a * .5f * f, x + h * .34f * e, y - a * .08f, x, y); close() }
-            p.shader = LinearGradient(x, y - a, x, y, intArrayOf(0xFFFF9A3C.toInt(), 0xFFFFC65A.toInt(), 0xFFE8793A.toInt()), null, Shader.TileMode.CLAMP); k.drawPath(gota(1f, 1f), p); p.shader = LinearGradient(x, y - a * .65f, x, y, 0xFFFFF3C4.toInt(), 0x88FFD98A.toInt(), Shader.TileMode.CLAMP); k.drawPath(gota(.55f, .62f), p); p.shader = null }
-    }
 }
 
 class AltarVista(c: Context, internal val cfg: Config, internal val modo: String) : View(c), SensorEventListener {
-    private val z = ZoneId.systemDefault(); private val cor = Cores.destaque(cfg); private val p = Paint(Paint.ANTI_ALIAS_FLAG); var treme: (LongArray) -> Unit = {}; var anota: () -> Unit = {}
+    private val z = ZoneId.systemDefault(); private val cor = Cores.destaque(cfg); private val p = Paint(Paint.ANTI_ALIAS_FLAG); var treme: (LongArray) -> Unit = {}; var anota: () -> Unit = {}; var saiu: (Int, Boolean) -> Unit = { _, _ -> }
     init { setBackgroundColor(Color.BLACK); isFocusable = true }
     private fun t(k: Canvas, s: String, y: Float, tam: Float, c: Int = Cores.CLARO, forte: Boolean = false, larg: Float = 0f) { val h = height.toFloat(); val r = h / 2; val m = abs(y * h - tam * h / 3 - r) + tam * h / 2; Desenho.escreve(k, s, width / 2f, y * h, if (larg > 0) larg * h else 2 * sqrt(max(0f, r * r - m * m)) * .9f, Desenho.tinta(c, tam * h, forte)) }
     /** Quebra o texto em até duas linhas. */
@@ -46,7 +42,7 @@ class AltarVista(c: Context, internal val cfg: Config, internal val modo: String
         if (!meio && feito >= .5f) { meio = true; if (feito < .52f) treme(longArrayOf(0, 200, 200, 200)) }; if (acabou && !fim) { fim = true; treme(longArrayOf(0, 500, 250, 500, 250, 700)); (context as? Activity)?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); announceForAccessibility("Ritual completo") }
         val s = SystemClock.uptimeMillis() / 1000.0; val topo = h * (.5f + .12f * feito)
         if (!acabou) { p.style = Paint.Style.FILL; p.shader = RadialGradient(w / 2, topo - h * .1f, h * .42f, 0x55FFA23C, 0, Shader.TileMode.CLAMP); k.drawCircle(w / 2, topo - h * .1f, h * .42f, p); p.shader = null }
-        p.style = Paint.Style.FILL; p.shader = LinearGradient(w * .42f, 0f, w * .58f, 0f, intArrayOf(0xFFB9A88C.toInt(), 0xFFF4E8D0.toInt(), 0xFFA8967A.toInt()), null, Shader.TileMode.CLAMP); k.drawRoundRect(w * .43f, topo, w * .57f, h * .74f, h * .02f, h * .02f, p); p.shader = null; p.color = 0xFF3B2A1C.toInt(); k.drawRect(w * .496f, topo - h * .03f, w * .504f, topo, p); if (!acabou) Altar.chama(k, w / 2, topo - h * .015f, h * .22f, s, p)
+        p.style = Paint.Style.FILL; p.shader = LinearGradient(w * .42f, 0f, w * .58f, 0f, intArrayOf(0xFFB9A88C.toInt(), 0xFFF4E8D0.toInt(), 0xFFA8967A.toInt()), null, Shader.TileMode.CLAMP); k.drawRoundRect(w * .43f, topo, w * .57f, h * .74f, h * .02f, h * .02f, p); p.shader = null; p.color = 0xFF3B2A1C.toInt(); k.drawRect(w * .496f, topo - h * .03f, w * .504f, topo, p); if (!acabou) Desenho.chama(k, w / 2, topo - h * .015f, h * .22f, s, p)
         p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND; p.strokeWidth = h * .018f; val o = RectF(h * .03f, h * .03f, w - h * .03f, h * .97f); p.color = 0xFF242C4E.toInt(); k.drawArc(o, 0f, 360f, false, p); p.color = cor; if (feito > 0) k.drawArc(o, -90f, 360 * feito, false, p)
         if (acabou) { t(k, "Ritual completo", .3f, .085f, cor, true); t(k, "toque para anotar", .84f, .058f, Cores.FRACO) } else { val m = ceil(f / 60000.0).toInt(); t(k, if (m <= 1) "último minuto" else "$m min", .84f, .07f, Cores.CLARO, true); val hp = Ceu.horaAgora(agora(), z, cfg.lat, cfg.lon); if (hp != null) t(k, "hora ${Magia.doPlaneta(hp.planeta)}", .16f, .052f, Cores.FRACO); postInvalidateDelayed(50) } }
 
@@ -69,7 +65,7 @@ class AltarVista(c: Context, internal val cfg: Config, internal val modo: String
     // Oráculo
     internal var sorteada = 0; internal var inversa = false; private var desde = 0L
     internal fun carta(i: Int, inv: Boolean) { sorteada = i; inversa = inv; desde = -60_000 }
-    internal fun sorteia() { val s = Praticas.sorte; inversa = s.nextInt(4) == 0; sorteada = s.nextInt(when (modo) { "runa" -> Oraculo.RUNAS.size; "pendulo" -> 5; else -> Oraculo.CARTAS.size }); desde = SystemClock.uptimeMillis(); invalidate() }
+    internal fun sorteia() { val s = Praticas.sorte; inversa = s.nextInt(4) == 0; sorteada = s.nextInt(when (modo) { "runa" -> Oraculo.RUNAS.size; "pendulo" -> 5; else -> Oraculo.CARTAS.size }); desde = SystemClock.uptimeMillis(); if (modo == "carta" || modo == "dia") saiu(sorteada, inversa); invalidate() }
     /** 0 a 1 em 0,9 s, ou 4 s no pêndulo. */
     private fun entra(): Float { val n = if (modo == "pendulo") 4000f else 900f; val f = ((SystemClock.uptimeMillis() - desde) / n).coerceIn(0f, 1f); if (f < 1) postInvalidateOnAnimation(); return f }
     private fun cartas(k: Canvas, w: Float, h: Float) { val c = Oraculo.CARTAS[sorteada]; val f = entra(); k.save(); val e = RectF(w * .355f, h * .1f, w * .645f, h * .56f); k.scale(abs(cos(PI * (1 - f))).toFloat().coerceAtLeast(.02f), 1f, w / 2, h / 2); val frente = f >= .5f
