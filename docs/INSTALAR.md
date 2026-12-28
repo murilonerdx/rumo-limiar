@@ -49,7 +49,7 @@ O `RumoLimiar.exe` acha o relógio no Wi-Fi, descobre o endereço e a porta e in
 
 ### Passo 1: abra o programa
 
-Baixe o [RumoLimiar.exe](https://github.com/murilonerdx/lucido/releases/latest) e abra. Se o Windows mostrar **O Windows protegeu o computador**, clique em **Mais informações > Executar assim mesmo**. O aviso aparece porque o programa é novo e não tem assinatura paga.
+Baixe o [RumoLimiar.exe](https://github.com/murilonerdx/rumo-limiar/releases/latest) e abra. Se o Windows mostrar **O Windows protegeu o computador**, clique em **Mais informações > Executar assim mesmo**. O aviso aparece porque o programa é novo e não tem assinatura paga.
 
 ### Passo 2: escolha o que instalar
 
@@ -128,7 +128,7 @@ Desligue a depuração no relógio, para segurança e para poupar bateria. Depoi
 
 ![Pasta extraída com instalar.bat e a pergunta sobre o que instalar](images/pt/start.png)
 
-1. Baixe o `lucido-installer.zip` em [Releases](https://github.com/murilonerdx/lucido/releases/latest).
+1. Baixe o `lucido-installer.zip` em [Releases](https://github.com/murilonerdx/rumo-limiar/releases/latest).
 2. Clique com o botão direito no ZIP e escolha **Extrair tudo**.
 3. Abra `instalar.bat`. Se o Windows avisar, clique em **Mais informações** e **Executar assim mesmo**.
 4. Digite **1** para instalar os dois, **2** só para o Rumo ou **3** só para o Limiar.
@@ -235,7 +235,7 @@ Desligue a **Depuração sem fio** no relógio e a **Depuração USB** no celula
 
 ## Sem computador
 
-No celular, baixe `rumo-phone.apk` ou `limiar-phone.apk` em [Releases](https://github.com/murilonerdx/lucido/releases/latest), abra o arquivo e permita a instalação. O relógio ainda precisa do computador.
+No celular, baixe `rumo-phone.apk` ou `limiar-phone.apk` em [Releases](https://github.com/murilonerdx/rumo-limiar/releases/latest), abra o arquivo e permita a instalação. O relógio ainda precisa do computador.
 
 ## Atualizar e desinstalar
 

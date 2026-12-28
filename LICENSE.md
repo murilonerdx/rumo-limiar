@@ -1,4 +1,4 @@
-Required Notice: Copyright 2026 murilonerdx, Rumo + Limiar (https://github.com/murilonerdx/lucido)
+Required Notice: Copyright 2026 murilonerdx, Rumo + Limiar (https://github.com/murilonerdx/rumo-limiar)
 
 # PolyForm Noncommercial License 1.0.0
 

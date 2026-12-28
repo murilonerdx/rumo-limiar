@@ -18,7 +18,7 @@ CSS += "#idioma{position:sticky;top:0;background:#fff;padding:12px 0;display:fle
 def guia(n):
     m = (R / "docs" / f"{n}.md").read_text("utf-8"); m = re.sub(r"^.*\]\(INSTAL\w+\.md\)\n", "", m, count=1, flags=re.M)
     h = markdown.markdown(m, extensions=["tables", "sane_lists", "toc"], extension_configs={"toc": {"slugify": slugify_unicode}}); h = re.sub(r'src="(images/[^"]+)"', dados, h)
-    return re.sub(r'href="\.\./', 'href="https://github.com/murilonerdx/lucido/blob/main/', h)
+    return re.sub(r'href="\.\./', 'href="https://github.com/murilonerdx/rumo-limiar/blob/main/', h)
 # Both files hold both languages, with a button to switch. Only the first language shown changes.
 G = {"en": guia("INSTALL"), "pt": guia("INSTALAR")}
 JS = "function ver(l){for(const x of['pt','en']){document.getElementById('g-'+x).hidden=x!=l;document.getElementById('b-'+x).setAttribute('aria-pressed',x==l)}document.documentElement.lang=l=='pt'?'pt-BR':'en'}"
