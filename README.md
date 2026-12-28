@@ -9,7 +9,7 @@ Two apps for Android phones and Wear OS watches, in one project:
 - **[Rumo](rumo/README.md), for when you are awake:** the live sky, tarot, rituals, compass, subway, work clock and SOS.
 - **[Limiar](android/README.md), for when you sleep:** lucid dream training with cues timed to REM sleep.
 
-They install together or separately, and each one works without the other. Both apps and both watch faces follow the device language: Portuguese when it is set to Portuguese, English in any other case.
+They install together or separately, and each one works without the other. Both apps and the watch faces follow the device language: Portuguese when it is set to Portuguese, English in any other case.
 
 ## Install
 
@@ -31,9 +31,11 @@ Download `RumoLimiar.exe` and open it: it finds the watch on the Wi-Fi and insta
 - All 78 tarot cards with the 1909 art and their meanings, runes, pendulum and candle rituals
 - 72 angels and 72 Goetia spirits, with their place in the sky right now
 - Compass, nearest subway and food, work clock, SOS with encrypted live location
-- An analog watch face you customize on the watch
+- A watch face with the current Moon, the signs and the planets, plus an analog one you customize
 
 ![Rumo on the phone](docs/images/en/rumophone.jpg)
+
+![Rumo Mapa](docs/images/en/mapa.jpg)
 
 ![Watch face combinations](docs/images/en/faces.jpg)
 
@@ -52,7 +54,7 @@ Download `RumoLimiar.exe` and open it: it finds the watch on the Wi-Fi and insta
 
 | Folder | Content |
 |---|---|
-| [`rumo`](rumo/README.md) | Rumo: phone, watch, two watch faces and location server |
+| [`rumo`](rumo/README.md) | Rumo: phone, watch, three watch faces and location server |
 | [`android`](android/README.md) | Limiar: phone, watch and shared logic |
 | [`mask`](mask/README.md) | Optional light mask: ESP32-C3 firmware, 3D parts and wiring |
 | `install` | Windows installer for both apps, and the script that packs it |
@@ -68,7 +70,7 @@ Identifiers and comments in the code are mostly in Portuguese. Texts are written
 Requires JDK 17, Gradle 8.14 and Android SDK 35. Each app is its own Gradle project:
 
 ```
-cd rumo    && gradle :celular:assembleCompletoRelease :relogio:assembleCompletoRelease :mostrador:assembleCompletoRelease :ponteiros:assembleRelease
+cd rumo    && gradle :celular:assembleCompletoRelease :relogio:assembleCompletoRelease :mostrador:assembleCompletoRelease :ponteiros:assembleRelease :mapa:assembleRelease
 cd android && gradle :celular:assembleRelease :relogio:assembleRelease
 pip install markdown && python3 install/pack.py    # joins everything in lucido-installer.zip
 ```

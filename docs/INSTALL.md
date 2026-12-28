@@ -15,6 +15,7 @@ This guide installs and sets up **Rumo** (sky, tarot, rituals and daily tools) a
 - [Watches and phones that work](#watches-and-phones-that-work)
 - Install: **[easy way, with the program](#easy-way-the-windows-program)** or by hand: [phone](#1-prepare-the-phone), [watch](#2-prepare-the-watch), [installer](#3-open-the-installer), [watch face](#7-choose-the-watch-face)
 - Set up: [language](#8-language), [Rumo on the phone](#9-set-up-rumo-on-the-phone), [Rumo on the watch](#10-set-up-rumo-on-the-watch), [Limiar](#11-set-up-limiar)
+- [Ready-made commands for the watch](#ready-made-commands-for-the-watch): update, switch the face, show and record the screen
 - [Troubleshooting](#troubleshooting), [without a computer](#without-a-computer), [update and uninstall](#update-and-uninstall)
 
 ## Watches and phones that work
@@ -241,6 +242,51 @@ At night, keep the watch above 60% battery and snug on your wrist, and the phone
 ## 12. When you finish
 
 Turn off **Wireless debugging** on the watch and **USB debugging** on the phone. Turn **Auto Blocker** back on.
+
+## Ready-made commands for the watch
+
+For a watch you have already paired once. Turn on **Wireless debugging** and leave that screen open. In the extracted [lucido-installer.zip](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/lucido-installer.zip), open **`watch.bat`**. It finds the watch on the network and shows a menu: update everything, switch the watch face, show the screen on the computer and record it.
+
+### By hand, in the Command Prompt
+
+Install scrcpy, which includes `adb`. Then close the Command Prompt and open it again, inside the extracted folder:
+
+```
+winget install --exact --id Genymobile.scrcpy
+```
+
+Replace the address with the one on the **Wireless debugging** screen. The port changes. Paste one line at a time:
+
+```
+set WATCH=192.168.0.10:40000
+adb connect %WATCH%
+```
+
+Update the app and the watch faces. Each line should answer `Success`:
+
+```
+adb -s %WATCH% install -r apps\rumo-watch.apk
+adb -s %WATCH% install -r apps\rumo-mapa.apk
+adb -s %WATCH% install -r apps\rumo-ponteiros.apk
+adb -s %WATCH% install -r apps\rumo-face.apk
+```
+
+Switch the watch face. Use `app.rumo.mapa` (sky chart), `app.rumo.ponteiros` (hands) or `app.rumo.mostrador` (digital):
+
+```
+set ACTION=com.google.android.wearable.app.DEBUG_SURFACE
+set SWITCH=--es operation set-watchface --es watchFaceId app.rumo.mapa
+adb -s %WATCH% shell am broadcast -a %ACTION% %SWITCH%
+```
+
+Show the watch screen on the computer, and record it:
+
+```
+scrcpy -s %WATCH% --no-audio
+scrcpy -s %WATCH% --no-audio --record "%USERPROFILE%\Videos\watch.mp4"
+```
+
+If a circle shows something else, hold the watch face, tap **Customize** and choose **Planetary hour** on the left and **Lunar mansion** at the bottom.
 
 ## Troubleshooting
 

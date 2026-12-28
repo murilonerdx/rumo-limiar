@@ -2,7 +2,7 @@ name: Windows installer
 # Runs the installer program on a real Windows: tests, the Google tool, the window and closing. The apps are not included here.
 on:
   push:
-    paths: ["install/app/**", ".github/workflows/windows.yml"]
+    paths: ["install/app/**", "install/*.bat", "install/test/**", ".github/workflows/windows.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -46,6 +46,19 @@ jobs:
           $w | ForEach-Object { $_.CloseMainWindow() | Out-Null }
           if (-not $p.WaitForExit(40000)) { throw 'did not close with the window' }
           'Closed with the window'
+      - name: Watch commands, in both languages
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($n in 'watch', 'relogio') {
+            $d = "$env:RUNNER_TEMP\my $n"; New-Item -ItemType Directory "$d\apps", "$d\platform-tools" | Out-Null; Set-Content "$d\apps\rumo-watch.apk" x
+            Push-Location ..\test\adb; go build -o "$d\platform-tools\adb.exe" .; Pop-Location; Copy-Item "..\$n.bat" $d
+            Set-Content "$d\in.txt" "1", "3", "0", "" -Encoding ascii
+            cmd /c "cd /d `"$d`" && $n.bat < in.txt"
+            $c = Get-Content "$d\calls.txt"; $c
+            if (($c -match '^-s 10.0.0.3:5000 install -r apps').Count -ne 4) { throw 'installs' }
+            if (-not ($c -match 'watchFaceId app.rumo.mapa$') -or -not ($c -match 'watchFaceId app.rumo.ponteiros$')) { throw 'face' }
+            if ($c -match '^-s 10.0.0.2:4000 install') { throw 'installed on the phone' }
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: window, path: install/app/window.png, if-no-files-found: ignore }

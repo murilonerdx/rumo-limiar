@@ -9,7 +9,7 @@ APPS = {"rumo-phone": "rumo/celular/build/outputs/apk/completo/release/celular-c
         "limiar-phone": "android/celular/build/outputs/apk/release/celular-release.apk", "limiar-watch": "android/relogio/build/outputs/apk/release/relogio-release.apk"}
 shutil.rmtree(d, ignore_errors=True); (d / "apps").mkdir(parents=True)
 for n, p in APPS.items(): shutil.copy(R / p, d / "apps" / f"{n}.apk"); shutil.copy(R / p, out / f"{n}.apk")
-for n in ("install.bat", "instalar.bat", "README.txt"): shutil.copy(R / "install" / n, d)
+for n in ("install.bat", "instalar.bat", "watch.bat", "relogio.bat", "README.txt"): shutil.copy(R / "install" / n, d)
 for n in ("LICENSE.md", "NOTICE.md"): shutil.copy(R / n, d)
 shutil.copytree(R / "mask", d / "mask")
 CSS = "body{font:18px/1.6 system-ui,sans-serif;max-width:820px;margin:40px auto;padding:0 20px;color:#1b1f30}img{max-width:100%;border-radius:12px}table{border-collapse:collapse}td,th{border:1px solid #c9cede;padding:8px 12px;text-align:left}blockquote{border-left:4px solid #e08a3c;margin:0;padding:2px 18px;background:#fff5ea}code{background:#eef0f7;padding:2px 5px;border-radius:4px}"

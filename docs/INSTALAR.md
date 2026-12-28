@@ -15,6 +15,7 @@ Este manual instala e configura o **Rumo** (céu, tarô, rituais e dia a dia) e 
 - [Relógios e celulares que funcionam](#relógios-e-celulares-que-funcionam)
 - Instalar: **[jeito fácil, com o programa](#jeito-fácil-o-programa-para-windows)** ou à mão: [celular](#1-prepare-o-celular), [relógio](#2-prepare-o-relógio), [instalador](#3-abra-o-instalador), [mostrador](#7-escolha-o-mostrador)
 - Configurar: [idioma](#8-idioma), [Rumo no celular](#9-configure-o-rumo-no-celular), [Rumo no relógio](#10-configure-o-rumo-no-relógio), [Limiar](#11-configure-o-limiar)
+- [Comandos prontos para o relógio](#comandos-prontos-para-o-relógio): atualizar, trocar o mostrador, ver e gravar a tela
 - [Se der errado](#se-der-errado), [sem computador](#sem-computador), [atualizar e desinstalar](#atualizar-e-desinstalar)
 
 ## Relógios e celulares que funcionam
@@ -241,6 +242,51 @@ Teste de dia, antes da primeira noite.
 ## 12. No fim
 
 Desligue a **Depuração sem fio** no relógio e a **Depuração USB** no celular. Ligue de novo o **Bloqueador automático**.
+
+## Comandos prontos para o relógio
+
+Para quem já pareou o relógio uma vez. Ligue a **Depuração sem fio** e deixe essa tela aberta. No [lucido-installer.zip](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/lucido-installer.zip) extraído, abra **`relogio.bat`**. Ele acha o relógio na rede e mostra um menu: atualizar tudo, trocar o mostrador, ver a tela no computador e gravar em vídeo.
+
+### À mão, no Prompt de Comando
+
+Instale o scrcpy, que já traz o `adb`. Depois feche o Prompt de Comando e abra de novo, dentro da pasta extraída:
+
+```
+winget install --exact --id Genymobile.scrcpy
+```
+
+Troque o endereço pelo que aparece na tela **Depuração sem fio**. A porta muda. Cole uma linha por vez:
+
+```
+set RELOGIO=192.168.0.10:40000
+adb connect %RELOGIO%
+```
+
+Atualizar o app e os mostradores. Cada linha deve responder `Success`:
+
+```
+adb -s %RELOGIO% install -r apps\rumo-watch.apk
+adb -s %RELOGIO% install -r apps\rumo-mapa.apk
+adb -s %RELOGIO% install -r apps\rumo-ponteiros.apk
+adb -s %RELOGIO% install -r apps\rumo-face.apk
+```
+
+Trocar o mostrador. Use `app.rumo.mapa` (mapa astral), `app.rumo.ponteiros` ou `app.rumo.mostrador` (digital):
+
+```
+set ACAO=com.google.android.wearable.app.DEBUG_SURFACE
+set TROCA=--es operation set-watchface --es watchFaceId app.rumo.mapa
+adb -s %RELOGIO% shell am broadcast -a %ACAO% %TROCA%
+```
+
+Ver a tela do relógio no computador, e gravar em vídeo:
+
+```
+scrcpy -s %RELOGIO% --no-audio
+scrcpy -s %RELOGIO% --no-audio --record "%USERPROFILE%\Videos\relogio.mp4"
+```
+
+Se um círculo mostrar outro dado, segure a tela da hora, toque em **Personalizar** e escolha **Hora planetária** na esquerda e **Mansão lunar** embaixo.
 
 ## Se der errado
 

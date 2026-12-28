@@ -5,6 +5,8 @@
 | **[RumoLimiar.exe](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/RumoLimiar.exe)** | Windows program that installs everything. Start here. | Programa para Windows que instala tudo. Comece por aqui. |
 | [rumo-phone.apk](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/rumo-phone.apk) | Only Rumo, on the phone | Só o Rumo, no celular |
 | [limiar-phone.apk](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/limiar-phone.apk) | Only Limiar, on the phone | Só o Limiar, no celular |
+| [rumo-watch.apk](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/rumo-watch.apk) | Rumo on the watch, to update by command | Rumo no relógio, para atualizar por comando |
+| [rumo-mapa.apk](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/rumo-mapa.apk) | Sky chart watch face, by command | Mostrador com mapa astral, por comando |
 | [lucido-installer.zip](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/lucido-installer.zip) | To install by hand | Para instalar à mão |
 
 Guide: [English](../docs/INSTALL.md) · Manual: [português](../docs/INSTALAR.md)
@@ -12,8 +14,10 @@ Guide: [English](../docs/INSTALL.md) · Manual: [português](../docs/INSTALAR.md
 SHA-256:
 
 ```
-f79708ff632d6c060824ad2bf23f0fd666afabd0df7393a6d71dc3cb44b16bbf  RumoLimiar.exe
+20cc4aa3e6db314eca80e230ce40c15f16d5382ad8d8d4bbd7eb35895a666880  RumoLimiar.exe
 b5afa64e267f4036a2d6b0fb06b8658a9c01ad27ac20e96ec027ceda476f3996  rumo-phone.apk
 b834ff1304e68af806a9b4bdd0d7d438fe034ad44f4d8a80ded3de15bf576f39  limiar-phone.apk
-15828d83323728f8e02229d1611488bd71ea093ec770b02bb840a5b76d9a4ec3  lucido-installer.zip
+42db3a7254becf13e19e06fb6b432143db4d5ddf696050f4bbda4f02ac851aa2  rumo-watch.apk
+42606cd7cdcf036785fa4b04b7fd517a22a89dbf6a0e8914efbfd66f8e094fa3  rumo-mapa.apk
+1f82f54aed1c95b1df5fd4e0e0d1a6055abe6882a5ef60a8e147e261a7a32069  lucido-installer.zip
 ```

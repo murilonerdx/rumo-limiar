@@ -31,9 +31,11 @@ Baixe o `RumoLimiar.exe` e abra: ele acha o relógio no Wi-Fi e instala tudo. Pa
 - As 78 cartas do tarô com os desenhos de 1909 e os significados, runas, pêndulo e ritual com vela
 - 72 anjos e 72 daemons da Goetia, com o lugar de cada um no céu agora
 - Bússola, metrô e comida por perto, ponto do trabalho e SOS com localização criptografada
-- Um mostrador de ponteiros que você personaliza no relógio
+- Um mostrador com a Lua de agora, os signos e os planetas, e outro de ponteiros que você personaliza
 
 ![Rumo no celular](docs/images/pt/rumophone.jpg)
+
+![Rumo Mapa](docs/images/pt/mapa.jpg)
 
 ![Combinações do mostrador](docs/images/pt/faces.jpg)
 
