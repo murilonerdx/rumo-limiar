@@ -1,6 +1,6 @@
 @echo off
 setlocal
-chcp 65001 >nul
+chcp 65001 >nul <nul
 cd /d "%~dp0"
 title Rumo no relogio
 set ADB=platform-tools\adb.exe
@@ -21,9 +21,9 @@ echo O relogio e este computador precisam estar no MESMO Wi-Fi.
 echo Ligue a Depuracao sem fio e deixe essa tela aberta. Primeira vez? Use instalar.bat.
 echo Procurando o relogio...
 set CON=
-%ADB% start-server >nul 2>&1
-ping -n 5 127.0.0.1 >nul
-for /f "tokens=3" %%a in ('%ADB% mdns services 2^>nul ^| findstr _adb-tls-connect') do call :try %%a
+%ADB% start-server >nul 2>&1 <nul
+ping -n 5 127.0.0.1 >nul <nul
+for /f "tokens=3" %%a in ('%ADB% mdns services 2^>nul ^<nul ^| findstr _adb-tls-connect') do call :try %%a
 if not "%CON%"=="" goto menu
 :ask
 echo.
@@ -62,10 +62,10 @@ goto menu
 
 :update
 echo Instalando no relogio. Pode levar alguns minutos...
-for %%f in (rumo-watch rumo-face rumo-ponteiros rumo-mapa) do %ADB% -s %CON% install -r apps\%%f.apk
+for %%f in (rumo-watch rumo-face rumo-ponteiros rumo-mapa) do %ADB% -s %CON% install -r apps\%%f.apk <nul
 set FACE=app.rumo.mapa
 :face
-%ADB% -s %CON% shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId %FACE% | findstr /c:"Broadcast completed" >nul
+%ADB% -s %CON% shell am broadcast -a com.google.android.wearable.app.DEBUG_SURFACE --es operation set-watchface --es watchFaceId %FACE% <nul | findstr /c:"Broadcast completed" >nul
 if errorlevel 1 goto facefail
 echo [OK] Mostrador trocado. Olhe o relogio.
 goto menu
@@ -74,7 +74,7 @@ echo [!] Nao consegui trocar. O mostrador esta instalado? A opcao 1 instala.
 goto menu
 
 :screen
-where scrcpy >nul 2>&1
+where scrcpy >nul 2>&1 <nul
 if not errorlevel 1 goto show
 echo Instalando o scrcpy, o programa que mostra a tela...
 winget install --exact --id Genymobile.scrcpy
@@ -91,8 +91,8 @@ goto menu
 
 :try
 if not "%CON%"=="" exit /b
-%ADB% connect %1 >nul 2>&1
-%ADB% -s %1 shell getprop ro.build.characteristics 2>nul | findstr watch >nul
+%ADB% connect %1 >nul 2>&1 <nul
+%ADB% -s %1 shell getprop ro.build.characteristics 2>nul <nul | findstr watch >nul
 if not errorlevel 1 set CON=%1
 exit /b
 
