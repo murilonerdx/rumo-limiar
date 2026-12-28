@@ -49,7 +49,7 @@ To install, you also need a **Windows** computer, a USB cable that carries data,
 
 ### Step 1: open the program
 
-Download [RumoLimiar.exe](https://github.com/murilonerdx/rumo-limiar/releases/latest) and open it. If Windows shows **Windows protected your PC**, choose **More info > Run anyway**. It appears because the program is new and has no paid signature.
+Download [RumoLimiar.exe](https://github.com/murilonerdx/rumo-limiar/raw/main/downloads/RumoLimiar.exe) and open it. If Windows shows **Windows protected your PC**, choose **More info > Run anyway**. It appears because the program is new and has no paid signature.
 
 ### Step 2: choose what to install
 
@@ -128,7 +128,7 @@ Turn off debugging on the watch, for safety and to save battery. Then go to [Cho
 
 ![Extracted folder with install.bat and the question about what to install](images/en/start.png)
 
-1. Download `lucido-installer.zip` from [Releases](https://github.com/murilonerdx/rumo-limiar/releases/latest).
+1. Download `lucido-installer.zip` from [downloads](https://github.com/murilonerdx/rumo-limiar/tree/main/downloads).
 2. Right-click the ZIP and choose **Extract All**.
 3. Open `install.bat`. If Windows warns you, click **More info** and **Run anyway**.
 4. Type **1** for both apps, **2** for Rumo only or **3** for Limiar only.
@@ -235,7 +235,7 @@ Turn off **Wireless debugging** on the watch and **USB debugging** on the phone.
 
 ## Without a computer
 
-On the phone, download `rumo-phone.apk` or `limiar-phone.apk` from [Releases](https://github.com/murilonerdx/rumo-limiar/releases/latest), open the file and allow the installation. The watch still needs a computer.
+On the phone, download `rumo-phone.apk` or `limiar-phone.apk` from [downloads](https://github.com/murilonerdx/rumo-limiar/tree/main/downloads), open the file and allow the installation. The watch still needs a computer.
 
 ## Update and uninstall
 
