@@ -19,7 +19,8 @@ import kotlin.test.*
 
 @RunWith(RobolectricTestRunner::class) @GraphicsMode(GraphicsMode.Mode.NATIVE) @org.robolectric.annotation.Config(sdk = [34])
 class CelularTest {
-    @Before fun antes() { Mapa.falso = true }
+    /** Os testes nunca falam com o servidor de verdade. */
+    @Before fun antes() { Mapa.falso = true; Guarda.via = { _, _ -> 404 to "" } }
     private fun todos(v: View): List<View> = listOf(v) + if (v is ViewGroup) (0 until v.childCount).flatMap { todos(v.getChildAt(it)) } else emptyList()
     private fun confere(nome: String, w: Int, h: Int, letra: Float) { RuntimeEnvironment.setQualifiers("w${w}dp-h${h}dp-xhdpi"); RuntimeEnvironment.setFontScale(letra); val app = RuntimeEnvironment.getApplication(); val l = Loja(app)
         l.guarda(Config().apply { pronto = true; this.nome = "Murilo"; lat = -23.5613; lon = -46.6560; cidade = "Bela Vista, São Paulo"; gps = false; nasceu = "1995-05-10T14:30"; nasceuLat = -23.55; nasceuLon = -46.63; nasceuCidade = "São Paulo"; ferias = LocalDate.now().plusDays(40); rituais = listOf(Ritual("Banho de ervas", 1, 5)) }, false); l.guarda(Ponto().apply { val o = LocalDate.now().minusDays(1); poe(LocalDate.now(), listOf(0), 1); poe(o, listOf(480, 720, 780, 1055), 1); poe(o.minusDays(1), listOf(480, 720), 1) }, false)
