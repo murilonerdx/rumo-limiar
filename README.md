@@ -1,6 +1,6 @@
 # Rumo + Limiar
 
-**English** · [Português](README.pt-BR.md)
+🇺🇸 **English** · 🇧🇷 [Português](README.pt-BR.md)
 
 ![Rumo and Limiar on a watch](docs/images/en/banner.jpg)
 
@@ -13,7 +13,7 @@ They install together or separately, and each one works without the other. Both 
 
 ## Install
 
-**[Step-by-step guide with pictures](docs/INSTALL.md)** · [Download](https://github.com/murilonerdx/lucido/releases/latest)
+**[Step-by-step guide with pictures](docs/INSTALL.md)** · [Which watches work](docs/INSTALL.md#watches-and-phones-that-work) · [Download](https://github.com/murilonerdx/lucido/releases/latest)
 
 Download `lucido-installer.zip`, extract it and open `install.bat`. You need a Windows computer and a watch with Wear OS 3 or newer, such as Galaxy Watch4 and later. The phone needs Android 9 or newer.
 
@@ -92,3 +92,7 @@ The Supabase address and publishable key end up inside the published apps, where
 ## Credits
 
 Sources and licenses are listed in [Rumo](rumo/README.md#credits) and in the [research notes](docs/research.md). REM detector data: [sleep-accel](https://physionet.org/content/sleep-accel/1.0.0/), Walch et al., ODC-By.
+
+## License
+
+Copyright 2026 murilonerdx. Free for noncommercial use, with credit. **Selling it is not allowed.** See [copyright and use](NOTICE.md) and the [license](LICENSE.md).

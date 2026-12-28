@@ -15,16 +15,16 @@ object Desenho {
     fun escreve(k: Canvas, t: String, x: Float, y: Float, larg: Float, q: Paint) { val s = q.textSize; val w = q.measureText(t); if (w > larg) q.textSize = s * larg / w; k.drawText(t, x, y, q); q.textSize = s }
     /** Lua com a fase de agora. No hemisfério sul o lado aceso é o contrário do norte. */
     fun lua(k: Canvas, x: Float, y: Float, r: Float, angulo: Double, sul: Boolean, brilho: Boolean = true) { p.style = Paint.Style.FILL
-        if (brilho) { p.shader = RadialGradient(x, y, r * 1.9f, intArrayOf(0x55D5DCF5, 0x00D5DCF5), floatArrayOf(.45f, 1f), Shader.TileMode.CLAMP); k.drawCircle(x, y, r * 1.9f, p); p.shader = null }
+        if (brilho) { p.alpha = 255; p.shader = RadialGradient(x, y, r * 1.9f, intArrayOf(0x55D5DCF5, 0x00D5DCF5), floatArrayOf(.45f, 1f), Shader.TileMode.CLAMP); k.drawCircle(x, y, r * 1.9f, p); p.shader = null }
         p.color = 0xFF232A47.toInt(); k.drawCircle(x, y, r, p); val a = Path(); val c = cos(Math.toRadians(angulo)).toFloat() * r; val cresce = angulo < 180; val o = RectF(x - r, y - r, x + r, y + r)
         a.arcTo(o, -90f, 180f, true); val e = RectF(x - abs(c), y - r, x + abs(c), y + r); a.arcTo(e, 90f, if (c > 0) -180f else 180f); a.close()
         k.save(); if (cresce == sul) k.scale(-1f, 1f, x, y); p.color = Cores.LUA; k.drawPath(a, p); k.clipPath(a); if (cresce == sul) k.scale(-1f, 1f, x, y); p.color = 0x22404A70; for ((dx, dy, s) in MARES) k.drawCircle(x + dx * r, y + dy * r, s * r, p); k.restore() }
     private val MARES = listOf(Triple(-.35f, -.3f, .28f), Triple(.2f, -.42f, .2f), Triple(.38f, -.05f, .17f), Triple(-.45f, .2f, .22f), Triple(.05f, .55f, .13f))
-    fun sol(k: Canvas, x: Float, y: Float, r: Float) { p.style = Paint.Style.FILL; p.shader = RadialGradient(x, y, r * 3.2f, intArrayOf(0x99FFD36B.toInt(), 0x00FFD36B), null, Shader.TileMode.CLAMP); k.drawCircle(x, y, r * 3.2f, p); p.shader = null; p.color = Cores.SOL; k.drawCircle(x, y, r, p) }
+    fun sol(k: Canvas, x: Float, y: Float, r: Float) { p.style = Paint.Style.FILL; p.alpha = 255; p.shader = RadialGradient(x, y, r * 3.2f, intArrayOf(0x99FFD36B.toInt(), 0x00FFD36B), null, Shader.TileMode.CLAMP); k.drawCircle(x, y, r * 3.2f, p); p.shader = null; p.color = Cores.SOL; k.drawCircle(x, y, r, p) }
 
     /** Rosa dos ventos. [rumo] é para onde o topo do aparelho aponta. Sol e Lua entram na direção real em que estão. */
     fun rosa(k: Canvas, x: Float, y: Float, r: Float, rumo: Double, alvo: Double, cor: Int, sol: Posicao?, lua: Posicao?, certo: Boolean) {
-        p.shader = RadialGradient(x, y, r, intArrayOf(Cores.mistura(0xFF1C2442.toInt(), cor, if (certo) .35f else .06f), 0xFF0E1326.toInt()), null, Shader.TileMode.CLAMP); p.style = Paint.Style.FILL; k.drawCircle(x, y, r, p); p.shader = null
+        p.alpha = 255; p.shader = RadialGradient(x, y, r, intArrayOf(Cores.mistura(0xFF1C2442.toInt(), cor, if (certo) .35f else .06f), 0xFF0E1326.toInt()), null, Shader.TileMode.CLAMP); p.style = Paint.Style.FILL; k.drawCircle(x, y, r, p); p.shader = null
         k.save(); k.rotate(-rumo.toFloat(), x, y); p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND
         for (g in 0 until 360 step 5) { val g45 = g % 45 == 0; p.color = if (g45) Cores.CLARO else 0xFF46507A.toInt(); p.strokeWidth = r * if (g45) .016f else .008f; k.save(); k.rotate(g.toFloat(), x, y); k.drawLine(x, y - r * .97f, x, y - r * if (g45) .89f else .93f, p); k.restore() }
         p.style = Paint.Style.FILL; val t = tinta(Cores.CLARO, r * .17f, true)
@@ -40,10 +40,10 @@ object Desenho {
     /** Chama calma: balança devagar, sem piscar. [y] é a base e [h] a altura. */
     fun chama(k: Canvas, x: Float, y: Float, h: Float, t: Double, p: Paint) { val vento = (sin(t * .9) * .05 + sin(t * .37) * .04).toFloat() * h; val a = h * (1 + .025f * sin(t * .7).toFloat())
         fun gota(e: Float, f: Float) = Path().apply { moveTo(x, y); cubicTo(x - h * .34f * e, y - a * .08f, x - h * .24f * e, y - a * .5f * f, x + vento * f, y - a * f); cubicTo(x + h * .24f * e, y - a * .5f * f, x + h * .34f * e, y - a * .08f, x, y); close() }
-        p.shader = LinearGradient(x, y - a, x, y, intArrayOf(0xFFFF9A3C.toInt(), 0xFFFFC65A.toInt(), 0xFFE8793A.toInt()), null, Shader.TileMode.CLAMP); k.drawPath(gota(1f, 1f), p); p.shader = LinearGradient(x, y - a * .65f, x, y, 0xFFFFF3C4.toInt(), 0x88FFD98A.toInt(), Shader.TileMode.CLAMP); k.drawPath(gota(.55f, .62f), p); p.shader = null }
+        p.alpha = 255; p.shader = LinearGradient(x, y - a, x, y, intArrayOf(0xFFFF9A3C.toInt(), 0xFFFFC65A.toInt(), 0xFFE8793A.toInt()), null, Shader.TileMode.CLAMP); k.drawPath(gota(1f, 1f), p); p.alpha = 255; p.shader = LinearGradient(x, y - a * .65f, x, y, 0xFFFFF3C4.toInt(), 0x88FFD98A.toInt(), Shader.TileMode.CLAMP); k.drawPath(gota(.55f, .62f), p); p.shader = null }
     /** Roda do mapa: ascendente à esquerda, signos em sentido anti-horário. [foco] destaca um astro e seus aspectos. */
     fun roda(k: Canvas, x: Float, y: Float, r: Float, m: Mapa24, cor: Int, foco: Astro?, miolo: Float = 0f, arco: Pair<Double, Double>? = null) { fun em(g: Double, d: Float): PointF { val a = Math.toRadians(180 - (g - m.asc)); return PointF(x + cos(a).toFloat() * d, y + sin(a).toFloat() * d) }
-        p.style = Paint.Style.FILL; p.shader = RadialGradient(x, y, r, intArrayOf(0xFF1D2547.toInt(), 0xFF0E1326.toInt()), null, Shader.TileMode.CLAMP); k.drawCircle(x, y, r, p); p.shader = null
+        p.style = Paint.Style.FILL; p.alpha = 255; p.shader = RadialGradient(x, y, r, intArrayOf(0xFF1D2547.toInt(), 0xFF0E1326.toInt()), null, Shader.TileMode.CLAMP); k.drawCircle(x, y, r, p); p.shader = null
         val f = r * .81f; p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.BUTT
         for (i in 0..11) { val a = (180 - (i * 30 - m.asc)).toFloat(); p.color = (ELEM[i % 4] and 0xFFFFFF) or 0x38000000; p.strokeWidth = r - f; val q = (r + f) / 2; k.drawArc(RectF(x - q, y - q, x + q, y + q), a, -29.2f, false, p); val g = em(i * 30 + 15.0, q); Glifos.signo(k, i, g.x, g.y, r * .115f, ELEM[i % 4])
             p.strokeWidth = r * .005f; p.color = 0x55FFFFFF; val s = em(i * 30.0, r); val e = em(i * 30.0, r * .46f); k.drawLine(s.x, s.y, e.x, e.y, p) }
@@ -63,7 +63,7 @@ object Desenho {
     /** O céu do lugar neste minuto: cor pela altura do Sol, Sol e Lua onde estão, estrelas e janelas acesas à noite. */
     fun paisagem(k: Canvas, w: Float, h: Float, agora: Long, lat: Double, lon: Double, dp: Float) { val s = Ceu.sol(agora, lat, lon); val l = Ceu.posLua(agora, lat, lon); val i = tons.indexOfLast { it.first <= s.altura }.coerceIn(0, tons.size - 2); val f = ((s.altura - tons[i].first) / (tons[i + 1].first - tons[i].first)).coerceIn(0.0, 1.0).toFloat()
         val alto = Cores.mistura(tons[i].second.first.toInt(), tons[i + 1].second.first.toInt(), f); val baixo = Cores.mistura(tons[i].second.second.toInt(), tons[i + 1].second.second.toInt(), f); 
-        p.style = Paint.Style.FILL; p.shader = LinearGradient(0f, 0f, 0f, h * .9f, alto, baixo, Shader.TileMode.CLAMP); k.drawRect(0f, 0f, w, h, p); p.shader = null
+        p.style = Paint.Style.FILL; p.alpha = 255; p.shader = LinearGradient(0f, 0f, 0f, h * .9f, alto, baixo, Shader.TileMode.CLAMP); k.drawRect(0f, 0f, w, h, p); p.shader = null
         val noite = ((-s.altura - 3) / 10).coerceIn(0.0, 1.0).toFloat(); val r = java.util.Random(7); if (noite > 0) repeat(90) { val x = r.nextFloat() * w; val y = r.nextFloat() * h * .66f; val t = r.nextFloat(); p.color = Color.argb((noite * (90 + 130 * t)).toInt(), 235, 240, 255); k.drawCircle(x, y, (.5f + t) * dp, p) }
         // Olhando para o norte no sul do mundo, o leste fica à direita; no norte do mundo, à esquerda.
         fun lugar(q: Posicao): Pair<Float, Float> { val a = Math.toRadians(q.azimute); val lado = (sin(a) * cos(Math.toRadians(q.altura))).toFloat() * if (lat < 0) 1 else -1; return w * (.5f + .4f * lado) to h * (.74f - .5f * (q.altura / 90).toFloat()) }

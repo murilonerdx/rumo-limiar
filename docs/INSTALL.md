@@ -1,17 +1,45 @@
-# How to install
+# How to install and set up
 
-[Português](INSTALAR.md)
+🇺🇸 **English** · 🇧🇷 [Ler em português](INSTALAR.md)
 
-This guide installs **Rumo** (sky, tarot, rituals and daily tools) and **Limiar** (lucid dreams) on your phone and watch. It takes about 15 minutes. The settings pictures are illustrations: menu names may vary a little between devices.
+This guide installs and sets up **Rumo** (sky, tarot, rituals and daily tools) and **Limiar** (lucid dreams) on your phone and watch. It takes about 15 minutes. The pictures of system menus are illustrations: names may vary a little between devices.
 
-## What you need
+**On this page**
 
-- A **Windows** computer with internet
-- A phone with **Android 9** or newer and a USB cable that carries data
-- A watch with **Wear OS 3** or newer, such as Galaxy Watch4 and later or Pixel Watch
-- Watch and computer on the **same Wi-Fi**
+- [Watches and phones that work](#watches-and-phones-that-work)
+- Install: [phone](#1-prepare-the-phone), [watch](#2-prepare-the-watch), [installer](#3-open-the-installer), [watch face](#7-choose-the-watch-face)
+- Set up: [language](#8-language), [Rumo on the phone](#9-set-up-rumo-on-the-phone), [Rumo on the watch](#10-set-up-rumo-on-the-watch), [Limiar](#11-set-up-limiar)
+- [Troubleshooting](#troubleshooting), [without a computer](#without-a-computer), [update and uninstall](#update-and-uninstall)
 
-The watch faces need Wear OS 4 or newer. iPhone, Apple Watch, Galaxy Watches with Tizen, Amazfit, Huawei and Garmin are not supported.
+## Watches and phones that work
+
+The watch needs **Wear OS 3 or newer**. The watch faces need **Wear OS 4 or newer**.
+
+| Brand | Models | Apps | Watch faces |
+|---|---|---|---|
+| Samsung | Galaxy Watch4, 5, 6, 7, 8 and 9, including Classic and Pro; Watch FE; Watch Ultra and Ultra2 | yes | yes, with the system up to date |
+| Google | Pixel Watch 1, 2, 3, 4 and 5 | yes | yes, with the system up to date |
+| OnePlus | Watch 2, 2R and 3 | yes | yes |
+| Xiaomi | Watch 2 and Watch 2 Pro | yes | with Wear OS 4 or newer |
+| Mobvoi | TicWatch Pro 5, Pro 5 Enduro and Atlas | yes | with Wear OS 4 or newer |
+| Others | any watch with Wear OS 3 or newer | yes | with Wear OS 4 or newer |
+
+The table follows the system version. The installation was done for real on a **Galaxy Watch4**. The apps should work on the other models, but we have not tested them yet.
+
+**Not supported:** Apple Watch, Galaxy Watch3 and older (Tizen), Galaxy Fit, Amazfit, Huawei, Garmin, Redmi Watch and Mi Band.
+
+**How to see your version:** on the watch, **Settings > About watch > Software information > Wear OS version**. On a Pixel Watch, **Settings > System > About > Versions**.
+
+**Phone:** Android 9 or newer, any brand. iPhone is not supported.
+
+| Feature | What the watch needs |
+|---|---|
+| Sky, Moon, tarot, rituals, work clock | nothing special |
+| Compass and Point at the sky | a compass sensor |
+| SOS without the phone nearby | its own internet: Wi-Fi or a SIM |
+| Limiar | a heart rate sensor |
+
+To install, you also need a **Windows** computer, a USB cable that carries data, and the watch on the **same Wi-Fi** as the computer.
 
 > **Before using Limiar:** sound and light during sleep can make sleep more restless. Do not use it without professional advice if you have epilepsy, psychosis, mania or dissociation. Do not drive right after a session or a bad night. It is not a medical device and does not guarantee lucid dreams.
 
@@ -74,20 +102,48 @@ Already paired this watch with this computer? Type **P**.
 
 Press and hold the watch face, swipe to **Rumo Ponteiros** and tap it. To change color, background, hands, numbers and circles, hold again and tap **Customize**. The digital face is called **Rumo**.
 
-## 8. First use
+## 8. Language
 
-**Language:** the apps use the language of the phone and of the watch. Portuguese shows Portuguese, any other language shows English. To change it, change the language of the device.
+![The same screen in Portuguese and in English](images/en/language.jpg)
 
-**Rumo:**
+The apps follow the device language. Portuguese shows everything in Portuguese. Any other language shows everything in English. There is no button inside the app.
 
-1. Open it on the phone and allow location. Choose a color and your work hours, and tap **Start**.
-2. Open it on the watch and allow location. The watch also receives the phone's location over Bluetooth and uses the newest one for planets, Moon and hours.
-3. No location? Choose a city: on the phone in **Settings > Place**, on the watch in **Settings > Place**.
-4. On the watch, tap the center of the home screen for the menu and swipe or turn the bezel for the pages. Tarot is in **Practices > Oracle**. On the phone, in **Ritual with cards**.
-5. For your birth chart, enter date, time and city in **Birth** on the phone or **My birth chart** in the watch settings.
-6. Turn on **SOS** only if you want it, and give the code only to people you trust. It sends your location and does not call the police.
+- **Phone:** Settings > General management > Language. Put the language you want first.
+- **Samsung watch:** it follows the phone language. To change only the watch, look for **Language** in Settings > General.
+- **Pixel Watch:** Settings > System > Language, or follow the phone language.
 
-**Limiar:** test it during the day.
+If the text does not change right away, close the app and open it again.
+
+## 9. Set up Rumo on the phone
+
+![First time, Settings and Birth on the phone](images/en/setup-phone.jpg)
+
+1. **First time:** type your name if you like, choose a color and your work hours, and tap **Start**.
+2. **Location:** tap **Allow**. It is used to calculate the sky where you are. Without permission, choose a city in **Settings > Place > Choose a city**.
+3. **Home screen:** in **Settings > Home screen tools**, turn on what you use. The arrow changes the order, which is also used on the watch.
+4. **Your chart:** in **Sky > Birth**, enter date, time and city. A wrong time changes the ascendant.
+5. **Astrology:** in Settings, choose **Traditional**, **Tropical** or **Sidereal**. Also mark the planets you want alerts for.
+6. **Alerts:** in Settings, turn on the ones for work, Moon, rituals and eclipses. Tap **Allow exact time** if the button appears.
+7. **Tarot and ritual:** on the home screen, tap **Ritual with cards**, **Tarot**, **Angels** or **Daemons**.
+8. **Protection (optional):** in **Now > Protect my phone**, turn on protection and keep the code somewhere outside the phone. Anyone with the code sees where it is, so give it only to people you trust. It does not call the police.
+
+## 10. Set up Rumo on the watch
+
+![Menu, Settings and planetary hour tile on the watch](images/en/setup-watch.jpg)
+
+1. **Open Rumo** on the watch and accept location and notifications. The watch also receives the phone's location over Bluetooth and uses the newest one.
+2. **Menu:** tap the center of the home screen. Tap the center again to go through **Sky**, **Practices** and **Daily**.
+3. **Pages:** swipe up and down, or turn the bezel.
+4. **Settings:** in the menu, tap **Settings**. It has zodiac, birth chart, work hours, alerts, rituals, place, tools and color.
+5. **Which one rules:** the watch copies the phone's settings until you change something on the watch itself. After that it keeps its own, but still receives the location.
+6. **Tarot:** **Practices > Oracle**. In a ritual with a free spread on the phone, the card drawn on the watch appears there by itself.
+7. **Tiles:** on the watch face, swipe sideways to the end, tap **Add** and choose the ones from Rumo, such as planetary hour and Moon.
+8. **Data on the watch face:** hold the watch face, tap **Customize** and choose what each circle shows. Planetary hour, Moon phase and lunar mansion are in the list.
+9. **SOS (optional):** **Settings > SOS > Activate SOS**. In danger, hold the SOS button for 2 seconds. It sends your position to whoever has the code and does not call the police: for that, call your local emergency number.
+
+## 11. Set up Limiar
+
+Test it during the day, before the first night.
 
 1. Connect your earbuds, if you will use them.
 2. On the phone, tap **Check everything before bed**.
@@ -95,9 +151,9 @@ Press and hold the watch face, swipe to **Rumo Ponteiros** and tap it. To change
 4. Lower the volume until you can barely hear it.
 5. Tap **Allow it to run all night**, if the button appears.
 
-At night, keep the watch above 60% battery and the phone plugged in, and tap **Start the night**.
+At night, keep the watch above 60% battery and snug on your wrist, and the phone plugged in. Tap **Start the night**. The watch starts with it. To stop on the watch, tap **Stop** twice. Full use is in [Limiar](../android/README.md).
 
-## 9. When you finish
+## 12. When you finish
 
 Turn off **Wireless debugging** on the watch and **USB debugging** on the phone. Turn **Auto Blocker** back on.
 

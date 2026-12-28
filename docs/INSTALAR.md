@@ -1,17 +1,45 @@
-# Como instalar
+# Como instalar e configurar
 
-[English](INSTALL.md)
+🇧🇷 **Português** · 🇺🇸 [Read in English](INSTALL.md)
 
-Este manual instala o **Rumo** (céu, tarô, rituais e dia a dia) e o **Limiar** (sonho lúcido) no celular e no relógio. Leva uns 15 minutos. As imagens de configuração são ilustrações: os nomes dos menus podem mudar um pouco de um aparelho para outro.
+Este manual instala e configura o **Rumo** (céu, tarô, rituais e dia a dia) e o **Limiar** (sonho lúcido) no celular e no relógio. Leva uns 15 minutos. As imagens dos menus do sistema são ilustrações: os nomes podem mudar um pouco de um aparelho para outro.
 
-## O que você precisa
+**Nesta página**
 
-- Computador com **Windows** e internet
-- Celular com **Android 9** ou mais novo e um cabo USB que passe dados
-- Relógio com **Wear OS 3** ou mais novo, como o Galaxy Watch4 em diante e o Pixel Watch
-- Relógio e computador no **mesmo Wi-Fi**
+- [Relógios e celulares que funcionam](#relógios-e-celulares-que-funcionam)
+- Instalar: [celular](#1-prepare-o-celular), [relógio](#2-prepare-o-relógio), [instalador](#3-abra-o-instalador), [mostrador](#7-escolha-o-mostrador)
+- Configurar: [idioma](#8-idioma), [Rumo no celular](#9-configure-o-rumo-no-celular), [Rumo no relógio](#10-configure-o-rumo-no-relógio), [Limiar](#11-configure-o-limiar)
+- [Se der errado](#se-der-errado), [sem computador](#sem-computador), [atualizar e desinstalar](#atualizar-e-desinstalar)
 
-Os mostradores pedem Wear OS 4 ou mais novo. iPhone, Apple Watch, Galaxy Watch com Tizen, Amazfit, Huawei e Garmin não funcionam.
+## Relógios e celulares que funcionam
+
+O relógio precisa ter **Wear OS 3 ou mais novo**. Os mostradores precisam de **Wear OS 4 ou mais novo**.
+
+| Marca | Modelos | Apps | Mostradores |
+|---|---|---|---|
+| Samsung | Galaxy Watch4, 5, 6, 7, 8 e 9, com as versões Classic e Pro; Watch FE; Watch Ultra e Ultra2 | sim | sim, com o sistema atualizado |
+| Google | Pixel Watch 1, 2, 3, 4 e 5 | sim | sim, com o sistema atualizado |
+| OnePlus | Watch 2, 2R e 3 | sim | sim |
+| Xiaomi | Watch 2 e Watch 2 Pro | sim | com Wear OS 4 ou mais novo |
+| Mobvoi | TicWatch Pro 5, Pro 5 Enduro e Atlas | sim | com Wear OS 4 ou mais novo |
+| Outras | qualquer relógio com Wear OS 3 ou mais novo | sim | com Wear OS 4 ou mais novo |
+
+A tabela segue a versão do sistema. A instalação foi feita de verdade em um **Galaxy Watch4**. Nos outros modelos o app deve funcionar, mas ainda não testamos.
+
+**Não funcionam:** Apple Watch, Galaxy Watch3 e anteriores (Tizen), Galaxy Fit, Amazfit, Huawei, Garmin, Redmi Watch e Mi Band.
+
+**Como ver a versão:** no relógio, **Configurações > Sobre o relógio > Informações do software > Versão do Wear OS**. No Pixel Watch, **Configurações > Sistema > Sobre > Versões**.
+
+**Celular:** Android 9 ou mais novo, de qualquer marca. iPhone não funciona.
+
+| Função | O que o relógio precisa ter |
+|---|---|
+| Céu, Lua, tarô, rituais, ponto do trabalho | nada especial |
+| Bússola e Apontar para o céu | sensor de bússola |
+| SOS sem o celular por perto | internet própria: Wi-Fi ou chip |
+| Limiar | sensor de batimentos |
+
+Para instalar, você também precisa de um computador com **Windows**, um cabo USB que passe dados e o relógio no **mesmo Wi-Fi** do computador.
 
 > **Antes de usar o Limiar:** som e luz durante o sono podem deixar o sono mais agitado. Não use sem orientação profissional se você tem epilepsia, psicose, mania ou dissociação. Não dirija logo depois de uma sessão ou de uma noite ruim. O app não é um aparelho médico e não garante sonhos lúcidos.
 
@@ -74,20 +102,48 @@ Já pareou este relógio com este computador? Digite **P**.
 
 Segure o dedo na tela da hora, deslize até **Rumo Ponteiros** e toque. Para mudar cor, fundo, ponteiros, números e círculos, segure de novo e toque em **Personalizar**. O mostrador digital se chama **Rumo**.
 
-## 8. Primeiro uso
+## 8. Idioma
 
-**Idioma:** os apps usam o idioma do celular e do relógio. Em português, aparecem em português. Em qualquer outro idioma, em inglês. Para trocar, mude o idioma do aparelho.
+![A mesma tela em português e em inglês](images/pt/language.jpg)
 
-**Rumo:**
+Os apps seguem o idioma do aparelho. Em português, tudo aparece em português. Em qualquer outro idioma, tudo aparece em inglês. Não há botão dentro do app.
 
-1. Abra no celular e permita a localização. Escolha a cor e o horário de trabalho e toque em **Começar**.
-2. Abra no relógio e permita a localização. O relógio também recebe a do celular por Bluetooth e usa a mais nova para planetas, Lua e horas.
-3. Sem localização? Escolha uma cidade em **Ajustes > Local**, no celular ou no relógio.
-4. No relógio, toque no centro da tela inicial para abrir o menu e deslize ou gire a borda para trocar de página. O tarô fica em **Práticas > Oráculo**. No celular, em **Ritual com cartas**.
-5. Para o seu mapa, informe data, hora e cidade em **Nascimento** no celular ou **Meu nascimento** nos ajustes do relógio.
-6. Ligue o **SOS** só se quiser, e dê o código só a quem você confia. Ele envia sua localização e não chama a polícia.
+- **Celular:** Configurações > Gerenciamento geral > Idioma. Coloque o idioma desejado em primeiro lugar.
+- **Relógio Samsung:** ele segue o idioma do celular. Para mudar só nele, procure **Idioma** em Configurações > Geral.
+- **Pixel Watch:** Configurações > Sistema > Idioma, ou siga o idioma do celular.
 
-**Limiar:** teste de dia.
+Se o texto não mudar na hora, feche o app e abra de novo.
+
+## 9. Configure o Rumo no celular
+
+![Primeira vez, Ajustes e Nascimento no celular](images/pt/setup-phone.jpg)
+
+1. **Primeira vez:** escreva seu nome, se quiser, escolha uma cor e seu horário de trabalho e toque em **Começar**.
+2. **Localização:** toque em **Permitir**. Ela serve para calcular o céu do lugar onde você está. Sem permissão, escolha a cidade em **Ajustes > Local > Escolher uma cidade**.
+3. **Tela inicial:** em **Ajustes > Ferramentas da tela inicial**, ligue o que você usa. A seta muda a ordem, que vale também no relógio.
+4. **Seu mapa:** em **Céu > Nascimento**, informe data, hora e cidade. A hora errada muda o ascendente.
+5. **Astrologia:** em Ajustes, escolha **Tradicional**, **Tropical** ou **Sideral**. Marque também os planetas de que você quer aviso.
+6. **Avisos:** em Ajustes, ligue os de ponto, Lua, rituais e eclipses. Toque em **Permitir na hora exata** se o botão aparecer.
+7. **Tarô e ritual:** na tela inicial, toque em **Ritual com cartas**, **Tarô**, **Anjos** ou **Daemons**.
+8. **Proteção (opcional):** em **Agora > Proteger meu celular**, ligue a proteção e guarde o código fora do celular. Quem tem o código vê onde ele está, então dê só a quem você confia. Ela não chama a polícia.
+
+## 10. Configure o Rumo no relógio
+
+![Menu, Ajustes e cartão da hora planetária no relógio](images/pt/setup-watch.jpg)
+
+1. **Abra o Rumo** no relógio e aceite a localização e os avisos. O relógio também recebe a localização do celular por Bluetooth e usa a mais nova.
+2. **Menu:** toque no centro da tela inicial. Toque de novo no centro para passar por **Céu**, **Práticas** e **Dia a dia**.
+3. **Páginas:** deslize para cima e para baixo, ou gire a borda.
+4. **Ajustes:** no menu, toque em **Ajustes**. Ali ficam zodíaco, nascimento, horário de trabalho, avisos, rituais, local, ferramentas e cor.
+5. **Quem manda:** o relógio copia os ajustes do celular até você mudar algo no próprio relógio. Depois disso ele guarda os dele, mas continua recebendo a localização.
+6. **Tarô:** **Práticas > Oráculo**. Em um ritual com tiragem livre no celular, a carta tirada no relógio aparece lá sozinha.
+7. **Cartões:** na tela da hora, deslize para o lado até o fim, toque em **Adicionar** e escolha os do Rumo, como hora planetária e Lua.
+8. **Dados no mostrador:** segure a tela da hora, toque em **Personalizar** e escolha o que cada círculo mostra. A hora planetária, a fase da Lua e a mansão lunar aparecem na lista.
+9. **SOS (opcional):** **Ajustes > SOS > Ativar o SOS**. Em perigo, segure o botão SOS por 2 segundos. Ele envia sua posição para quem tem o código e não chama a polícia: para isso, ligue 190.
+
+## 11. Configure o Limiar
+
+Teste de dia, antes da primeira noite.
 
 1. Conecte o fone, se for usar.
 2. No celular, toque em **Conferir tudo antes de dormir**.
@@ -95,9 +151,9 @@ Segure o dedo na tela da hora, deslize até **Rumo Ponteiros** e toque. Para mud
 4. Ajuste o volume até quase não ouvir.
 5. Toque em **Permitir que rode a noite toda**, se o botão aparecer.
 
-À noite, deixe o relógio com mais de 60% de bateria e o celular na tomada, e toque em **Começar a noite**.
+À noite, deixe o relógio com mais de 60% de bateria e bem ajustado no pulso, e o celular na tomada. Toque em **Começar a noite**. O relógio começa junto. Para parar nele, toque duas vezes em **Parar**. O uso completo está em [Limiar](../android/README.md).
 
-## 9. No fim
+## 12. No fim
 
 Desligue a **Depuração sem fio** no relógio e a **Depuração USB** no celular. Ligue de novo o **Bloqueador automático**.
 

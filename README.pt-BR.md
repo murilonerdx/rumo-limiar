@@ -1,6 +1,6 @@
 # Rumo + Limiar
 
-[English](README.md) · **Português**
+🇧🇷 **Português** · 🇺🇸 [English](README.md)
 
 ![Rumo e Limiar no relógio](docs/images/pt/banner.jpg)
 
@@ -13,7 +13,7 @@ Você instala os dois juntos ou só um. Cada um funciona sem o outro. Os apps e 
 
 ## Instalar
 
-**[Manual passo a passo com imagens](docs/INSTALAR.md)** · [Baixar](https://github.com/murilonerdx/lucido/releases/latest)
+**[Manual passo a passo com imagens](docs/INSTALAR.md)** · [Relógios que funcionam](docs/INSTALAR.md#relógios-e-celulares-que-funcionam) · [Baixar](https://github.com/murilonerdx/lucido/releases/latest)
 
 Baixe o `lucido-installer.zip`, extraia e abra `instalar.bat`. Você precisa de um computador com Windows e de um relógio com Wear OS 3 ou mais novo, como o Galaxy Watch4 em diante. O celular precisa de Android 9 ou mais novo.
 
@@ -64,3 +64,7 @@ Para compilar e configurar as chaves, veja [Build](README.md#build) e [Keys and 
 - Os testes automáticos passam, os mostradores passam no validador de formato do Google e o firmware da máscara compila.
 - Tarô, runas e pêndulo são sorteios. Astrologia, anjos e daemons mostram o que dizem os livros da tradição, sem promessa de resultado.
 - **Ainda em teste em aparelhos reais.** Falta verificar: a versão mais nova do Rumo no relógio, uma máscara montada e se o Limiar aumenta os sonhos lúcidos.
+
+## Licença
+
+Copyright 2026 murilonerdx. Livre para uso não comercial, com crédito. **É proibido vender.** Veja [direitos e uso](NOTICE.md) e a [licença](LICENSE.md).
