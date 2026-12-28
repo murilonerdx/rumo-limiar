@@ -7,7 +7,7 @@ This guide installs and sets up **Rumo** (sky, tarot, rituals and daily tools) a
 **On this page**
 
 - [Watches and phones that work](#watches-and-phones-that-work)
-- Install: [phone](#1-prepare-the-phone), [watch](#2-prepare-the-watch), [installer](#3-open-the-installer), [watch face](#7-choose-the-watch-face)
+- Install: **[easy way, with the program](#easy-way-the-windows-program)** or by hand: [phone](#1-prepare-the-phone), [watch](#2-prepare-the-watch), [installer](#3-open-the-installer), [watch face](#7-choose-the-watch-face)
 - Set up: [language](#8-language), [Rumo on the phone](#9-set-up-rumo-on-the-phone), [Rumo on the watch](#10-set-up-rumo-on-the-watch), [Limiar](#11-set-up-limiar)
 - [Troubleshooting](#troubleshooting), [without a computer](#without-a-computer), [update and uninstall](#update-and-uninstall)
 
@@ -42,6 +42,22 @@ The table follows the system version. The installation was done for real on a **
 To install, you also need a **Windows** computer, a USB cable that carries data, and the watch on the **same Wi-Fi** as the computer.
 
 > **Before using Limiar:** sound and light during sleep can make sleep more restless. Do not use it without professional advice if you have epilepsy, psychosis, mania or dissociation. Do not drive right after a session or a bad night. It is not a medical device and does not guarantee lucid dreams.
+
+## Easy way: the Windows program
+
+![The program only asks for the watch code](images/en/program.jpg)
+
+`RumoLimiar.exe` finds the watch on the Wi-Fi, works out its address and port, and installs everything. You only type the 6 digits shown on the watch.
+
+1. Download [RumoLimiar.exe](https://github.com/murilonerdx/lucido/releases/latest) and open it. If Windows shows **Windows protected your PC**, choose **More info > Run anyway**. It appears because the program is new and has no paid signature.
+2. Choose what to install.
+3. **Phone:** point the camera at the QR code, download the apps and tap **Install**. If Windows asks about the firewall, allow **private networks**.
+4. **Watch:** follow the 3 steps on the screen. When the watch appears, type the 6-digit code.
+5. When you finish, turn off debugging on the watch.
+
+The phone, the watch and the computer must be on the **same Wi-Fi**. The first time, the program downloads the official Google tool, so the computer needs internet.
+
+Did it work? Go to [Choose the watch face](#7-choose-the-watch-face). If you prefer to do it by hand, or the program does not find the watch, follow steps 1 to 6.
 
 ## 1. Prepare the phone
 

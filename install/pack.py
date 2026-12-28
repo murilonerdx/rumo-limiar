@@ -1,5 +1,5 @@
 """Joins the built apps, the installer and the guides in lucido-installer.zip. Run from anywhere, after building: python3 install/pack.py [output folder]"""
-import base64, mimetypes, re, shutil, sys, zipfile
+import base64, mimetypes, os, re, shutil, subprocess, sys, zipfile
 from pathlib import Path
 import markdown
 from markdown.extensions.toc import slugify_unicode
@@ -28,3 +28,9 @@ with zipfile.ZipFile(out / "lucido-installer.zip", "w", zipfile.ZIP_DEFLATED) as
     for f in sorted(d.rglob("*")):
         if f.is_file(): z.write(f, f.relative_to(out))
 print(out / "lucido-installer.zip")
+
+# The Windows program carries the same apps inside it. Needs Go.
+app = R / "install" / "app"
+for n in APPS: shutil.copy(d / "apps" / f"{n}.apk", app / "apps")
+subprocess.run(["go", "build", "-trimpath", "-ldflags", "-s -w -H windowsgui", "-o", str((out / "RumoLimiar.exe").resolve()), "."], cwd=app, check=True, env={**os.environ, "GOOS": "windows", "GOARCH": "amd64", "CGO_ENABLED": "0"})
+print(out / "RumoLimiar.exe")

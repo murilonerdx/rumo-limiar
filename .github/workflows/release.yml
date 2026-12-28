@@ -19,6 +19,8 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: 8.14.9 }
+      - uses: actions/setup-go@v5
+        with: { go-version-file: install/app/go.mod, cache-dependency-path: install/app/go.sum }
       - name: Test
         run: |
           (cd android && gradle --continue :nucleo:test :celular:testReleaseUnitTest :relogio:testReleaseUnitTest)
@@ -43,4 +45,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
-        run: gh release create "v$VERSION" dist/lucido-installer.zip dist/*.apk --target "$GITHUB_SHA" --title "Rumo + Limiar $VERSION" --generate-notes
+        run: gh release create "v$VERSION" dist/RumoLimiar.exe dist/lucido-installer.zip dist/*.apk --target "$GITHUB_SHA" --title "Rumo + Limiar $VERSION" --generate-notes

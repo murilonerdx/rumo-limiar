@@ -16,7 +16,7 @@ func abreJanela(url, perfil string) {
 	for _, r := range []string{"ProgramFiles(x86)", "ProgramFiles", "LocalAppData"} {
 		for _, n := range []string{`Microsoft\Edge\Application\msedge.exe`, `Google\Chrome\Application\chrome.exe`} {
 			f := filepath.Join(os.Getenv(r), n)
-			if _, err := os.Stat(f); err == nil && exec.Command(f, "--app="+url, "--user-data-dir="+perfil, "--no-first-run", "--no-default-browser-check", "--window-size=1040,800").Start() == nil {
+			if _, err := os.Stat(f); err == nil && exec.Command(f, "--app="+url, "--user-data-dir="+perfil, "--no-first-run", "--no-default-browser-check", "--disable-features=Translate", "--window-size=1000,740").Start() == nil {
 				return
 			}
 		}

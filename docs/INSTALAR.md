@@ -7,7 +7,7 @@ Este manual instala e configura o **Rumo** (céu, tarô, rituais e dia a dia) e 
 **Nesta página**
 
 - [Relógios e celulares que funcionam](#relógios-e-celulares-que-funcionam)
-- Instalar: [celular](#1-prepare-o-celular), [relógio](#2-prepare-o-relógio), [instalador](#3-abra-o-instalador), [mostrador](#7-escolha-o-mostrador)
+- Instalar: **[jeito fácil, com o programa](#jeito-fácil-o-programa-para-windows)** ou à mão: [celular](#1-prepare-o-celular), [relógio](#2-prepare-o-relógio), [instalador](#3-abra-o-instalador), [mostrador](#7-escolha-o-mostrador)
 - Configurar: [idioma](#8-idioma), [Rumo no celular](#9-configure-o-rumo-no-celular), [Rumo no relógio](#10-configure-o-rumo-no-relógio), [Limiar](#11-configure-o-limiar)
 - [Se der errado](#se-der-errado), [sem computador](#sem-computador), [atualizar e desinstalar](#atualizar-e-desinstalar)
 
@@ -42,6 +42,22 @@ A tabela segue a versão do sistema. A instalação foi feita de verdade em um *
 Para instalar, você também precisa de um computador com **Windows**, um cabo USB que passe dados e o relógio no **mesmo Wi-Fi** do computador.
 
 > **Antes de usar o Limiar:** som e luz durante o sono podem deixar o sono mais agitado. Não use sem orientação profissional se você tem epilepsia, psicose, mania ou dissociação. Não dirija logo depois de uma sessão ou de uma noite ruim. O app não é um aparelho médico e não garante sonhos lúcidos.
+
+## Jeito fácil: o programa para Windows
+
+![O programa pede só o código do relógio](images/pt/program.jpg)
+
+O `RumoLimiar.exe` acha o relógio no Wi-Fi, descobre o endereço e a porta e instala tudo. Você só digita os 6 números que o relógio mostra.
+
+1. Baixe o [RumoLimiar.exe](https://github.com/murilonerdx/lucido/releases/latest) e abra. Se o Windows mostrar **O Windows protegeu o computador**, toque em **Mais informações > Executar assim mesmo**. O aviso aparece porque o programa é novo e não tem assinatura paga.
+2. Escolha o que instalar.
+3. **Celular:** aponte a câmera para o código QR, baixe os apps e toque em **Instalar**. Se o Windows perguntar sobre o firewall, permita em **redes privadas**.
+4. **Relógio:** siga os 3 passos da tela. Quando o relógio aparecer, digite o código de 6 números.
+5. No fim, desligue a depuração no relógio.
+
+O celular, o relógio e o computador precisam estar no **mesmo Wi-Fi**. Na primeira vez, o programa baixa a ferramenta oficial do Google, então o computador precisa de internet.
+
+Deu certo? Pule para [Escolha o mostrador](#7-escolha-o-mostrador). Se preferir fazer à mão, ou se o programa não achar o relógio, siga os passos 1 a 6.
 
 ## 1. Prepare o celular
 

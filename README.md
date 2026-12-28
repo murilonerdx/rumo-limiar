@@ -15,7 +15,7 @@ They install together or separately, and each one works without the other. Both 
 
 **[Step-by-step guide with pictures](docs/INSTALL.md)** · [Which watches work](docs/INSTALL.md#watches-and-phones-that-work) · [Download](https://github.com/murilonerdx/lucido/releases/latest)
 
-Download `lucido-installer.zip`, extract it and open `install.bat`. You need a Windows computer and a watch with Wear OS 3 or newer, such as Galaxy Watch4 and later. The phone needs Android 9 or newer.
+Download `RumoLimiar.exe` and open it: it finds the watch on the Wi-Fi and installs everything. To do it by hand, use `lucido-installer.zip`. You need a Windows computer and a watch with Wear OS 3 or newer, such as Galaxy Watch4 and later. The phone needs Android 9 or newer.
 
 ## Rumo
 
