@@ -38,6 +38,8 @@ class Onde(private val c: Context) {
         val o = object : LocationListener { override fun onLocationChanged(l: Location) = olha(l); override fun onProviderEnabled(p: String) {}; override fun onProviderDisabled(p: String) {}; @Deprecated("") override fun onStatusChanged(p: String?, s: Int, e: Bundle?) {} }; ouve = o
         val l = fontes(); l.mapNotNull { g.getLastKnownLocation(it) }.maxByOrNull { it.elapsedRealtimeNanos }?.takeIf { SystemClock.elapsedRealtimeNanos() - it.elapsedRealtimeNanos < 600_000_000_000L }?.let(::olha)
         l.forEach { try { g.requestLocationUpdates(it, intervalo, metros, o, Looper.getMainLooper()) } catch (e: Exception) { } } }
+    /** A última posição que o aparelho conhece, sem ligar o GPS. */
+    @SuppressLint("MissingPermission") fun ultima(): Location? = if (!pode()) null else fontes().mapNotNull { g.getLastKnownLocation(it) }.maxByOrNull { it.time }
     private fun fontes() = g.allProviders.filter { it in listOf("fused", "network") || (it == "gps" && preciso()) }
     fun desliga() { ouve?.let(g::removeUpdates); ouve = null }
 }

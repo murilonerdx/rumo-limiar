@@ -7,6 +7,6 @@
     <application>
         <service android:name=".Guarda" android:exported="false" android:foregroundServiceType="location"/>
         <service android:name=".CartaoSos" android:exported="true" android:label="SOS" android:description="@string/cartao_sos" android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER"><intent-filter><action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER"/></intent-filter><meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/previa_sos"/></service>
-        <service android:name=".CartaoTrabalho" android:exported="true" android:label="Trabalho" android:description="@string/cartao_trabalho" android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER"><intent-filter><action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER"/></intent-filter><meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/previa_trabalho"/></service>
+        <service android:name=".CartaoTrabalho" android:exported="true" android:label="@string/nome_trabalho" android:description="@string/cartao_trabalho" android:permission="com.google.android.wearable.permission.BIND_TILE_PROVIDER"><intent-filter><action android:name="androidx.wear.tiles.action.BIND_TILE_PROVIDER"/></intent-filter><meta-data android:name="androidx.wear.tiles.PREVIEW" android:resource="@drawable/previa_trabalho"/></service>
     </application>
 </manifest>

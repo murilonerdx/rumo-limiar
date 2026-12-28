@@ -12,15 +12,15 @@ android {
     defaultConfig { ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }; buildConfigField("String", "NUVEM_URL", "\"\""); buildConfigField("String", "NUVEM_CHAVE", "\"\"") }
     flavorDimensions += "edicao"
     productFlavors {
-        create("completo") { versionCode = 5; versionName = "1.4"; buildConfigField("String", "NUVEM_URL", "\"${segredo("LIMIAR_SUPABASE_URL")}\""); buildConfigField("String", "NUVEM_CHAVE", "\"${segredo("LIMIAR_SUPABASE_KEY")}\""); resValue("string", "app", "Rumo") }
-        create("astral") { applicationId = "app.rumo.astral"; versionCode = 3; versionName = "1.2"; resValue("string", "app", "Rumo Astral") }
+        create("completo") { versionCode = 6; versionName = "1.5"; buildConfigField("String", "NUVEM_URL", "\"${segredo("LIMIAR_SUPABASE_URL")}\""); buildConfigField("String", "NUVEM_CHAVE", "\"${segredo("LIMIAR_SUPABASE_KEY")}\""); resValue("string", "app", "Rumo") }
+        create("astral") { applicationId = "app.rumo.astral"; versionCode = 4; versionName = "1.3"; resValue("string", "app", "Rumo Astral") }
     }
     for (e in listOf("completo", "astral")) { sourceSets[e].java.srcDir("../edicao/$e/kotlin"); sourceSets[e].res.srcDir("../edicao/$e/res") }
     sourceSets["main"].res.srcDir("../comum/res"); sourceSets["main"].assets.srcDir("../comum/assets")
     sourceSets["main"].java.srcDir("../comum/kotlin")
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
-    testOptions { unitTests { isIncludeAndroidResources = true; all { t -> t.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2"); t.systemProperty("user.timezone", "America/Sao_Paulo"); t.maxHeapSize = "2g"; t.testLogging.showStandardStreams = true } } }
+    testOptions { unitTests { isIncludeAndroidResources = true; all { t -> t.systemProperty("rumo.idioma", "pt"); t.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2"); t.systemProperty("user.timezone", "America/Sao_Paulo"); t.maxHeapSize = "2g"; t.testLogging.showStandardStreams = true } } }
     lint { checkReleaseBuilds = false }
 }
 dependencies {

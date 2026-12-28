@@ -12,18 +12,18 @@ data class Entidade(val anjo: Boolean, val numero: Int, val nome: String, val ti
     val decanato get() = (ini / 10).toInt(); val signo get() = (ini / 30).toInt()
     /** Planetas do posto do espírito, pelo metal do selo; ou o regente do decanato do anjo. */
     val planetas get() = if (anjo) listOf(Taro.regente(decanato)) else Entidades.POSTOS.filter { titulo.startsWith(it.nome) }.flatMap { it.planetas }
-    val arco get() = "${(ini % 30).toInt()}° a ${(ini % 30 + graus).toInt()}° de ${Ceu.SIGNOS[signo]}"
+    val arco get() = tr("${(ini % 30).toInt()}° a ${(ini % 30 + graus).toInt()}° de ${Ceu.SIGNOS[signo]}", "${(ini % 30).toInt()}° to ${(ini % 30 + graus).toInt()}° of ${Ceu.SIGNOS[signo]}")
     val id get() = (if (anjo) "a" else "d") + numero
 }
 data class Posto(val nome: String, val planetas: List<Astro>, val horario: String)
 /** Quando a entidade está no céu: [nasce] é a próxima passagem do arco pelo horizonte leste. */
 data class CeuEntidade(val nascendo: Boolean, val nasce: Long?, val poente: Long?, val comSol: Boolean, val solDe: LocalDate, val solAte: LocalDate, val dentro: List<Astro>)
 object Entidades {
-    const val FONTE_ANJOS = "Resumo de Papus, A Cabala, 1903, que reúne a lista de Lenain. Salmos na numeração da Vulgata: em outras Bíblias, em geral, some 1."
-    const val FONTE_DAEMONS = "Resumo do Lemegeton, Goetia, manuscrito do século 17, na edição de Joseph Peterson. A ligação com os decanatos é moderna (Crowley, 777) e varia entre autores."
-    const val NOTA = "É o que dizem os livros antigos, não um fato comprovado. O app mostra a tradição e o céu. Ele não fala em nome de nenhuma entidade."
-    val POSTOS = listOf(Posto("Rei", listOf(Astro.SOL), "das 9h ao meio-dia e das 15h ao pôr do sol"), Posto("Duque", listOf(Astro.VENUS), "do nascer do sol ao meio-dia"), Posto("Príncipe", listOf(Astro.JUPITER), "qualquer hora do dia"), Posto("Marquês", listOf(Astro.LUA), "das 15h ao nascer do sol"), Posto("Presidente", listOf(Astro.MERCURIO), "qualquer hora, menos no crepúsculo"), Posto("Conde", listOf(Astro.VENUS, Astro.LUA), "qualquer hora, em lugar quieto e sem gente"), Posto("Cavaleiro", listOf(Astro.SATURNO), "da alvorada ao nascer do sol e das 16h ao pôr do sol"))
-    private val COROS = listOf("Serafins", "Querubins", "Tronos", "Dominações", "Potências", "Virtudes", "Principados", "Arcanjos", "Anjos")
+    val FONTE_ANJOS get() = tr("Resumo de Papus, A Cabala, 1903, que reúne a lista de Lenain. Salmos na numeração da Vulgata: em outras Bíblias, em geral, some 1.", "Summary of Papus, The Qabalah, 1903, which gathers Lenain's list. Psalms use the Vulgate numbering: in other Bibles, usually add 1.")
+    val FONTE_DAEMONS get() = tr("Resumo do Lemegeton, Goetia, manuscrito do século 17, na edição de Joseph Peterson. A ligação com os decanatos é moderna (Crowley, 777) e varia entre autores.", "Summary of the Lemegeton, Goetia, a 17th-century manuscript, in Joseph Peterson's edition. The link with the decans is modern (Crowley, 777) and varies between authors.")
+    val NOTA get() = tr("É o que dizem os livros antigos, não um fato comprovado. O app mostra a tradição e o céu. Ele não fala em nome de nenhuma entidade.", "This is what the old books say, not a proven fact. The app shows the tradition and the sky. It does not speak for any entity.")
+    val POSTOS by PorIdioma { listOf(Posto(tr("Rei", "King"), listOf(Astro.SOL), tr("das 9h ao meio-dia e das 15h ao pôr do sol", "from 9 to noon and from 15:00 to sunset")), Posto(tr("Duque", "Duke"), listOf(Astro.VENUS), tr("do nascer do sol ao meio-dia", "from sunrise to noon")), Posto(tr("Príncipe", "Prince"), listOf(Astro.JUPITER), tr("qualquer hora do dia", "any hour of the day")), Posto(tr("Marquês", "Marquis"), listOf(Astro.LUA), tr("das 15h ao nascer do sol", "from 15:00 to sunrise")), Posto(tr("Presidente", "President"), listOf(Astro.MERCURIO), tr("qualquer hora, menos no crepúsculo", "any hour, except twilight")), Posto(tr("Conde", "Earl"), listOf(Astro.VENUS, Astro.LUA), tr("qualquer hora, em lugar quieto e sem gente", "any hour, in a quiet, empty place")), Posto(tr("Cavaleiro", "Knight"), listOf(Astro.SATURNO), tr("da alvorada ao nascer do sol e das 16h ao pôr do sol", "from dawn to sunrise and from 16:00 to sunset"))) }
+    private val COROS by PorIdioma { listOf(tr("Serafins", "Seraphim"), tr("Querubins", "Cherubim"), tr("Tronos", "Thrones"), tr("Dominações", "Dominions"), tr("Potências", "Powers"), tr("Virtudes", "Virtues"), tr("Principados", "Principalities"), tr("Arcanjos", "Archangels"), tr("Anjos", "Angels")) }
     fun coro(e: Entidade) = COROS[(e.numero - 1) / 8]
     // nome|atributo|serve para|domínio e jeito de quem nasce|gênio contrário|salmo
     private val A = """Vehuiah|Deus elevado acima de tudo|receber a luz do espírito|espírito sutil, sagaz, ciências e artes, empreender o difícil|turbulência, cólera|3:4
@@ -171,8 +171,8 @@ Decarabia|Marquês|estrela no pentáculo, depois homem|ervas e pedras preciosas,
 Seere|Príncipe|homem belo em um cavalo alado|vai e volta em um instante, leva e traz coisas, revela roubos e tesouros|26
 Dantalion|Duque|homem com muitos rostos, um livro na mão direita|artes e ciências, conhece e muda pensamentos, amor, mostra pessoas em visão|36
 Andromalius|Conde|homem com uma serpente na mão|traz de volta o ladrão e o que foi roubado, descobre a maldade, tesouros|36"""
-    val ANJOS = A.lines().mapIndexed { i, l -> l.split('|').let { Entidade(true, i + 1, it[0], it[1], "", it[2], it[3], it[4], it[5]) } }
-    val DAEMONS = D.lines().mapIndexed { i, l -> l.split('|').let { Entidade(false, i + 1, it[0], it[1], it[2], it[3], "${it[4]} legiões", "", "") } }
+    val ANJOS by PorIdioma { val en = Ingles.ANJOS.lines(); A.lines().mapIndexed { i, l -> val p = l.split('|'); val t = if (Idioma.en) en[i].split('|') else p.subList(1, 5); Entidade(true, i + 1, p[0], t[0], "", t[1], t[2], t[3], if (Idioma.en) p[5].replace("Gênesis", "Genesis") else p[5]) } }
+    val DAEMONS by PorIdioma { val en = Ingles.DAEMONS.lines(); D.lines().mapIndexed { i, l -> val p = l.split('|'); val t = if (Idioma.en) en[i].split('|') else p.subList(1, 4); Entidade(false, i + 1, p[0], t[0], t[1], t[2], tr("${p[4]} legiões", "${p[4]} legions"), "", "") } }
     fun acha(id: String): Entidade? = id.drop(1).toIntOrNull()?.let { n -> (if (id[0] == 'a') ANJOS else DAEMONS).getOrNull(n - 1) }
     fun posto(e: Entidade) = POSTOS.first { e.titulo.startsWith(it.nome) }
 

@@ -3,7 +3,7 @@ package app.rumo
 import android.graphics.*
 import kotlin.math.*
 
-object Cores { val DESTAQUES = listOf("Amanhecer" to 0xFFF2A65A.toInt(), "Lilás" to 0xFFB79CF2.toInt(), "Mar" to 0xFF5CC8C2.toInt(), "Rosa" to 0xFFF08FB0.toInt(), "Folha" to 0xFF93C86A.toInt())
+object Cores { val DESTAQUES get() = listOf(tr("Amanhecer", "Dawn") to 0xFFF2A65A.toInt(), tr("Lilás", "Lilac") to 0xFFB79CF2.toInt(), tr("Mar", "Sea") to 0xFF5CC8C2.toInt(), tr("Rosa", "Rose") to 0xFFF08FB0.toInt(), tr("Folha", "Leaf") to 0xFF93C86A.toInt())
     const val CLARO = 0xFFE8ECFF.toInt(); const val FRACO = 0xFF9AA5CC.toInt(); const val FUNDO = 0xFF0B0E1A.toInt(); const val CARTAO = 0xFF161C33.toInt(); const val SOL = 0xFFFFD36B.toInt(); const val LUA = 0xFFD5DCF5.toInt()
     fun destaque(c: Config) = DESTAQUES[c.cor.coerceIn(0, DESTAQUES.size - 1)].second
     fun mistura(a: Int, b: Int, f: Float): Int { fun k(s: Int) = (((a shr s) and 255) * (1 - f) + ((b shr s) and 255) * f).toInt() shl s
@@ -28,7 +28,7 @@ object Desenho {
         k.save(); k.rotate(-rumo.toFloat(), x, y); p.style = Paint.Style.STROKE; p.strokeCap = Paint.Cap.ROUND
         for (g in 0 until 360 step 5) { val g45 = g % 45 == 0; p.color = if (g45) Cores.CLARO else 0xFF46507A.toInt(); p.strokeWidth = r * if (g45) .016f else .008f; k.save(); k.rotate(g.toFloat(), x, y); k.drawLine(x, y - r * .97f, x, y - r * if (g45) .89f else .93f, p); k.restore() }
         p.style = Paint.Style.FILL; val t = tinta(Cores.CLARO, r * .17f, true)
-        for ((g, n) in listOf(0f to "N", 90f to "L", 180f to "S", 270f to "O")) { val a = Math.toRadians(g - 90.0); val px = x + cos(a).toFloat() * r * .74f; val py = y + sin(a).toFloat() * r * .74f; t.color = if (n == "N") 0xFFFF7A7A.toInt() else if (n == "L") cor else Cores.CLARO; k.save(); k.rotate(rumo.toFloat(), px, py); k.drawText(n, px, py + r * .06f, t); k.restore() }
+        for ((g, n) in listOf(0f to "N", 90f to tr("L", "E"), 180f to "S", 270f to tr("O", "W"))) { val a = Math.toRadians(g - 90.0); val px = x + cos(a).toFloat() * r * .74f; val py = y + sin(a).toFloat() * r * .74f; t.color = if (n == "N") 0xFFFF7A7A.toInt() else if (n == "L") cor else Cores.CLARO; k.save(); k.rotate(rumo.toFloat(), px, py); k.drawText(n, px, py + r * .06f, t); k.restore() }
         fun astro(q: Posicao, s: Boolean) { if (q.altura < -1) return; val a = Math.toRadians(q.azimute - 90); val px = x + cos(a).toFloat() * r * .52f; val py = y + sin(a).toFloat() * r * .52f; if (s) sol(k, px, py, r * .05f) else { p.color = Cores.LUA; k.drawCircle(px, py, r * .045f, p) } }
         sol?.let { astro(it, true) }; lua?.let { astro(it, false) }
         k.rotate(alvo.toFloat(), x, y); val s = Path().apply { moveTo(x, y - r * .62f); lineTo(x + r * .13f, y + r * .08f); lineTo(x, y - r * .02f); lineTo(x - r * .13f, y + r * .08f); close() }; p.color = cor; k.drawPath(s, p); k.restore()

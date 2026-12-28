@@ -7,24 +7,23 @@ import kotlin.math.abs
  * O que cada planeta favorece, segundo "A Chave de Salomão" (ed. Mathers, livro I, cap. 2): cada operação no dia e na hora do planeta,
  * da lua nova até a cheia, sem começar nada na própria lua nova. É tradição, não previsão.
  */
-enum class Intencao(val nome: String, val planetas: List<Planeta>, val fonte: String) {
-    AMOR("Amor e carinho", listOf(Planeta.VENUS), "Vênus: amizade, bondade e amor."),
-    PROSPERIDADE("Prosperidade", listOf(Planeta.JUPITER, Planeta.SOL), "Júpiter: honras e riquezas. Sol: ganho e fortuna."),
-    SAUDE("Saúde", listOf(Planeta.JUPITER), "Júpiter: preservar a saúde."),
-    AMIZADE("Amizade", listOf(Planeta.JUPITER, Planeta.SOL, Planeta.VENUS), "Júpiter, Sol e Vênus: fazer amigos."),
-    ESTUDO("Estudo e negócios", listOf(Planeta.MERCURIO), "Mercúrio: eloquência, inteligência e negócios."),
-    VIAGEM("Viagens", listOf(Planeta.LUA, Planeta.VENUS), "Lua: viagens. Vênus: viajar."),
-    PAZ("Reconciliação", listOf(Planeta.LUA, Planeta.SOL), "Lua: reconciliação. Sol: desfazer hostilidade."),
-    CORAGEM("Coragem", listOf(Planeta.MARTE), "Marte: adquirir coragem."),
-    SONHOS("Sonhos", listOf(Planeta.LUA), "Horas da Lua: visões noturnas.")
-}
+enum class Intencao(private val nomeT: Nome, val planetas: List<Planeta>, private val fonteT: Nome) {
+    AMOR(Nome("Amor e carinho", "Love and affection"), listOf(Planeta.VENUS), Nome("Vênus: amizade, bondade e amor.", "Venus: friendship, kindness and love.")),
+    PROSPERIDADE(Nome("Prosperidade", "Prosperity"), listOf(Planeta.JUPITER, Planeta.SOL), Nome("Júpiter: honras e riquezas. Sol: ganho e fortuna.", "Jupiter: honors and riches. Sun: gain and fortune.")),
+    SAUDE(Nome("Saúde", "Health"), listOf(Planeta.JUPITER), Nome("Júpiter: preservar a saúde.", "Jupiter: preserving health.")),
+    AMIZADE(Nome("Amizade", "Friendship"), listOf(Planeta.JUPITER, Planeta.SOL, Planeta.VENUS), Nome("Júpiter, Sol e Vênus: fazer amigos.", "Jupiter, Sun and Venus: making friends.")),
+    ESTUDO(Nome("Estudo e negócios", "Study and business"), listOf(Planeta.MERCURIO), Nome("Mercúrio: eloquência, inteligência e negócios.", "Mercury: eloquence, intelligence and business.")),
+    VIAGEM(Nome("Viagens", "Travel"), listOf(Planeta.LUA, Planeta.VENUS), Nome("Lua: viagens. Vênus: viajar.", "Moon: journeys. Venus: traveling.")),
+    PAZ(Nome("Reconciliação", "Reconciliation"), listOf(Planeta.LUA, Planeta.SOL), Nome("Lua: reconciliação. Sol: desfazer hostilidade.", "Moon: reconciliation. Sun: undoing hostility.")),
+    CORAGEM(Nome("Coragem", "Courage"), listOf(Planeta.MARTE), Nome("Marte: adquirir coragem.", "Mars: gaining courage.")),
+    SONHOS(Nome("Sonhos", "Dreams"), listOf(Planeta.LUA), Nome("Horas da Lua: visões noturnas.", "Hours of the Moon: night visions.")); val nome get() = nomeT.v; val fonte get() = fonteT.v }
 data class DiaBom(val dia: LocalDate, val planeta: Planeta, val horas: List<HoraPlanetaria>)
 /** Ritual criado pela pessoa. [fase]: -1 qualquer, 0 crescendo, 1 minguando, 2 dia de lua nova, 3 dia de lua cheia. [semana]: 0 qualquer, 1 segunda a 7 domingo. */
 data class Ritual(val nome: String, val fase: Int, val semana: Int)
 
 object Rituais {
-    const val FONTE = "Fonte: A Chave de Salomão, ed. Mathers, livro I, cap. 2. É tradição, sem promessa de resultado."
-    val FASES = listOf("Qualquer lua", "Lua crescendo", "Lua minguando", "Dia de lua nova", "Dia de lua cheia")
+    val FONTE get() = tr("Fonte: A Chave de Salomão, ed. Mathers, livro I, cap. 2. É tradição, sem promessa de resultado.", "Source: The Key of Solomon, ed. Mathers, book I, ch. 2. It is tradition, with no promised result.")
+    val FASES by PorIdioma { listOf(tr("Qualquer lua", "Any moon"), tr("Lua crescendo", "Waxing moon"), tr("Lua minguando", "Waning moon"), tr("Dia de lua nova", "New moon day"), tr("Dia de lua cheia", "Full moon day")) }
     private fun meioDia(d: LocalDate, z: ZoneId) = d.atTime(12, 0).atZone(z).toInstant().toEpochMilli()
     /** Dias do planeta com a lua entre um dia depois da nova e a cheia. */
     fun dias(i: Intencao, de: LocalDate, z: ZoneId, lat: Double, lon: Double, quantos: Int = 3, limite: Int = 60): List<DiaBom> { val r = ArrayList<DiaBom>(); var d = de

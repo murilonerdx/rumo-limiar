@@ -4,10 +4,10 @@ package app.rumo
 data class Leitura(val cena: String, val direita: String, val invertida: String)
 data class Tiragem(val nome: String, val quando: String, val casas: List<String>)
 object Taro {
-    const val FONTE = "Desenhos de Pamela Colman Smith, 1909. Significados resumidos do livro de A. E. Waite, 1911. Signos e planetas seguem a Golden Dawn."
-    val TIRAGENS = listOf(Tiragem("Uma carta", "para um tema ou uma pergunta", listOf("A carta")), Tiragem("Três cartas", "para olhar um caminho", listOf("O que passou", "O que está aqui", "Para onde aponta")), Tiragem("Situação", "para decidir algo", listOf("A situação", "O desafio", "O conselho")),
-        Tiragem("Cruz celta", "a tiragem do livro de Waite", listOf("O que envolve", "O que atravessa", "O que está acima, o ideal", "O que está embaixo, a base", "O que ficou para trás", "O que vem à frente", "Você", "Sua casa e quem está perto", "Esperanças e medos", "O desfecho")))
-    private val T = """Um jovem caminha para a beira do penhasco olhando o alto, com um cão ao lado.|Loucura, exagero, entusiasmo sem medida.|Negligência, ausência, descuido, apatia.
+    val FONTE get() = tr("Desenhos de Pamela Colman Smith, 1909. Significados resumidos do livro de A. E. Waite, 1911. Signos e planetas seguem a Golden Dawn.", "Art by Pamela Colman Smith, 1909. Meanings summarized from A. E. Waite's book, 1911. Signs and planets follow the Golden Dawn.")
+    val TIRAGENS by PorIdioma { listOf(Tiragem(tr("Uma carta", "One card"), tr("para um tema ou uma pergunta", "for a theme or a question"), listOf(tr("A carta", "The card"))), Tiragem(tr("Três cartas", "Three cards"), tr("para olhar um caminho", "to look at a path"), listOf(tr("O que passou", "What has passed"), tr("O que está aqui", "What is here"), tr("Para onde aponta", "Where it points"))), Tiragem(tr("Situação", "Situation"), tr("para decidir algo", "to decide something"), listOf(tr("A situação", "The situation"), tr("O desafio", "The challenge"), tr("O conselho", "The advice"))),
+        Tiragem(tr("Cruz celta", "Celtic cross"), tr("a tiragem do livro de Waite", "the spread from Waite's book"), listOf(tr("O que envolve", "What covers you"), tr("O que atravessa", "What crosses you"), tr("O que está acima, o ideal", "What is above, the ideal"), tr("O que está embaixo, a base", "What is beneath, the base"), tr("O que ficou para trás", "What is behind"), tr("O que vem à frente", "What lies ahead"), tr("Você", "You"), tr("Sua casa e quem está perto", "Your home and those close to you"), tr("Esperanças e medos", "Hopes and fears"), tr("O desfecho", "The outcome")))) }
+    private const val T = """Um jovem caminha para a beira do penhasco olhando o alto, com um cão ao lado.|Loucura, exagero, entusiasmo sem medida.|Negligência, ausência, descuido, apatia.
 O mago ergue o bastão. Na mesa estão a taça, a espada, o bastão e o pentáculo.|Habilidade, diplomacia, confiança e vontade. Também ciladas e perdas.|Inquietação, descrédito, mente perturbada.
 A sacerdotisa sentada entre as colunas B e J, com o rolo da lei e a Lua aos pés.|Segredos, mistério, o futuro ainda não revelado, silêncio, sabedoria.|Paixão, ardor, vaidade, saber de superfície.
 A imperatriz coroada de estrelas, em um campo de trigo junto à água.|Fertilidade, ação, iniciativa, vida longa. Também dificuldade e dúvida.|Luz, verdade, assuntos que se desembaraçam. Outra leitura: hesitação.
@@ -85,7 +85,7 @@ Um jovem olha o pentáculo que ergue com cuidado.|Aplicação, estudo, reflexão
 Um cavaleiro parado em um cavalo pesado, com o pentáculo na mão.|Utilidade, serviço, responsabilidade, retidão.|Inércia, ócio, estagnação, desânimo.
 A rainha contempla o pentáculo entre flores, com um coelho perto.|Opulência, generosidade, segurança, liberdade.|Suspeita, suspense, medo, desconfiança.
 O rei coberto de uvas, no trono de touros diante do castelo.|Valor, inteligência prática, negócios, sucesso.|Vício, fraqueza, perversidade, perigo."""
-    val LEITURAS = T.lines().map { l -> l.split('|').let { Leitura(it[0], it[1], it[2]) } }
+    val LEITURAS by PorIdioma { (if (Idioma.en) Ingles.LEITURAS else T).lines().map { l -> l.split('|').let { Leitura(it[0], it[1], it[2]) } } }
     /** Palavras curtas da carta invertida. Nas menores vêm do livro de Waite. */
     fun chaveInversa(i: Int) = Oraculo.CARTAS[i].let { if (it.naipe == 0) it.inverso else LEITURAS[i].invertida.trimEnd('.').replaceFirstChar(Char::lowercase) }
 
@@ -98,8 +98,8 @@ O rei coberto de uvas, no trono de touros diante do castelo.|Valor, inteligênci
     private val DECANATO = (0..35).associateBy { doDecanato(it) }
     /** Decanato da carta, ou null para maiores, ases e figuras. */
     fun decanato(i: Int) = DECANATO[i]
-    fun nomeDecanato(d: Int) = "${d % 3 * 10}° a ${d % 3 * 10 + 10}° de ${Ceu.SIGNOS[d / 3]}"
-    private val ELEMENTO = listOf("fogo", "terra", "ar", "água")
+    fun nomeDecanato(d: Int) = tr("${d % 3 * 10}° a ${d % 3 * 10 + 10}° de ${Ceu.SIGNOS[d / 3]}", "${d % 3 * 10}° to ${d % 3 * 10 + 10}° of ${Ceu.SIGNOS[d / 3]}")
+    private val ELEMENTO by PorIdioma { listOf(tr("fogo", "fire"), tr("terra", "earth"), tr("ar", "air"), tr("água", "water")) }
     fun astro(i: Int) = decanato(i)?.let(::regente) ?: if (i < 22 && Oraculo.LIGA[i][0] == 'p') Astro.entries[Oraculo.LIGA[i].drop(1).toInt()] else null
     fun signo(i: Int) = decanato(i)?.let { it / 3 } ?: if (i < 22 && Oraculo.LIGA[i][0] == 's') Oraculo.LIGA[i].drop(1).toInt() else null
     fun elemento(i: Int) = if (i >= 22) ELEMENTO[NAIPE.indexOf(Oraculo.CARTAS[i].naipe)] else if (Oraculo.LIGA[i][0] == 'e') ELEMENTO[Oraculo.LIGA[i].drop(1).toInt()] else signo(i)?.let { ELEMENTO[it % 4] }

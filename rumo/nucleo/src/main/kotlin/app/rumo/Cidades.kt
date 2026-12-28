@@ -11,5 +11,5 @@ object Cidades { private const val SP = "America/Sao_Paulo"; private const val F
     /** Fuso de "cidade, estado", ou vazio se o estado não for conhecido. */
     fun fuso(nome: String) = CAPITAIS.firstOrNull { it.estado == nome.substringAfterLast(", ") }?.fuso ?: ""
     /** Nome aproximado do lugar, sem internet. */
-    fun perto(lat: Double, lon: Double) = CAPITAIS.map { it to Geo.metros(lat, lon, it.lat, it.lon) }.minBy { it.second }.let { (c, d) -> if (d < 60_000) "Região de ${c.nome}" else "Perto de você" }
+    fun perto(lat: Double, lon: Double) = CAPITAIS.map { it to Geo.metros(lat, lon, it.lat, it.lon) }.minBy { it.second }.let { (c, d) -> if (d < 60_000) tr("Região de ${c.nome}", "Near ${c.nome}") else tr("Perto de você", "Near you") }
 }

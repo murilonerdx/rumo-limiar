@@ -76,7 +76,16 @@ Segure o dedo na tela da hora, deslize até **Rumo Ponteiros** e toque. Para mud
 
 ## 8. Primeiro uso
 
-**Rumo:** abra no celular ou no relógio, permita a localização e escolha seu horário de trabalho. No relógio, o tarô fica em **Práticas > Oráculo**. No celular, em **Ritual com cartas**.
+**Idioma:** os apps usam o idioma do celular e do relógio. Em português, aparecem em português. Em qualquer outro idioma, em inglês. Para trocar, mude o idioma do aparelho.
+
+**Rumo:**
+
+1. Abra no celular e permita a localização. Escolha a cor e o horário de trabalho e toque em **Começar**.
+2. Abra no relógio e permita a localização. O relógio também recebe a do celular por Bluetooth e usa a mais nova para planetas, Lua e horas.
+3. Sem localização? Escolha uma cidade em **Ajustes > Local**, no celular ou no relógio.
+4. No relógio, toque no centro da tela inicial para abrir o menu e deslize ou gire a borda para trocar de página. O tarô fica em **Práticas > Oráculo**. No celular, em **Ritual com cartas**.
+5. Para o seu mapa, informe data, hora e cidade em **Nascimento** no celular ou **Meu nascimento** nos ajustes do relógio.
+6. Ligue o **SOS** só se quiser, e dê o código só a quem você confia. Ele envia sua localização e não chama a polícia.
 
 **Limiar:** teste de dia.
 

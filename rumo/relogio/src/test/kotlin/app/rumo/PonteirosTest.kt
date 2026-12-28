@@ -23,6 +23,7 @@ class PonteirosTest {
     private fun mao(comp: Int, cauda: Int, f: Path.(Float) -> Unit) = faz(44, comp + cauda) { k -> val y = comp.toFloat(); val c = Path().apply { f(y) }; k.drawPath(c, tinta(0xFF05070F.toInt(), 5f)); k.drawPath(c, tinta(claro)) }
     private fun Path.poli(vararg v: Float) { moveTo(v[0], v[1]); for (i in 2 until v.size step 2) lineTo(v[i], v[i + 1]); close() }
 
+    @Test fun `fotos em ingles`() = Ingles2.roda { `figuras e fotos do mostrador de ponteiros`() }
     @Test fun `figuras e fotos do mostrador de ponteiros`() {
         val d = File("build/ponteiros").apply { mkdirs() }; val fig = LinkedHashMap<String, Bitmap>()
         for (i in 0..28) fig["lua%02d".format(i)] = faz(117, 117) { Desenho.lua(it, 58.5f, 58.5f, 55f, i * 360 / 29.53, true, false) }
@@ -42,12 +43,12 @@ class PonteirosTest {
         fun monta(cor: Int, fundo: String?, marca: String, m: Int, luaNo: Int = 12, h: Float = 10 + 8 / 60f, seg: Boolean = true) = faz(450, 450) { k -> k.clipPath(Path().apply { addCircle(225f, 225f, 225f, Path.Direction.CW) }); k.drawColor(Color.BLACK); fundo?.let { k.drawBitmap(fig[it]!!, 0f, 0f, null) }; k.drawBitmap(fig[marca]!!, 0f, 0f, null); val liso = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG); k.drawBitmap(fig["lua%02d".format(luaNo)]!!, null, RectF(186f, 98f, 264f, 176f), liso)
             fun t(s: String, x: Float, y: Float, tam: Float, c: Int, f: Boolean = true) = k.drawText(s, x, y, Desenho.tinta(c, tam, f))
         for ((x, y) in listOf(137f to 225f, 313f to 225f, 225f to 313f)) k.drawCircle(x, y, 39f, tinta(0xB0060A18.toInt()))
-            t("6204", 137f, 223f, 24f, claro); t("passos", 137f, 244f, 15f, fraco, false); t("11", 225f, 311f, 24f, claro); t("seg", 225f, 332f, 15f, fraco, false); val o = RectF(278f, 190f, 348f, 260f); k.drawArc(o, 0f, 360f, false, tinta(0xFF2B345C.toInt(), 5f)); k.drawArc(o, -90f, 288f, false, tinta(cor, 5f)); t("80", 313f, 233f, 22f, claro)
+            t("6204", 137f, 223f, 24f, claro); t(tr("passos", "steps"), 137f, 244f, 15f, fraco, false); t("11", 225f, 311f, 24f, claro); t(tr("seg", "Mon"), 225f, 332f, 15f, fraco, false); val o = RectF(278f, 190f, 348f, 260f); k.drawArc(o, 0f, 360f, false, tinta(0xFF2B345C.toInt(), 5f)); k.drawArc(o, -90f, 288f, false, tinta(cor, 5f)); t("80", 313f, 233f, 22f, claro)
             fun gira(n: String, comp: Int, g: Float, c: Int? = null) { k.save(); k.rotate(g, 225f, 225f); k.drawBitmap(fig[n]!!, 203f, 225f - comp, Paint(liso).apply { c?.let { colorFilter = PorterDuffColorFilter(it, PorterDuff.Mode.SRC_IN) } }); k.restore() }
             gira("hora$m", 104, h * 30); gira("minuto$m", 160, h % 1 * 360); if (seg) gira("segundo", 176, 216f, cor) }
         val ambar = 0xFFF2A65A.toInt(); fig["preview"] = monta(ambar, "fundo_noite", "marcas_tracos", 0)
         fig.forEach { (n, b) -> File(d, "$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 95, it) } }
-        val f = File("build/fotos/ponteiros").apply { mkdirs() }
+        val f = File("build/fotos/ponteiros${if (Idioma.en) "-en" else ""}").apply { mkdirs() }
         mapOf("1" to fig["preview"]!!, "2" to monta(ambar, "fundo_signos", "marcas_romanos", 0, 20), "3" to monta(0xFF63C7D8.toInt(), "fundo_aurora", "marcas_numeros", 2, 5), "4" to monta(0xFFE25C55.toInt(), null, "marcas_tracos", 1, 15), "5" to monta(0xFFB79BFF.toInt(), "fundo_noite", "marcas_romanos", 1, 24), "6" to monta(0xFF7FD48A.toInt(), "fundo_signos", "marcas_tracos", 2, 8)).forEach { (n, b) -> File(f, "$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 95, it) } }
         // Todo desenho citado no mostrador existe, e todo desenho criado é usado.
         val xml = File("../ponteiros/src/main/res/raw/watchface.xml").readText(); val usados = Regex("resource=\"([a-z]\\w*)\"").findAll(xml).map { it.groupValues[1] }.toSet(); assertEquals(fig.keys - "preview", usados)

@@ -7,9 +7,9 @@
 Dois apps para celular Android e relógio com Wear OS, em um projeto só:
 
 - **[Rumo](rumo/README.md), para quando você está acordado:** céu ao vivo, tarô, rituais, bússola, metrô, ponto do trabalho e SOS.
-- **[Limiar](android/README.md), para quando você dorme:** treino de sonho lúcido, com sinais no sono REM. Em português e inglês.
+- **[Limiar](android/README.md), para quando você dorme:** treino de sonho lúcido, com sinais no sono REM.
 
-Você instala os dois juntos ou só um. Cada um funciona sem o outro.
+Você instala os dois juntos ou só um. Cada um funciona sem o outro. Os apps e os mostradores seguem o idioma do aparelho: português se ele estiver em português, inglês em qualquer outro caso.
 
 ## Instalar
 
@@ -19,7 +19,7 @@ Baixe o `lucido-installer.zip`, extraia e abra `instalar.bat`. Você precisa de 
 
 ## Rumo
 
-![Rumo no relógio](docs/images/rumowatch.jpg)
+![Rumo no relógio](docs/images/pt/rumowatch.jpg)
 
 - Mapa do céu ao vivo, Lua, horas planetárias, 28 mansões lunares e mapa de nascimento, calculados no aparelho
 - As 78 cartas do tarô com os desenhos de 1909 e os significados, runas, pêndulo e ritual com vela
@@ -27,9 +27,9 @@ Baixe o `lucido-installer.zip`, extraia e abra `instalar.bat`. Você precisa de 
 - Bússola, metrô e comida por perto, ponto do trabalho e SOS com localização criptografada
 - Um mostrador de ponteiros que você personaliza no relógio
 
-![Rumo no celular](docs/images/rumophone.jpg)
+![Rumo no celular](docs/images/pt/rumophone.jpg)
 
-![Combinações do mostrador](docs/images/faces.jpg)
+![Combinações do mostrador](docs/images/pt/faces.jpg)
 
 ## Limiar
 

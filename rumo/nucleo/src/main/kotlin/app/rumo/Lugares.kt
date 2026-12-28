@@ -3,7 +3,7 @@ package app.rumo
 import java.text.Normalizer
 import kotlin.math.*
 
-enum class Tipo(val nome: String, val um: String, val cor: Int) { METRO("Metrô e trem", "Estação", 0xFF7FB2FF.toInt()), ONIBUS("Ônibus", "Ponto de ônibus", 0xFF9FA8DA.toInt()), COMER("Restaurantes", "Restaurante", 0xFFFFB36B.toInt()), LANCHE("Lanches", "Lanchonete", 0xFFFF8A65.toInt()), CAFE("Cafés e padarias", "Café", 0xFFD7A77F.toInt()), MERCADO("Mercados", "Mercado", 0xFF9CCC65.toInt()), FARMACIA("Farmácias", "Farmácia", 0xFFF48FB1.toInt()), BANCO("Bancos", "Banco", 0xFF80CBC4.toInt()), PARQUE("Parques", "Parque", 0xFF66BB6A.toInt());
+enum class Tipo(private val nomeT: Nome, private val umT: Nome, val cor: Int) { METRO(Nome("Metrô e trem", "Subway and train"), Nome("Estação", "Station"), 0xFF7FB2FF.toInt()), ONIBUS(Nome("Ônibus", "Bus"), Nome("Ponto de ônibus", "Bus stop"), 0xFF9FA8DA.toInt()), COMER(Nome("Restaurantes", "Restaurants"), Nome("Restaurante", "Restaurant"), 0xFFFFB36B.toInt()), LANCHE(Nome("Lanches", "Fast food"), Nome("Lanchonete", "Fast food"), 0xFFFF8A65.toInt()), CAFE(Nome("Cafés e padarias", "Cafés and bakeries"), Nome("Café", "Café"), 0xFFD7A77F.toInt()), MERCADO(Nome("Mercados", "Markets"), Nome("Mercado", "Market"), 0xFF9CCC65.toInt()), FARMACIA(Nome("Farmácias", "Pharmacies"), Nome("Farmácia", "Pharmacy"), 0xFFF48FB1.toInt()), BANCO(Nome("Bancos", "Banks"), Nome("Banco", "Bank"), 0xFF80CBC4.toInt()), PARQUE(Nome("Parques", "Parks"), Nome("Parque", "Park"), 0xFF66BB6A.toInt()); val nome get() = nomeT.v; val um get() = umT.v;
     companion object { fun de(c: String?, s: String?): Tipo? = when { c == "railway" && s in setOf("subway", "station", "halt", "tram_stop") -> METRO; c == "bus" -> ONIBUS; s == "restaurant" -> COMER; s == "fast_food" -> LANCHE; s == "cafe" || s == "bakery" -> CAFE; s == "supermarket" || s == "convenience" -> MERCADO; s == "pharmacy" -> FARMACIA; s == "bank" -> BANCO; s == "park" -> PARQUE; else -> null } } }
 data class Lugar(val nome: String, val tipo: Tipo, val lat: Double, val lon: Double)
 /** Rua em pares latitude, longitude. [nivel]: 0 caminho, 1 rua, 2 avenida, 3 via expressa, 4 trilho. */
@@ -13,10 +13,10 @@ class Quadro(val lugares: List<Lugar>, val ruas: List<Rua>)
 object Geo {
     fun metros(a: Double, b: Double, c: Double, d: Double): Double { val x = Math.toRadians(d - b) * cos(Math.toRadians((a + c) / 2)); val y = Math.toRadians(c - a); return hypot(x, y) * 6371000 }
     fun rumo(a: Double, b: Double, c: Double, d: Double): Double { val p = Math.toRadians(a); val q = Math.toRadians(c); val l = Math.toRadians(d - b); return Ceu.volta(Math.toDegrees(atan2(sin(l) * cos(q), cos(p) * sin(q) - sin(p) * cos(q) * cos(l)))) }
-    fun distancia(m: Double) = if (m < 995) "${(m / 10).roundToInt() * 10} m" else "%.1f km".format(java.util.Locale("pt", "BR"), m / 1000)
+    fun distancia(m: Double) = if (m < 995) "${(m / 10).roundToInt() * 10} m" else "%.1f km".format(Idioma.local, m / 1000)
     /** Caminhada a 4,8 km/h, com 30% a mais, porque a rua não é reta. */
     fun aPe(m: Double) = maxOf(1, (m * 1.3 / 80).roundToInt())
-    fun ponto(g: Double) = listOf("norte", "nordeste", "leste", "sudeste", "sul", "sudoeste", "oeste", "noroeste")[((Ceu.volta(g) + 22.5) / 45).toInt() % 8]
+    fun ponto(g: Double) = listOf(tr("norte", "north"), tr("nordeste", "northeast"), tr("leste", "east"), tr("sudeste", "southeast"), tr("sul", "south"), tr("sudoeste", "southwest"), tr("oeste", "west"), tr("noroeste", "northwest"))[((Ceu.volta(g) + 22.5) / 45).toInt() % 8]
 }
 
 /** Lê os quadros do mapa (formato Mapbox Vector Tile, esquema OpenMapTiles) e tira deles lugares e ruas. */
@@ -40,7 +40,7 @@ object Lugares {
                 fun lon(v: Int) = (x + v / ext) / n * 360 - 180
         fun lat(v: Int) = Math.toDegrees(atan(sinh(PI * (1 - 2 * (y + v / ext) / n))))
                 for (f in fe) { val at = HashMap<String, String?>(); var geo = IntArray(0); Pb(f).campos { k, q -> when (k) { 2 -> { val t = q.lista(); for (i in 0 until t.size - 1 step 2) at[ch[t[i]]] = va[t[i + 1]] }; 4 -> geo = q.lista(); else -> q.pula() } }
-                    val li = linhas(geo); if (nome == "poi") { val t = Tipo.de(at["class"], at["subclass"]) ?: continue; val g = li.firstOrNull() ?: continue; val dentro = g[0] >= 0 && g[1] >= 0 && g[0] < ext && g[1] < ext; if (!dentro) continue; val no = at["name"] ?: if (t == Tipo.ONIBUS) "Ponto de ônibus" else continue; lug += Lugar(no, t, lat(g[1]), lon(g[0])) }
+                    val li = linhas(geo); if (nome == "poi") { val t = Tipo.de(at["class"], at["subclass"]) ?: continue; val g = li.firstOrNull() ?: continue; val dentro = g[0] >= 0 && g[1] >= 0 && g[0] < ext && g[1] < ext; if (!dentro) continue; val no = at["name"] ?: if (t == Tipo.ONIBUS) tr("Ponto de ônibus", "Bus stop") else continue; lug += Lugar(no, t, lat(g[1]), lon(g[0])) }
                     else { val nv = when (at["class"]) { "motorway", "trunk" -> 3; "primary", "secondary" -> 2; "tertiary", "minor", "service" -> 1; "rail", "transit" -> 4; "path" -> 0; else -> continue }; li.filter { it.size >= 4 }.forEach { g -> rs += Rua(nv, DoubleArray(g.size) { i -> if (i % 2 == 0) lat(g[i + 1]) else lon(g[i - 1]) }) } } } } } else p.pula() }
         return Quadro(lug, rs) }
     /** Desfaz os comandos de desenho: 1 move, 2 traça, 7 fecha. */

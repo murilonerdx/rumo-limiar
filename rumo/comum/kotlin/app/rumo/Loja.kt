@@ -12,7 +12,10 @@ class Loja(private val c: Context) {
     fun guarda(x: Ponto, envia: Boolean = true) { p.edit().putString("ponto", x.texto()).apply(); versao++; if (envia) manda("/rumo/ponto", x.texto()) }
     private fun manda(caminho: String, t: String) { try { Wearable.getDataClient(c).putDataItem(PutDataMapRequest.create(caminho).apply { dataMap.putString("t", t) }.asPutDataRequest().setUrgent()) } catch (e: Exception) { } }
     /** Chegou do outro aparelho. A configuração do celular só vale no relógio até a pessoa mudar algo no próprio relógio; o ponto junta os dois lados. */
-    fun recebe(caminho: String, t: String, relogio: Boolean) { try { if (caminho == "/rumo/config" && relogio) { p.edit().putBoolean("celular", true).apply(); if (!p.getBoolean("dono", false)) guarda(Config(t), false) } else if (caminho == "/rumo/ponto") { val m = ponto(); if (m.junta(Ponto(t))) guarda(m, false) } } catch (e: org.json.JSONException) { } }
+    fun recebe(caminho: String, t: String, relogio: Boolean) { try { if (caminho == "/rumo/config" && relogio) { p.edit().putBoolean("celular", true).apply(); val chegou = Config(t); val meu = config(); val fica = if (p.getBoolean("dono", false)) meu else chegou; val antes = fica.texto()
+            // O lugar é sempre o mais novo dos dois aparelhos, mesmo quando a pessoa já mudou ajustes no relógio.
+            if (fica.gps && meu.gps && chegou.gps) { val l = if (meu.temLocal && (!chegou.temLocal || meu.localEm > chegou.localEm)) meu else chegou; if (l.temLocal) { fica.lat = l.lat; fica.lon = l.lon; fica.cidade = l.cidade; fica.localEm = l.localEm } }
+            if (fica !== meu || fica.texto() != antes) guarda(fica, false) } else if (caminho == "/rumo/ponto") { val m = ponto(); if (m.junta(Ponto(t))) guarda(m, false) } } catch (e: org.json.JSONException) { } }
     /** Ajuste feito no relógio: daqui em diante ele não segue mais o celular. */
     fun guardaNoRelogio(x: Config) { p.edit().putBoolean("dono", true).apply(); guarda(x, false) }
     val temCelular get() = p.getBoolean("celular", false)

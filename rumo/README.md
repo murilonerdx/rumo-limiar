@@ -2,11 +2,13 @@
 
 [Project home](../README.md) · [How to install](../docs/INSTALL.md) · [Como instalar](../docs/INSTALAR.md)
 
-![Rumo on the watch](../docs/images/rumowatch.jpg)
+![Rumo on the watch](../docs/images/en/rumowatch.jpg)
 
-A configurable everyday companion for Wear OS watches and Android phones. The interface is in Brazilian Portuguese.
+A configurable everyday companion for Wear OS watches and Android phones. The interface follows the device language: Portuguese when the phone or watch is set to Portuguese, English in any other case. Holidays in the work clock are Brazil's national ones.
 
 The watch app is standalone: home screen with the live sky, round menu, all settings, location, alerts, walking directions and SOS on the wrist. The phone app is optional and adds the 3D map and continuous theft protection.
+
+The sky is computed on each device from its location. When the watch opens the app, it asks the phone for its latest location over the Wear OS connection (usually Bluetooth) and uses whichever position is newer, its own or the phone's. Without a phone it uses its own GPS or a chosen city.
 
 There are two editions built from the same code:
 
@@ -45,7 +47,7 @@ There are two editions built from the same code:
 
 ## Watch faces
 
-![Rumo Ponteiros](../docs/images/faces.jpg)
+![Rumo Ponteiros](../docs/images/en/faces.jpg)
 
 **Rumo Ponteiros** has 7 colors, 4 backgrounds, 3 hand styles, 3 hour styles, the Moon, a second hand and 3 circles for any data. Everything is changed on the watch.
 

@@ -2,7 +2,7 @@
 
 [Português](INSTALAR.md)
 
-This guide installs **Rumo** (sky, tarot, rituals and daily tools, in Portuguese) and **Limiar** (lucid dreams, in English and Portuguese) on your phone and watch. It takes about 15 minutes. The settings pictures are illustrations: menu names may vary a little between devices.
+This guide installs **Rumo** (sky, tarot, rituals and daily tools) and **Limiar** (lucid dreams) on your phone and watch. It takes about 15 minutes. The settings pictures are illustrations: menu names may vary a little between devices.
 
 ## What you need
 
@@ -76,7 +76,16 @@ Press and hold the watch face, swipe to **Rumo Ponteiros** and tap it. To change
 
 ## 8. First use
 
-**Rumo:** open it on the phone or watch, allow location and set your work hours. On the watch, tarot is in **Práticas > Oráculo**. On the phone, in **Ritual com cartas**.
+**Language:** the apps use the language of the phone and of the watch. Portuguese shows Portuguese, any other language shows English. To change it, change the language of the device.
+
+**Rumo:**
+
+1. Open it on the phone and allow location. Choose a color and your work hours, and tap **Start**.
+2. Open it on the watch and allow location. The watch also receives the phone's location over Bluetooth and uses the newest one for planets, Moon and hours.
+3. No location? Choose a city: on the phone in **Settings > Place**, on the watch in **Settings > Place**.
+4. On the watch, tap the center of the home screen for the menu and swipe or turn the bezel for the pages. Tarot is in **Practices > Oracle**. On the phone, in **Ritual with cards**.
+5. For your birth chart, enter date, time and city in **Birth** on the phone or **My birth chart** in the watch settings.
+6. Turn on **SOS** only if you want it, and give the code only to people you trust. It sends your location and does not call the police.
 
 **Limiar:** test it during the day.
 

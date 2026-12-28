@@ -21,7 +21,7 @@ class Diario(texto: String = "[]") { private val j = JSONArray(texto); fun texto
     val paginas get() = List(j.length()) { j.getJSONObject(it).let { o -> Pagina24(o.getLong("t"), o.getString("x"), o.getString("c")) } }.sortedByDescending { it.quando }
     fun poe(p: Pagina24) { j.put(JSONObject().put("t", p.quando).put("x", p.texto).put("c", p.ceu)) }
     fun apaga(quando: Long) { for (i in j.length() - 1 downTo 0) if (j.getJSONObject(i).getLong("t") == quando) j.remove(i) }
-    companion object { fun carimbo(ms: Long, z: ZoneId, lat: Double, lon: Double, e: Escola): String { val h = Ceu.horaAgora(ms, z, lat, lon); val m = Magia.mansao(ms, e); return "${Ceu.nomeFase(ms)} em ${Ceu.signo(Astros.lon(Astro.LUA, ms, e))}" + (if (h != null) ", hora ${Magia.doPlaneta(h.planeta)}" else "") + ", mansão ${m.numero}" } }
+    companion object { fun carimbo(ms: Long, z: ZoneId, lat: Double, lon: Double, e: Escola): String { val h = Ceu.horaAgora(ms, z, lat, lon); val m = Magia.mansao(ms, e); return tr("${Ceu.nomeFase(ms)} em ${Ceu.signo(Astros.lon(Astro.LUA, ms, e))}", "${Ceu.nomeFase(ms)} in ${Ceu.signo(Astros.lon(Astro.LUA, ms, e))}") + (if (h != null) tr(", hora ${Magia.doPlaneta(h.planeta)}", ", hour ${Magia.doPlaneta(h.planeta)}") else "") + tr(", mansão ${m.numero}", ", mansion ${m.numero}") } }
 }
 /** Eventos do céu que valem um aviso, com a hora exata. */
 object Eventos {
@@ -46,7 +46,7 @@ class Caminho(private val p: DoubleArray) { private val n = p.size / 2; private 
         for (i in 0 until n - 1) { val ax = (p[2 * i + 1] - lon) * kx; val ay = (p[2 * i] - lat) * 111195; val bx = (p[2 * i + 3] - lon) * kx; val by = (p[2 * i + 2] - lat) * 111195; val dx = bx - ax; val dy = by - ay; val c = dx * dx + dy * dy; val t = if (c == 0.0) 0.0 else (-(ax * dx + ay * dy) / c).coerceIn(0.0, 1.0); val d = hypot(ax + t * dx, ay + t * dy); if (d < melhor - .5) { melhor = d; seg = i; feito = soma[i] + t * (soma[i + 1] - soma[i]) } }
         val falta = total - feito; var vira = ""; var ate = falta
         // Compara o rumo 15 m antes e 15 m depois de cada quina, para curvas em muitos pedacinhos contarem uma vez.
-        for (i in seg + 1 until n - 1) { val g = (Geo.rumo(em(soma[i] - 15).first, em(soma[i] - 15).second, p[2 * i], p[2 * i + 1]) - Geo.rumo(p[2 * i], p[2 * i + 1], em(soma[i] + 15).first, em(soma[i] + 15).second) + 540) % 360 - 180; if (abs(g) > 40) { vira = if (g < 0) "direita" else "esquerda"; ate = soma[i] - feito; break } }
+        for (i in seg + 1 until n - 1) { val g = (Geo.rumo(em(soma[i] - 15).first, em(soma[i] - 15).second, p[2 * i], p[2 * i + 1]) - Geo.rumo(p[2 * i], p[2 * i + 1], em(soma[i] + 15).first, em(soma[i] + 15).second) + 540) % 360 - 180; if (abs(g) > 40) { vira = if (g < 0) tr("direita", "right") else tr("esquerda", "left"); ate = soma[i] - feito; break } }
         return Passo(falta, melhor, vira, ate, falta < 25 && melhor < 40) }
     private fun em(d: Double): Pair<Double, Double> { val x = d.coerceIn(0.0, total); var i = 1; while (i < n - 1 && soma[i] < x) i++; val s = soma[i] - soma[i - 1]; val t = if (s == 0.0) 0.0 else (x - soma[i - 1]) / s; return p[2 * i - 2] + t * (p[2 * i] - p[2 * i - 2]) to p[2 * i - 1] + t * (p[2 * i + 1] - p[2 * i - 1]) }
 }

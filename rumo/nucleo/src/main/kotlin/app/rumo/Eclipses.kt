@@ -2,19 +2,19 @@ package app.rumo
 
 /** Um eclipse. [vista] diz, para cada capital, quanto do Sol some e a que horas; vazio nos da Lua. */
 data class Eclipse(val quando: Long, val solar: Boolean, val tipo: String, private val vista: String) {
-    val nome get() = "Eclipse ${if (solar) "do Sol" else "da Lua"} $tipo"
+    val nome get() = tr("Eclipse ${if (solar) "do Sol" else "da Lua"} $tipo", "${tipo.replaceFirstChar(Char::uppercase)} ${if (solar) "solar" else "lunar"} eclipse")
     /** Como aparece no lugar. Do Sol: conta feita para a capital mais próxima, até 300 km. */
-    fun daqui(lat: Double, lon: Double): String { if (!solar) return if (Ceu.posLua(quando, lat, lon).altura > 0) (if (tipo == "penumbral") "Lua acima do horizonte, mas a sombra é quase imperceptível" else "visível daqui, se o céu estiver limpo") else "no auge, a Lua está abaixo do horizonte daqui"
-        val (i, d) = Cidades.CAPITAIS.mapIndexed { i, c -> i to Geo.metros(lat, lon, c.lat, c.lon) }.minBy { it.second }; if (d > 300_000) return "sem cálculo para este lugar"; val p = vista.split(',').firstOrNull { it.startsWith("$i:") }?.split(':') ?: return "não aparece daqui"
-        return "daqui, some ${p[1]}% do Sol" }
+    fun daqui(lat: Double, lon: Double): String { if (!solar) return if (Ceu.posLua(quando, lat, lon).altura > 0) (if (tipo == tr("penumbral", "penumbral")) tr("Lua acima do horizonte, mas a sombra é quase imperceptível", "Moon above the horizon, but the shadow is almost invisible") else tr("visível daqui, se o céu estiver limpo", "visible from here, if the sky is clear")) else tr("no auge, a Lua está abaixo do horizonte daqui", "at its peak, the Moon is below the horizon here")
+        val (i, d) = Cidades.CAPITAIS.mapIndexed { i, c -> i to Geo.metros(lat, lon, c.lat, c.lon) }.minBy { it.second }; if (d > 300_000) return tr("sem cálculo para este lugar", "no calculation for this place"); val p = vista.split(',').firstOrNull { it.startsWith("$i:") }?.split(':') ?: return tr("não aparece daqui", "not visible from here")
+        return tr("daqui, some ${p[1]}% do Sol", "from here, hides ${p[1]}% of the Sun") }
     /** Auge visto daqui, para os do Sol. */
     fun auge(lat: Double, lon: Double): Long { val i = Cidades.CAPITAIS.indices.minBy { Geo.metros(lat, lon, Cidades.CAPITAIS[it].lat, Cidades.CAPITAIS[it].lon) }; return quando + (vista.split(',').firstOrNull { it.startsWith("$i:") }?.split(':')?.get(2)?.toLong() ?: 0) * 60_000 }
-    fun visivel(lat: Double, lon: Double) = daqui(lat, lon).let { it.startsWith("visível") || it.startsWith("daqui") }
+    fun visivel(lat: Double, lon: Double) = daqui(lat, lon).let { it.startsWith(tr("visível", "visible")) || it.startsWith(tr("daqui", "from here")) }
 }
 /** Eclipses até 2045. Datas e tipos: tabelas de Fred Espenak, NASA/GSFC. Vista das capitais: calculada com PyEphem. */
-object Eclipses { const val FONTE = "Datas: Fred Espenak, NASA/GSFC."
-    private val T = mapOf('T' to "total", 'A' to "anular", 'P' to "parcial", 'H' to "híbrido", 'N' to "penumbral")
-    val TODOS: List<Eclipse> by lazy { DADOS.trim().lines().map { l -> val x = l.trim().split(' '); Eclipse(x[0].toLong() * 60_000, x[1][0] == 'S', T.getValue(x[1][1]), x.getOrElse(2) { "" }) } }
+object Eclipses { val FONTE get() = tr("Datas: Fred Espenak, NASA/GSFC.", "Dates: Fred Espenak, NASA/GSFC.")
+    private val T by PorIdioma { mapOf('T' to tr("total", "total"), 'A' to tr("anular", "annular"), 'P' to tr("parcial", "partial"), 'H' to tr("híbrido", "hybrid"), 'N' to tr("penumbral", "penumbral")) }
+    val TODOS: List<Eclipse> by PorIdioma { DADOS.trim().lines().map { l -> val x = l.trim().split(' '); Eclipse(x[0].toLong() * 60_000, x[1][0] == 'S', T.getValue(x[1][1]), x.getOrElse(2) { "" }) } }
     fun proximos(de: Long, n: Int) = TODOS.filter { it.quando > de }.take(n)
     private const val DADOS = """
 30032159 SA 0:73:68,1:26:72,2:76:36,4:58:40,5:53:12,6:38:22,7:77:12,8:83:8,9:53:82,10:56:34,11:69:78,12:18:72,13:73:72,14:8:46,15:65:82,16:44:52,17:83:-2,18:10:18,19:71:76,20:7:2,21:84:30,22:74:62,23:37:76,24:78:22,25:46:74,26:85:42

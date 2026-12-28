@@ -3,17 +3,17 @@ package app.rumo
 import java.time.*
 import kotlin.math.*
 
-enum class Planeta(val nome: String, val dia: String) { SATURNO("Saturno", "sábado"), JUPITER("Júpiter", "quinta-feira"), MARTE("Marte", "terça-feira"), SOL("Sol", "domingo"), VENUS("Vênus", "sexta-feira"), MERCURIO("Mercúrio", "quarta-feira"), LUA("Lua", "segunda-feira");
+enum class Planeta(private val nomeT: Nome, private val diaT: Nome) { SATURNO(Nome("Saturno", "Saturn"), Nome("sábado", "Saturday")), JUPITER(Nome("Júpiter", "Jupiter"), Nome("quinta-feira", "Thursday")), MARTE(Nome("Marte", "Mars"), Nome("terça-feira", "Tuesday")), SOL(Nome("Sol", "Sun"), Nome("domingo", "Sunday")), VENUS(Nome("Vênus", "Venus"), Nome("sexta-feira", "Friday")), MERCURIO(Nome("Mercúrio", "Mercury"), Nome("quarta-feira", "Wednesday")), LUA(Nome("Lua", "Moon"), Nome("segunda-feira", "Monday")); val nome get() = nomeT.v; val dia get() = diaT.v;
     companion object { fun doDia(d: DayOfWeek) = when (d) { DayOfWeek.MONDAY -> LUA; DayOfWeek.TUESDAY -> MARTE; DayOfWeek.WEDNESDAY -> MERCURIO; DayOfWeek.THURSDAY -> JUPITER; DayOfWeek.FRIDAY -> VENUS; DayOfWeek.SATURDAY -> SATURNO; else -> SOL } } }
 /** As quatro fases principais, pelo ângulo entre a Lua e o Sol. */
-enum class Fase(val nome: String, val grau: Double) { NOVA("Lua nova", 0.0), CRESCENTE("Quarto crescente", 90.0), CHEIA("Lua cheia", 180.0), MINGUANTE("Quarto minguante", 270.0) }
+enum class Fase(private val nomeT: Nome, val grau: Double) { NOVA(Nome("Lua nova", "New moon"), 0.0), CRESCENTE(Nome("Quarto crescente", "First quarter"), 90.0), CHEIA(Nome("Lua cheia", "Full moon"), 180.0), MINGUANTE(Nome("Quarto minguante", "Last quarter"), 270.0); val nome get() = nomeT.v }
 data class HoraPlanetaria(val planeta: Planeta, val ini: Long, val fim: Long, val dia: Boolean)
 data class Posicao(val altura: Double, val azimute: Double)
 
 /** Sol e Lua calculados no próprio aparelho, sem internet. Fórmulas reduzidas de Meeus, "Astronomical Algorithms". */
 object Ceu {
-    val SIGNOS = listOf("Áries", "Touro", "Gêmeos", "Câncer", "Leão", "Virgem", "Libra", "Escorpião", "Sagitário", "Capricórnio", "Aquário", "Peixes")
-    val ELEMENTOS = listOf("fogo", "terra", "ar", "água")
+    val SIGNOS by PorIdioma { listOf(tr("Áries", "Aries"), tr("Touro", "Taurus"), tr("Gêmeos", "Gemini"), tr("Câncer", "Cancer"), tr("Leão", "Leo"), tr("Virgem", "Virgo"), tr("Libra", "Libra"), tr("Escorpião", "Scorpio"), tr("Sagitário", "Sagittarius"), tr("Capricórnio", "Capricorn"), tr("Aquário", "Aquarius"), tr("Peixes", "Pisces")) }
+    val ELEMENTOS by PorIdioma { listOf(tr("fogo", "fire"), tr("terra", "earth"), tr("ar", "air"), tr("água", "water")) }
     private const val MIN = 60_000L; private const val DIA = 86_400_000L
     private fun rad(x: Double) = x * PI / 180; private fun gr(x: Double) = x * 180 / PI
     fun volta(x: Double) = ((x % 360) + 360) % 360
@@ -38,7 +38,7 @@ object Ceu {
     /** 0 = nova, 90 = quarto crescente, 180 = cheia, 270 = quarto minguante. */
     fun angulo(ms: Long) = volta(lua(ms).first - lonSol(ms))
     fun iluminada(ms: Long): Double { val (l, b) = lua(ms); return (1 - cos(rad(b)) * cos(rad(l - lonSol(ms)))) / 2 }
-    fun nomeFase(ms: Long): String { val a = angulo(ms); Fase.entries.forEach { if (abs((a - it.grau + 540) % 360 - 180) < 6.1) return it.nome }; return when { a < 90 -> "Crescente"; a < 180 -> "Crescente gibosa"; a < 270 -> "Minguante gibosa"; else -> "Minguante" } }
+    fun nomeFase(ms: Long): String { val a = angulo(ms); Fase.entries.forEach { if (abs((a - it.grau + 540) % 360 - 180) < 6.1) return it.nome }; return when { a < 90 -> tr("Crescente", "Waxing crescent"); a < 180 -> tr("Crescente gibosa", "Waxing gibbous"); a < 270 -> tr("Minguante gibosa", "Waning gibbous"); else -> tr("Minguante", "Waning crescent") } }
     private fun acha(de: Long, ate: Long, f: (Long) -> Double): Long { var a = de; var b = ate; val s = f(a) > 0; while (b - a > 500) { val m = (a + b) / 2; if (f(m) > 0 == s) a = m else b = m }; return b }
     fun quando(de: Long, alvo: Double, passo: Long, f: (Long) -> Double): Long { fun d(t: Long) = (f(t) - alvo + 540) % 360 - 180
         var t = de; while (true) { val n = t + passo; if (d(t) < 0 && d(n) >= 0 && d(n) - d(t) < 90) return acha(t, n, ::d); t = n } }
