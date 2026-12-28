@@ -67,7 +67,7 @@ Um homem sai do acampamento com cinco espadas nos braços.|Projeto, tentativa, e
 Uma mulher vendada e amarrada entre espadas.|Má notícia, crise, censura, conflito, poder travado.|Inquietação, dificuldade, o imprevisto.
 Uma pessoa sentada na cama cobre o rosto. Nove espadas na parede.|Fracasso, demora, decepção, desespero.|Suspeita, dúvida, medo com razão, vergonha.
 Um homem caído com dez espadas, e o céu começa a clarear.|Dor, aflição, lágrimas, tristeza.|Vantagem, lucro, favor, mas nada permanente.
-Um jovem atento segura a espada com as duas mãos.|Autoridade, vigilância, exame, serviço discreto.|O lado ruim disso. O imprevisto, o despreparo.
+Um jovem atento segura a espada com as duas mãos.|Autoridade, vigilância, exame, serviço discreto.|Vigilância usada para o mal. O imprevisto, o despreparo.
 Um cavaleiro avança contra o vento, com a espada erguida.|Habilidade, bravura, defesa, oposição, guerra.|Imprudência, incapacidade, extravagância.
 A rainha ergue a espada e estende a outra mão.|Viuvez, tristeza, ausência, separação.|Malícia, intolerância, artifício, engano.
 O rei de frente no trono, com a espada desembainhada.|Julgamento, comando, autoridade, lei, inteligência que luta.|Crueldade, perversidade, má intenção.

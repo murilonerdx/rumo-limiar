@@ -12,8 +12,8 @@ android {
     buildFeatures { buildConfig = true }
     flavorDimensions += "edicao"
     productFlavors {
-        create("completo") { versionCode = 1007; versionName = "3.2"; buildConfigField("String", "NUVEM_URL", "\"${segredo("LIMIAR_SUPABASE_URL")}\""); buildConfigField("String", "NUVEM_CHAVE", "\"${segredo("LIMIAR_SUPABASE_KEY")}\""); resValue("string", "app", "Rumo") }
-        create("astral") { applicationId = "app.rumo.astral"; versionCode = 1004; versionName = "1.3"; buildConfigField("String", "NUVEM_URL", "\"\""); buildConfigField("String", "NUVEM_CHAVE", "\"\""); resValue("string", "app", "Rumo Astral") }
+        create("completo") { versionCode = 1008; versionName = "3.3"; buildConfigField("String", "NUVEM_URL", "\"${segredo("LIMIAR_SUPABASE_URL")}\""); buildConfigField("String", "NUVEM_CHAVE", "\"${segredo("LIMIAR_SUPABASE_KEY")}\""); resValue("string", "app", "Rumo") }
+        create("astral") { applicationId = "app.rumo.astral"; versionCode = 1005; versionName = "1.4"; buildConfigField("String", "NUVEM_URL", "\"\""); buildConfigField("String", "NUVEM_CHAVE", "\"\""); resValue("string", "app", "Rumo Astral") }
     }
     for (e in listOf("completo", "astral")) { sourceSets[e].java.srcDir("../edicao/$e/kotlin"); sourceSets[e].res.srcDir("../edicao/$e/res") }
     sourceSets["main"].res.srcDir("../comum/res"); sourceSets["main"].assets.srcDir("../comum/assets")

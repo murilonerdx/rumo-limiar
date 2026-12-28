@@ -71,14 +71,14 @@ class AltarVista(c: Context, internal val cfg: Config, internal val modo: String
     /** Aberto mostra o significado; fechado, o desenho original em tamanho grande. */
     internal var aberto = false; private var arte: Bitmap? = null; private var arteDe = -1
     private fun desenho(): Bitmap { if (arteDe != sorteada) { arte = context.assets.open("taro/%02d.webp".format(sorteada)).use { BitmapFactory.decodeStream(it) }; arteDe = sorteada }; return arte!! }
-    private fun cartas(k: Canvas, w: Float, h: Float) { val c = Oraculo.CARTAS[sorteada]; val nome = c.nome + if (inversa) ", invertida" else ""; if (aberto) { significado(k, w, h, c, nome); return }
+    private fun cartas(k: Canvas, w: Float, h: Float) { val c = Oraculo.CARTAS[sorteada]; if (aberto) { significado(k, w, h, c); return }
         val f = entra(); val e = RectF(w / 2 - h * .198f, h * .055f, w / 2 + h * .198f, h * .735f); val canto = h * .018f; k.save(); k.scale(abs(cos(PI * (1 - f))).toFloat().coerceAtLeast(.02f), 1f, w / 2, h / 2)
         if (f >= .5f) { if (inversa) k.rotate(180f, e.centerX(), e.centerY()); k.clipPath(Path().apply { addRoundRect(e, canto, canto, Path.Direction.CW) }); p.style = Paint.Style.FILL; p.shader = null; p.color = Color.WHITE; p.isFilterBitmap = true; k.drawBitmap(desenho(), null, e, p) }
         else { p.style = Paint.Style.FILL; p.shader = LinearGradient(0f, e.top, 0f, e.bottom, 0xFF2A3470.toInt(), 0xFF141A3C.toInt(), Shader.TileMode.CLAMP); k.drawRoundRect(e, canto, canto, p); p.shader = null; p.style = Paint.Style.STROKE; p.strokeWidth = h * .006f; p.color = cor; val m = h * .016f; k.drawRoundRect(e.left + m, e.top + m, e.right - m, e.bottom - m, canto, canto, p) }; k.restore()
-        if (f >= 1) { t(k, nome, .82f, .066f, cor, true); t(k, "toque: significado", .9f, .046f, Cores.FRACO) } }
+        if (f >= 1) { t(k, c.nome, .82f, .066f, cor, true); t(k, if (inversa) "invertida, toque: significado" else "toque: significado", .9f, .046f, Cores.FRACO) } }
     /** Menor letra usada no texto do significado, em fração da tela. */
     internal var letra = 0f; private set
-    private fun significado(k: Canvas, w: Float, h: Float, c: Carta, nome: String) { val l = Taro.LEITURAS[sorteada]; val chave = if (inversa) Taro.chaveInversa(sorteada) else c.chave; val livro = if (inversa) l.invertida else l.direita; t(k, nome, .2f, .068f, cor, true)
+    private fun significado(k: Canvas, w: Float, h: Float, c: Carta) { val l = Taro.LEITURAS[sorteada]; val chave = if (inversa) Taro.chaveInversa(sorteada) else c.chave; val livro = if (inversa) l.invertida else l.direita; t(k, c.nome, if (inversa) .165f else .2f, .068f, cor, true); if (inversa) t(k, "invertida", .23f, .05f, cor)
         fun bloco(s: String, tam: Float, cc: Int) = android.text.StaticLayout.Builder.obtain(s, 0, s.length, android.text.TextPaint(Desenho.tinta(cc, tam * h, centro = false)), (h * .78f).toInt()).setAlignment(android.text.Layout.Alignment.ALIGN_CENTER).setBreakStrategy(android.text.Layout.BREAK_STRATEGY_BALANCED).build()
         // Nas menores invertidas as palavras já são o texto do livro.
         letra = .078f; var a = bloco(chave, letra, Cores.CLARO); var b: android.text.StaticLayout? = null; while (true) { a = bloco(chave, letra, Cores.CLARO); b = if (chave == livro.trimEnd('.').replaceFirstChar(Char::lowercase)) null else bloco(livro, letra * .88f, Cores.FRACO); if (a.height + (b?.height ?: 0) <= h * .53f || letra < .04f) break; letra -= .002f }
