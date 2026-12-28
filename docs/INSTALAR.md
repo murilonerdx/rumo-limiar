@@ -45,19 +45,68 @@ Para instalar, você também precisa de um computador com **Windows**, um cabo U
 
 ## Jeito fácil: o programa para Windows
 
-![O programa pede só o código do relógio](images/pt/program.jpg)
+O `RumoLimiar.exe` acha o relógio no Wi-Fi, descobre o endereço e a porta e instala tudo. Você só digita os 6 números que o relógio mostra. O celular, o relógio e o computador precisam estar no **mesmo Wi-Fi**, e o computador precisa de Windows 10 ou mais novo e internet.
 
-O `RumoLimiar.exe` acha o relógio no Wi-Fi, descobre o endereço e a porta e instala tudo. Você só digita os 6 números que o relógio mostra.
+### Passo 1: abra o programa
 
-1. Baixe o [RumoLimiar.exe](https://github.com/murilonerdx/lucido/releases/latest) e abra. Se o Windows mostrar **O Windows protegeu o computador**, toque em **Mais informações > Executar assim mesmo**. O aviso aparece porque o programa é novo e não tem assinatura paga.
-2. Escolha o que instalar.
-3. **Celular:** aponte a câmera para o código QR, baixe os apps e toque em **Instalar**. Se o Windows perguntar sobre o firewall, permita em **redes privadas**.
-4. **Relógio:** siga os 3 passos da tela. Quando o relógio aparecer, digite o código de 6 números.
-5. No fim, desligue a depuração no relógio.
+Baixe o [RumoLimiar.exe](https://github.com/murilonerdx/lucido/releases/latest) e abra. Se o Windows mostrar **O Windows protegeu o computador**, clique em **Mais informações > Executar assim mesmo**. O aviso aparece porque o programa é novo e não tem assinatura paga.
 
-O celular, o relógio e o computador precisam estar no **mesmo Wi-Fi**. Na primeira vez, o programa baixa a ferramenta oficial do Google, então o computador precisa de internet.
+### Passo 2: escolha o que instalar
 
-Deu certo? Pule para [Escolha o mostrador](#7-escolha-o-mostrador). Se preferir fazer à mão, ou se o programa não achar o relógio, siga os passos 1 a 6.
+![Tela para escolher Rumo e Limiar](images/pt/program-choose.jpg)
+
+Deixe marcado o que você quer e clique em **Começar**. O botão no canto troca o idioma.
+
+### Passo 3: celular
+
+![Tela com o código QR para o celular](images/pt/program-phone.jpg)
+
+1. Se o Windows perguntar sobre o firewall, permita em **redes privadas**.
+2. Abra a câmera do celular, aponte para o código QR do programa e toque no link.
+3. Baixe os apps, abra cada arquivo e toque em **Instalar**. Se o celular pedir, permita instalar apps do navegador.
+4. No computador, clique em **Já instalei no celular**.
+
+O código da imagem está borrado de propósito: use o que aparece no seu programa. Se preferir o cabo, ligue a Depuração USB e conecte o celular: ele aparece sozinho na tela.
+
+### Passo 4: prepare o relógio
+
+![Tela com os 3 passos do relógio](images/pt/program-watch.jpg)
+
+1. Em **Configurações > Sobre o relógio > Informações do software**, toque 7 vezes em **Versão do software**.
+2. Volte, abra **Opções do desenvolvedor** e ligue **Depuração ADB** e **Depuração sem fio**.
+3. Dentro de **Depuração sem fio**, toque em **Parear novo dispositivo** e deixe essa tela aberta.
+
+### Passo 5: digite o código
+
+![Tela que pede o código de 6 números](images/pt/program.jpg)
+
+O programa mostra **Achei o relógio**. Digite os 6 números que estão no relógio e clique em **Conectar**. Se o código não for aceito, abra **Parear novo dispositivo** de novo: o número muda toda vez.
+
+### Passo 6: espere instalar
+
+![Tela com o andamento da instalação](images/pt/program-install.jpg)
+
+A instalação começa sozinha e pode levar alguns minutos. Deixe o relógio perto e com a tela acesa. Se algo falhar, a tela diz o motivo e mostra **Tentar de novo**.
+
+### Passo 7: termine
+
+![Tela final](images/pt/program-done.jpg)
+
+Desligue a depuração no relógio, para segurança e para poupar bateria. Depois siga para [Escolha o mostrador](#7-escolha-o-mostrador).
+
+### Se o programa não achar o relógio
+
+- Confira se o relógio está no mesmo Wi-Fi do computador, e não em rede de convidados.
+- Desligue a VPN do computador e deixe aberta a tela **Parear novo dispositivo**.
+- Clique em **Não encontra o relógio?** e digite o endereço e o código que o relógio mostra.
+- Se ainda assim não der, faça à mão, pelos passos 1 a 6 abaixo.
+
+### Como o programa funciona
+
+- Os apps já vêm dentro dele. Na primeira vez, ele baixa do Google a ferramenta oficial `adb` e guarda em `%LocalAppData%\RumoLimiar`.
+- Ele procura na rede só aparelhos com a depuração sem fio ligada, e nada é instalado sem o seu código ou o seu clique.
+- O código QR abre uma página dentro da sua rede, só enquanto o programa está aberto.
+- Nenhum dado seu é enviado. Ao fechar, ele encerra tudo que abriu. Para remover, apague o programa e a pasta acima.
 
 ## 1. Prepare o celular
 

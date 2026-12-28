@@ -45,19 +45,68 @@ To install, you also need a **Windows** computer, a USB cable that carries data,
 
 ## Easy way: the Windows program
 
-![The program only asks for the watch code](images/en/program.jpg)
+`RumoLimiar.exe` finds the watch on the Wi-Fi, works out its address and port, and installs everything. You only type the 6 digits shown on the watch. The phone, the watch and the computer must be on the **same Wi-Fi**, and the computer needs Windows 10 or newer and internet.
 
-`RumoLimiar.exe` finds the watch on the Wi-Fi, works out its address and port, and installs everything. You only type the 6 digits shown on the watch.
+### Step 1: open the program
 
-1. Download [RumoLimiar.exe](https://github.com/murilonerdx/lucido/releases/latest) and open it. If Windows shows **Windows protected your PC**, choose **More info > Run anyway**. It appears because the program is new and has no paid signature.
-2. Choose what to install.
-3. **Phone:** point the camera at the QR code, download the apps and tap **Install**. If Windows asks about the firewall, allow **private networks**.
-4. **Watch:** follow the 3 steps on the screen. When the watch appears, type the 6-digit code.
-5. When you finish, turn off debugging on the watch.
+Download [RumoLimiar.exe](https://github.com/murilonerdx/lucido/releases/latest) and open it. If Windows shows **Windows protected your PC**, choose **More info > Run anyway**. It appears because the program is new and has no paid signature.
 
-The phone, the watch and the computer must be on the **same Wi-Fi**. The first time, the program downloads the official Google tool, so the computer needs internet.
+### Step 2: choose what to install
 
-Did it work? Go to [Choose the watch face](#7-choose-the-watch-face). If you prefer to do it by hand, or the program does not find the watch, follow steps 1 to 6.
+![Screen to choose Rumo and Limiar](images/en/program-choose.jpg)
+
+Keep checked what you want and click **Start**. The button in the corner changes the language.
+
+### Step 3: phone
+
+![Screen with the QR code for the phone](images/en/program-phone.jpg)
+
+1. If Windows asks about the firewall, allow **private networks**.
+2. Open the phone camera, point it at the QR code in the program and tap the link.
+3. Download the apps, open each file and tap **Install**. If the phone asks, allow the browser to install apps.
+4. On the computer, click **Installed on the phone**.
+
+The code in the picture is blurred on purpose: use the one in your program. If you prefer the cable, turn on USB debugging and connect the phone: it appears on the screen by itself.
+
+### Step 4: prepare the watch
+
+![Screen with the 3 watch steps](images/en/program-watch.jpg)
+
+1. In **Settings > About watch > Software information**, tap **Software version** 7 times.
+2. Go back, open **Developer options** and turn on **ADB debugging** and **Wireless debugging**.
+3. Inside **Wireless debugging**, tap **Pair new device** and keep that screen open.
+
+### Step 5: type the code
+
+![Screen asking for the 6-digit code](images/en/program.jpg)
+
+The program shows **Watch found**. Type the 6 digits shown on the watch and click **Connect**. If the code is not accepted, open **Pair new device** again: it changes every time.
+
+### Step 6: wait for the installation
+
+![Screen with the installation progress](images/en/program-install.jpg)
+
+The installation starts by itself and may take a few minutes. Keep the watch close with its screen on. If something fails, the screen says why and shows **Try again**.
+
+### Step 7: finish
+
+![Final screen](images/en/program-done.jpg)
+
+Turn off debugging on the watch, for safety and to save battery. Then go to [Choose the watch face](#7-choose-the-watch-face).
+
+### If the program does not find the watch
+
+- Check that the watch is on the same Wi-Fi as the computer, not on a guest network.
+- Turn off any VPN on the computer and keep the **Pair new device** screen open.
+- Click **Watch not found?** and type the address and code shown on the watch.
+- If it still does not work, do it by hand with steps 1 to 6 below.
+
+### How the program works
+
+- The apps come inside it. The first time, it downloads Google's official `adb` tool and keeps it in `%LocalAppData%\RumoLimiar`.
+- It only looks for devices on the network with wireless debugging on, and nothing is installed without your code or your click.
+- The QR code opens a page inside your network, only while the program is open.
+- None of your data is sent. When it closes, it stops everything it started. To remove it, delete the program and the folder above.
 
 ## 1. Prepare the phone
 
